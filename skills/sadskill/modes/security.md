@@ -1,8 +1,8 @@
-# Mode: `/sad-sec`
+# Mode: `/sadskill-security` (legacy `/sad-sec`)
 
 Security mode conducts **evidence-driven vulnerability assessments, threat modeling, secret scanning, dependency audits, and regulatory compliance evaluations**.
 
-By contract, `/sad-sec` operates in **Strictly Read-Only** mode by default. It observes, audits, and diagnoses without mutating application code or production state unless explicit remediation is authorized.
+By contract, `/sadskill-security` operates in **Strictly Read-Only** mode by default. It observes, audits, and diagnoses without mutating application code or production state unless explicit remediation is authorized.
 
 ---
 
@@ -92,7 +92,7 @@ By contract, `/sad-sec` operates in **Strictly Read-Only** mode by default. It o
 2. **Report Generation**:
    - Compile findings into [templates/security-report.template.md](../templates/security-report.template.md).
    - Categorize each item as `[CONFIRMED]` (proven reachable/exploitable) or `[HYPOTHESIS]` (theoretical / unverified).
-   - Save the artifact to `.sad/reports/security-<YYYY-MM-DD>-<HHMMSS>.md`.
+   - Provide the report inline by default; save the artifact to .sad/reports only with explicit permission to write that report.
 3. **Remediation Gate**:
    - Output an executive summary in chat citing `file:line` locations and masked proofs.
    - Halt execution. Do NOT patch code automatically unless the user explicitly requests remediation (`/sad-sec remediate` or `apply security fixes`).
@@ -101,6 +101,7 @@ By contract, `/sad-sec` operates in **Strictly Read-Only** mode by default. It o
 ---
 
 ## 🔗 Vendor Synergies
+- **Defensive security assessment:** [Strix-inspired local guidance](../vendor/strix/security-assessment.ref.md) and OWASP ASVS. For security backend use explicit auth, tenant, API and DB-role controls. For security fix implement only an authorized finding with local regression evidence; never auto-run external pentesting tools.
 - **Supabase authorization**: Load [Supabase guidance](../references/supabase.md) when reviewing Auth, RLS, API keys, privileged functions, or Storage policies.
 - **Vercel deployment credentials**: Load [Vercel guidance](../references/vercel.md) when reviewing environment variables, PR builds, or release access.
 - **OWASP**: [owasp/owasp-top-10.ref.md](../vendor/owasp/owasp-top-10.ref.md) and [owasp/api-security.ref.md](../vendor/owasp/api-security.ref.md).

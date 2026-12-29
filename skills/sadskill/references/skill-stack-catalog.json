@@ -1,0 +1,1497 @@
+{
+  "schema_version": 1,
+  "snapshot_date": "2026-12-29",
+  "sources": [
+    {
+      "repo": "garrytan/gstack",
+      "branch": "main",
+      "sha": "9bceba9f04e897dfdb61251ef4aa19e97024be86",
+      "license": "MIT",
+      "truncated": false,
+      "skills": [
+        "SKILL.md",
+        "autoplan/SKILL.md",
+        "benchmark-models/SKILL.md",
+        "benchmark/SKILL.md",
+        "browse/SKILL.md",
+        "browser-skills/hackernews-frontpage/SKILL.md",
+        "build-check/SKILL.md",
+        "canary/SKILL.md",
+        "captain/SKILL.md",
+        "capy/skill/gstack/SKILL.md",
+        "careful/SKILL.md",
+        "ci-audit/SKILL.md",
+        "codex/SKILL.md",
+        "complexity-killer/SKILL.md",
+        "context-restore/SKILL.md",
+        "context-save/SKILL.md",
+        "design-consultation/SKILL.md",
+        "design-html/SKILL.md",
+        "design-motion/SKILL.md",
+        "design-shotgun/SKILL.md",
+        "design-taste/SKILL.md",
+        "deslop-shared-libs/SKILL.md",
+        "devex-review/SKILL.md",
+        "diagram/SKILL.md",
+        "digital-twin/SKILL.md",
+        "document-generate/SKILL.md",
+        "document-release/SKILL.md",
+        "eval-plan/SKILL.md",
+        "freeze/SKILL.md",
+        "gstack-upgrade/SKILL.md",
+        "guard/SKILL.md",
+        "health/SKILL.md",
+        "ios-clean/SKILL.md",
+        "ios-design-review/SKILL.md",
+        "ios-fix/SKILL.md",
+        "ios-qa/SKILL.md",
+        "ios-sync/SKILL.md",
+        "land-and-deploy/SKILL.md",
+        "landing-report/SKILL.md",
+        "learn/SKILL.md",
+        "make-pdf/SKILL.md",
+        "merge-queue/SKILL.md",
+        "modernize/SKILL.md",
+        "office-hours/SKILL.md",
+        "open-gstack-browser/SKILL.md",
+        "openclaw/skills/gstack-openclaw-ceo-review/SKILL.md",
+        "openclaw/skills/gstack-openclaw-office-hours/SKILL.md",
+        "openclaw/skills/gstack-openclaw-retro/SKILL.md",
+        "pair-agent/SKILL.md",
+        "plan-ceo-review/SKILL.md",
+        "plan-design-review/SKILL.md",
+        "plan-devex-review/SKILL.md",
+        "plan-eng-review/SKILL.md",
+        "plan-tune/SKILL.md",
+        "port/SKILL.md",
+        "qm/sandbox/skills/gstack-plan/SKILL.md",
+        "qm/sandbox/skills/gstack-review/SKILL.md",
+        "retro/SKILL.md",
+        "review/SKILL.md",
+        "runaway-stopper/SKILL.md",
+        "scrape/SKILL.md",
+        "setup-browser-cookies/SKILL.md",
+        "setup-deploy/SKILL.md",
+        "setup-gbrain/SKILL.md",
+        "ship/SKILL.md",
+        "skillify/SKILL.md",
+        "spec/SKILL.md",
+        "sync-gbrain/SKILL.md",
+        "test-audit/SKILL.md",
+        "test/fixtures/context-bill/tree-a/alpha/SKILL.md",
+        "test/fixtures/context-bill/tree-a/beta/SKILL.md",
+        "ubicloud/SKILL.md",
+        "unfreeze/SKILL.md",
+        "write-skill/SKILL.md"
+      ],
+      "id": "gstack",
+      "policy": "optional-upstream; local original fallback"
+    },
+    {
+      "repo": "backnotprop/pstack",
+      "branch": "main",
+      "sha": "dc8edf6e5e0dcff3bfd5ab6e4390916df0ad0c44",
+      "license": "MIT",
+      "truncated": false,
+      "skills": [
+        "automations/benny/skills/reproduce-and-fix-issues/SKILL.md",
+        "automations/benny/skills/setup-benny/SKILL.md",
+        "automations/benny/skills/triage-issue-reports/SKILL.md",
+        "skills/architect/SKILL.md",
+        "skills/arena/SKILL.md",
+        "skills/automate-me/SKILL.md",
+        "skills/benchmark-checklist/SKILL.md",
+        "skills/blast-radius/SKILL.md",
+        "skills/bro/SKILL.md",
+        "skills/correct/SKILL.md",
+        "skills/create-formal-verification-skill/SKILL.md",
+        "skills/create-verification-skill/SKILL.md",
+        "skills/figure-it-out/SKILL.md",
+        "skills/how/SKILL.md",
+        "skills/in-your-own-words/SKILL.md",
+        "skills/interrogate/SKILL.md",
+        "skills/ketchup-video/SKILL.md",
+        "skills/ketchup/SKILL.md",
+        "skills/maintain-formal-verification-skill/SKILL.md",
+        "skills/maintain-verification-skill/SKILL.md",
+        "skills/make-bot-ui/SKILL.md",
+        "skills/no-comments/SKILL.md",
+        "skills/no-prose/SKILL.md",
+        "skills/poteto-help/SKILL.md",
+        "skills/poteto-mode/SKILL.md",
+        "skills/principle-attack-the-premise/SKILL.md",
+        "skills/principle-boundary-discipline/SKILL.md",
+        "skills/principle-build-the-lever/SKILL.md",
+        "skills/principle-encode-lessons-in-structure/SKILL.md",
+        "skills/principle-exhaust-the-design-space/SKILL.md",
+        "skills/principle-experience-first/SKILL.md",
+        "skills/principle-explain-the-number/SKILL.md",
+        "skills/principle-fix-root-causes/SKILL.md",
+        "skills/principle-foundational-thinking/SKILL.md",
+        "skills/principle-guard-the-context-window/SKILL.md",
+        "skills/principle-laziness-protocol/SKILL.md",
+        "skills/principle-make-operations-idempotent/SKILL.md",
+        "skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md",
+        "skills/principle-minimize-reader-load/SKILL.md",
+        "skills/principle-model-the-domain/SKILL.md",
+        "skills/principle-never-block-on-the-human/SKILL.md",
+        "skills/principle-outcome-oriented-execution/SKILL.md",
+        "skills/principle-prove-it-works/SKILL.md",
+        "skills/principle-redesign-from-first-principles/SKILL.md",
+        "skills/principle-separate-before-serializing-shared-state/SKILL.md",
+        "skills/principle-sequence-verifiable-units/SKILL.md",
+        "skills/principle-subtract-before-you-add/SKILL.md",
+        "skills/principle-test-behavior-not-implementation/SKILL.md",
+        "skills/principle-type-system-discipline/SKILL.md",
+        "skills/recall/SKILL.md",
+        "skills/reflect/SKILL.md",
+        "skills/reframe/SKILL.md",
+        "skills/setup-pstack/SKILL.md",
+        "skills/sharpen/SKILL.md",
+        "skills/show-me-your-work/SKILL.md",
+        "skills/statechart/SKILL.md",
+        "skills/swarm/SKILL.md",
+        "skills/tdd/SKILL.md",
+        "skills/teach/SKILL.md",
+        "skills/technical-writing/SKILL.md",
+        "skills/typescript-best-practices/SKILL.md",
+        "skills/unslop/SKILL.md",
+        "skills/why/SKILL.md"
+      ],
+      "id": "pstack",
+      "policy": "optional-upstream; local original fallback"
+    },
+    {
+      "repo": "mattpocock/skills",
+      "branch": "main",
+      "sha": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "license": "MIT",
+      "truncated": false,
+      "skills": [
+        "skills/engineering/ask-matt/SKILL.md",
+        "skills/engineering/code-review/SKILL.md",
+        "skills/engineering/codebase-design/SKILL.md",
+        "skills/engineering/diagnosing-bugs/SKILL.md",
+        "skills/engineering/domain-modeling/SKILL.md",
+        "skills/engineering/grill-with-docs/SKILL.md",
+        "skills/engineering/implement-spec/SKILL.md",
+        "skills/engineering/implement/SKILL.md",
+        "skills/engineering/improve-codebase-architecture/SKILL.md",
+        "skills/engineering/pr/SKILL.md",
+        "skills/engineering/prototype/SKILL.md",
+        "skills/engineering/research/SKILL.md",
+        "skills/engineering/retro/SKILL.md",
+        "skills/engineering/setup-matt-pocock-skills/SKILL.md",
+        "skills/engineering/tdd/SKILL.md",
+        "skills/engineering/to-spec/SKILL.md",
+        "skills/engineering/to-tickets/SKILL.md",
+        "skills/engineering/triage/SKILL.md",
+        "skills/engineering/wayfinder/SKILL.md",
+        "skills/engineering/wizard/SKILL.md",
+        "skills/in-progress/claude-handoff/SKILL.md",
+        "skills/in-progress/ea/SKILL.md",
+        "skills/in-progress/loop-me/SKILL.md",
+        "skills/in-progress/perfect-docs/SKILL.md",
+        "skills/in-progress/setup-ts-deep-modules/SKILL.md",
+        "skills/in-progress/software-factory/SKILL.md",
+        "skills/in-progress/writing-beats/SKILL.md",
+        "skills/in-progress/writing-fragments/SKILL.md",
+        "skills/in-progress/writing-shape/SKILL.md",
+        "skills/misc/git-guardrails-claude-code/SKILL.md",
+        "skills/misc/migrate-to-shoehorn/SKILL.md",
+        "skills/misc/scaffold-exercises/SKILL.md",
+        "skills/productivity/grill-me/SKILL.md",
+        "skills/productivity/grilling/SKILL.md",
+        "skills/productivity/handoff/SKILL.md",
+        "skills/productivity/teach/SKILL.md",
+        "skills/productivity/to-questionnaire/SKILL.md",
+        "skills/productivity/wait-what/SKILL.md",
+        "skills/productivity/writing-for-agents/SKILL.md"
+      ],
+      "id": "matt-pocock",
+      "policy": "optional-upstream; local original fallback"
+    },
+    {
+      "repo": "pbakaus/impeccable",
+      "branch": "main",
+      "sha": "98b3a9d307d5e2477bac5fba66b557c8728bf3ad",
+      "license": "Apache-2.0",
+      "truncated": false,
+      "skills": [
+        ".agent/skills/impeccable/SKILL.md",
+        ".agents/skills/impeccable/SKILL.md",
+        ".claude/skills/impeccable/SKILL.md",
+        ".cursor/skills/impeccable/SKILL.md",
+        ".devin/skills/impeccable/SKILL.md",
+        ".dsh/skills/impeccable/SKILL.md",
+        ".gemini/skills/impeccable/SKILL.md",
+        ".github/skills/impeccable/SKILL.md",
+        ".hermes/skills/impeccable/SKILL.md",
+        ".kiro/skills/impeccable/SKILL.md",
+        ".omp/skills/impeccable/SKILL.md",
+        ".opencode/skills/impeccable/SKILL.md",
+        ".pi/skills/impeccable/SKILL.md",
+        ".qoder/skills/impeccable/SKILL.md",
+        ".rovodev/skills/impeccable/SKILL.md",
+        ".trae-cn/skills/impeccable/SKILL.md",
+        ".trae/skills/impeccable/SKILL.md",
+        ".veto/skills/impeccable/SKILL.md",
+        ".vibe/skills/impeccable/SKILL.md",
+        "cursor-plugin/skills/impeccable/SKILL.md",
+        "plugin/skills/impeccable/SKILL.md",
+        "tests/oracle/workspaces/ctx-pin/.agents/skills/impeccable/SKILL.md",
+        "tests/oracle/workspaces/ctx-pin/.claude/skills/audit/SKILL.md",
+        "tests/oracle/workspaces/ctx-pin/.claude/skills/impeccable/SKILL.md",
+        "tests/oracle/workspaces/ctx-pin/.cursor/skills/impeccable/SKILL.md",
+        "workspace/custom-skills/impeccable/SKILL.md"
+      ],
+      "id": "impeccable",
+      "policy": "optional-upstream; local original fallback"
+    },
+    {
+      "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "branch": "main",
+      "sha": "c5bf3c9af7498dd38ffc0cf74b3c244208d42ea6",
+      "license": "MIT",
+      "truncated": false,
+      "skills": [
+        ".claude/skills/banner-design/SKILL.md",
+        ".claude/skills/brand/SKILL.md",
+        ".claude/skills/design-system/SKILL.md",
+        ".claude/skills/design/SKILL.md",
+        ".claude/skills/slides/SKILL.md",
+        ".claude/skills/ui-styling/SKILL.md",
+        ".claude/skills/ui-ux-pro-max/SKILL.md",
+        "cli/assets/skills/banner-design/SKILL.md",
+        "cli/assets/skills/brand/SKILL.md",
+        "cli/assets/skills/design-system/SKILL.md",
+        "cli/assets/skills/design/SKILL.md",
+        "cli/assets/skills/slides/SKILL.md",
+        "cli/assets/skills/ui-styling/SKILL.md"
+      ],
+      "id": "ui-ux-pro-max",
+      "policy": "optional-upstream; local original fallback"
+    },
+    {
+      "repo": "ui-layouts/ui-skill",
+      "branch": "main",
+      "sha": "8a05a4aa5e94939af07fc42799ab200f5e57621a",
+      "license": null,
+      "truncated": false,
+      "skills": [
+        "skills/3d-perspective/SKILL.md",
+        "skills/linear/SKILL.md",
+        "skills/radial-fade/SKILL.md",
+        "skills/section-blend/SKILL.md"
+      ],
+      "id": "linear-ui",
+      "policy": "link-only"
+    },
+    {
+      "repo": "tylergibbs1/linearprincipals",
+      "branch": "main",
+      "sha": "cda1a661c08fccddc5a5fb789eb2662031d9fe6d",
+      "license": "MIT",
+      "truncated": false,
+      "skills": [
+        "skills/linear-design-principles/SKILL.md"
+      ],
+      "id": "linear-principles",
+      "policy": "optional-upstream; local original fallback"
+    },
+    {
+      "repo": "Leonxlnx/taste-skill",
+      "branch": "main",
+      "sha": "033b4aa63209158a6a8dd90c8a20bc2e782efbca",
+      "license": "MIT",
+      "truncated": false,
+      "skills": [
+        "skills/taste-copywriting/SKILL.md",
+        "skills/taste-skill/SKILL.md",
+        "skills/taste-skill/subskills/brand-mark/SKILL.md",
+        "skills/taste-skill/subskills/character/SKILL.md",
+        "skills/taste-skill/subskills/data-picture/SKILL.md",
+        "skills/taste-skill/subskills/illustrate/SKILL.md",
+        "skills/taste-skill/subskills/image-direction/SKILL.md",
+        "skills/taste-skill/subskills/index/SKILL.md",
+        "skills/taste-skill/subskills/mascot/SKILL.md",
+        "skills/taste-skill/subskills/objects/SKILL.md",
+        "skills/taste-skill/subskills/operations/SKILL.md",
+        "skills/taste-skill/subskills/photographic/SKILL.md",
+        "skills/taste-skill/subskills/print/SKILL.md",
+        "skills/taste-skill/subskills/signal/SKILL.md",
+        "skills/taste-skill/subskills/space/SKILL.md",
+        "skills/taste-skill/subskills/type/SKILL.md",
+        "skills/taste-skill/subskills/workspace/SKILL.md"
+      ],
+      "id": "taste",
+      "policy": "optional-upstream; local original fallback"
+    },
+    {
+      "repo": "anthropics/skills",
+      "branch": "main",
+      "sha": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "license": null,
+      "truncated": false,
+      "skills": [
+        "skills/academy-guide/SKILL.md",
+        "skills/algorithmic-art/SKILL.md",
+        "skills/brand-guidelines/SKILL.md",
+        "skills/canvas-design/SKILL.md",
+        "skills/claude-api/SKILL.md",
+        "skills/discernment-nudge/SKILL.md",
+        "skills/doc-coauthoring/SKILL.md",
+        "skills/docx/SKILL.md",
+        "skills/frontend-design/SKILL.md",
+        "skills/internal-comms/SKILL.md",
+        "skills/mcp-builder/SKILL.md",
+        "skills/pdf/SKILL.md",
+        "skills/pptx/SKILL.md",
+        "skills/skill-creator/SKILL.md",
+        "skills/slack-gif-creator/SKILL.md",
+        "skills/theme-factory/SKILL.md",
+        "skills/web-artifacts-builder/SKILL.md",
+        "skills/webapp-testing/SKILL.md",
+        "skills/xlsx/SKILL.md",
+        "template/SKILL.md"
+      ],
+      "id": "anthropic",
+      "policy": "link-only"
+    },
+    {
+      "repo": "usestrix/strix",
+      "branch": "main",
+      "sha": "1435efc26a73d0fcf7f8f2e572c610980716d71d",
+      "license": "Apache-2.0",
+      "truncated": false,
+      "skills": [
+        "skills/api-security-testing/SKILL.md",
+        "skills/application-security-testing/SKILL.md",
+        "skills/ci-security-scanning-with-strix/SKILL.md",
+        "skills/find-security-vulnerabilities-in-code/SKILL.md",
+        "skills/fix-security-vulnerabilities-with-strix/SKILL.md",
+        "skills/managed-pentesting-with-strix/SKILL.md",
+        "skills/owasp-top-10-testing/SKILL.md",
+        "skills/penetration-testing-with-strix/SKILL.md",
+        "skills/web-app-penetration-testing/SKILL.md"
+      ],
+      "id": "strix",
+      "policy": "optional-upstream; explicit authorization required; local defensive fallback"
+    },
+    {
+      "repo": "trailofbits/skills",
+      "branch": "main",
+      "sha": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+      "license": "CC-BY-SA-4.0",
+      "truncated": false,
+      "skills": [
+        "plugins/agentic-actions-auditor/skills/agentic-actions-auditor/SKILL.md",
+        "plugins/audit-context-building/skills/audit-context-building/SKILL.md",
+        "plugins/building-secure-contracts/skills/algorand-vulnerability-scanner/SKILL.md",
+        "plugins/building-secure-contracts/skills/audit-prep-assistant/SKILL.md",
+        "plugins/building-secure-contracts/skills/cairo-vulnerability-scanner/SKILL.md",
+        "plugins/building-secure-contracts/skills/code-maturity-assessor/SKILL.md",
+        "plugins/building-secure-contracts/skills/cosmos-vulnerability-scanner/SKILL.md",
+        "plugins/building-secure-contracts/skills/guidelines-advisor/SKILL.md",
+        "plugins/building-secure-contracts/skills/secure-workflow-guide/SKILL.md",
+        "plugins/building-secure-contracts/skills/solana-vulnerability-scanner/SKILL.md",
+        "plugins/building-secure-contracts/skills/substrate-vulnerability-scanner/SKILL.md",
+        "plugins/building-secure-contracts/skills/token-integration-analyzer/SKILL.md",
+        "plugins/building-secure-contracts/skills/ton-vulnerability-scanner/SKILL.md",
+        "plugins/burpsuite-project-parser/skills/burpsuite-project-parser/SKILL.md",
+        "plugins/c-review/skills/c-review/SKILL.md",
+        "plugins/chrome-mcp-troubleshooting/skills/chrome-mcp-troubleshooting/SKILL.md",
+        "plugins/code-improver/skills/code-improver/SKILL.md",
+        "plugins/code-improver/skills/pr-improver/SKILL.md",
+        "plugins/code-improver/skills/skill-improver/SKILL.md",
+        "plugins/code-improver/tests/fixtures/pr-review-toolkit/skills/review-pr/SKILL.md",
+        "plugins/code-improver/tests/fixtures/review-panel/skills/panel-review/SKILL.md",
+        "plugins/constant-time-analysis/skills/constant-time-analysis/SKILL.md",
+        "plugins/culture-index/skills/interpreting-culture-index/SKILL.md",
+        "plugins/cvss-scoring/skills/cvss-scoring/SKILL.md",
+        "plugins/devcontainer-setup/skills/devcontainer-setup/SKILL.md",
+        "plugins/differential-review/skills/differential-review/SKILL.md",
+        "plugins/dimensional-analysis/skills/dimensional-analysis/SKILL.md",
+        "plugins/dwarf-expert/skills/dwarf-expert/SKILL.md",
+        "plugins/entry-point-analyzer/skills/entry-point-analyzer/SKILL.md",
+        "plugins/firebase-apk-scanner/skills/firebase-apk-scanner/SKILL.md",
+        "plugins/fp-check/skills/fp-check/SKILL.md",
+        "plugins/gh-cli/skills/gh-cli/SKILL.md",
+        "plugins/github-triage/skills/github-triage/SKILL.md",
+        "plugins/goal-prompt/skills/goal-prompt/SKILL.md",
+        "plugins/let-fate-decide/skills/let-fate-decide/SKILL.md",
+        "plugins/migrate-orjson-to-meteorjson/skills/migrate-orjson-to-meteorjson/SKILL.md",
+        "plugins/modern-cpp/skills/modern-cpp/SKILL.md",
+        "plugins/modern-python/skills/modern-python/SKILL.md",
+        "plugins/mutation-testing/skills/mutation-testing/SKILL.md",
+        "plugins/open-sourcing/skills/open-sourcing/SKILL.md",
+        "plugins/patching-bugs/skills/implement-patch/SKILL.md",
+        "plugins/patching-bugs/skills/patching-bugs/SKILL.md",
+        "plugins/patching-bugs/skills/prove-patch/SKILL.md",
+        "plugins/patching-bugs/skills/reproduce-bug/SKILL.md",
+        "plugins/patching-bugs/skills/validate-bug/SKILL.md",
+        "plugins/post-patch-validation/skills/post-patch-validation/SKILL.md",
+        "plugins/property-based-testing/skills/property-based-testing/SKILL.md",
+        "plugins/regression-hunt/skills/adjudicate-regression/SKILL.md",
+        "plugins/regression-hunt/skills/hunt-regressions/SKILL.md",
+        "plugins/regression-hunt/skills/prepare-regression/SKILL.md",
+        "plugins/regression-hunt/skills/regression-hunt/SKILL.md",
+        "plugins/regression-hunt/skills/replay-regression/SKILL.md",
+        "plugins/regression-hunt/skills/report-regressions/SKILL.md",
+        "plugins/regression-hunt/skills/reproduce-regression/SKILL.md",
+        "plugins/review-walkthrough/skills/review-walkthrough/SKILL.md",
+        "plugins/rust-review/skills/rust-review/SKILL.md",
+        "plugins/second-opinion/skills/second-opinion/SKILL.md",
+        "plugins/semgrep-rule-creator/skills/semgrep-rule-creator/SKILL.md",
+        "plugins/semgrep-rule-variant-creator/skills/semgrep-rule-variant-creator/SKILL.md",
+        "plugins/sharp-edges/skills/sharp-edges/SKILL.md",
+        "plugins/spec-to-code-compliance/skills/spec-to-code-compliance/SKILL.md",
+        "plugins/static-analysis/skills/codeql/SKILL.md",
+        "plugins/static-analysis/skills/sarif-parsing/SKILL.md",
+        "plugins/static-analysis/skills/semgrep/SKILL.md",
+        "plugins/supply-chain-risk-auditor/skills/supply-chain-risk-auditor/SKILL.md",
+        "plugins/testing-handbook-skills/skills/address-sanitizer/SKILL.md",
+        "plugins/testing-handbook-skills/skills/aflpp/SKILL.md",
+        "plugins/testing-handbook-skills/skills/atheris/SKILL.md",
+        "plugins/testing-handbook-skills/skills/cargo-fuzz/SKILL.md",
+        "plugins/testing-handbook-skills/skills/constant-time-testing/SKILL.md",
+        "plugins/testing-handbook-skills/skills/coverage-analysis/SKILL.md",
+        "plugins/testing-handbook-skills/skills/fuzzing-dictionary/SKILL.md",
+        "plugins/testing-handbook-skills/skills/fuzzing-obstacles/SKILL.md",
+        "plugins/testing-handbook-skills/skills/harness-writing/SKILL.md",
+        "plugins/testing-handbook-skills/skills/libafl/SKILL.md",
+        "plugins/testing-handbook-skills/skills/libfuzzer/SKILL.md",
+        "plugins/testing-handbook-skills/skills/ossfuzz/SKILL.md",
+        "plugins/testing-handbook-skills/skills/ruzzy/SKILL.md",
+        "plugins/testing-handbook-skills/skills/testing-handbook-generator/SKILL.md",
+        "plugins/testing-handbook-skills/skills/wycheproof/SKILL.md",
+        "plugins/trailmark/skills/audit-augmentation/SKILL.md",
+        "plugins/trailmark/skills/crypto-protocol-diagram/SKILL.md",
+        "plugins/trailmark/skills/diagramming-code/SKILL.md",
+        "plugins/trailmark/skills/genotoxic/SKILL.md",
+        "plugins/trailmark/skills/graph-evolution/SKILL.md",
+        "plugins/trailmark/skills/mermaid-to-proverif/SKILL.md",
+        "plugins/trailmark/skills/slicing-code-context/SKILL.md",
+        "plugins/trailmark/skills/taint-trace/SKILL.md",
+        "plugins/trailmark/skills/trailmark-finding-triage/SKILL.md",
+        "plugins/trailmark/skills/trailmark-review-gate/SKILL.md",
+        "plugins/trailmark/skills/trailmark-structural/SKILL.md",
+        "plugins/trailmark/skills/trailmark-summary/SKILL.md",
+        "plugins/trailmark/skills/trailmark-variant-neighborhood/SKILL.md",
+        "plugins/trailmark/skills/trailmark/SKILL.md",
+        "plugins/trailmark/skills/vector-forge/SKILL.md",
+        "plugins/variant-analysis/skills/variant-analysis/SKILL.md",
+        "plugins/vulnerability-triage-brocards/skills/vulnerability-triage-brocards/SKILL.md",
+        "plugins/writing-lean-proofs/skills/writing-lean-proofs/SKILL.md",
+        "plugins/yara-authoring/skills/yara-rule-authoring/SKILL.md",
+        "plugins/zeroize-audit/skills/zeroize-audit/SKILL.md"
+      ],
+      "id": "trail-of-bits",
+      "policy": "link-only"
+    },
+    {
+      "id": "superpowers",
+      "repo": "obra/superpowers",
+      "branch": "main",
+      "sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "license": "MIT",
+      "truncated": false,
+      "policy": "optional-upstream; local original fallback",
+      "skills": [
+        "skills/brainstorming/SKILL.md",
+        "skills/diagnosing-superpowers/SKILL.md",
+        "skills/dispatching-parallel-agents/SKILL.md",
+        "skills/executing-plans/SKILL.md",
+        "skills/finishing-a-development-branch/SKILL.md",
+        "skills/receiving-code-review/SKILL.md",
+        "skills/requesting-code-review/SKILL.md",
+        "skills/subagent-driven-development/SKILL.md",
+        "skills/systematic-debugging/SKILL.md",
+        "skills/test-driven-development/SKILL.md",
+        "skills/using-git-worktrees/SKILL.md",
+        "skills/using-superpowers/SKILL.md",
+        "skills/verification-before-completion/SKILL.md",
+        "skills/writing-plans/SKILL.md",
+        "skills/writing-skills/SKILL.md"
+      ]
+    },
+    {
+      "id": "vercel-agent-skills",
+      "repo": "vercel-labs/agent-skills",
+      "branch": "main",
+      "sha": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "license": null,
+      "truncated": false,
+      "policy": "link-only",
+      "skills": [
+        "skills/composition-patterns/SKILL.md",
+        "skills/deploy-to-vercel/SKILL.md",
+        "skills/react-best-practices/SKILL.md",
+        "skills/react-native-skills/SKILL.md",
+        "skills/react-view-transitions/SKILL.md",
+        "skills/vercel-cli-with-tokens/SKILL.md",
+        "skills/vercel-optimize/SKILL.md",
+        "skills/web-design-guidelines/SKILL.md",
+        "skills/writing-guidelines/SKILL.md"
+      ]
+    },
+    {
+      "id": "addyosmani",
+      "repo": "addyosmani/agent-skills",
+      "branch": "main",
+      "sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "license": "MIT",
+      "truncated": false,
+      "policy": "optional-upstream; local original fallback",
+      "skills": [
+        "skills/accessibility-engineering/SKILL.md",
+        "skills/api-and-interface-design/SKILL.md",
+        "skills/browser-testing-with-devtools/SKILL.md",
+        "skills/ci-cd-and-automation/SKILL.md",
+        "skills/code-review-and-quality/SKILL.md",
+        "skills/code-simplification/SKILL.md",
+        "skills/constraint-driven-development/SKILL.md",
+        "skills/context-engineering/SKILL.md",
+        "skills/debugging-and-error-recovery/SKILL.md",
+        "skills/deprecation-and-migration/SKILL.md",
+        "skills/documentation-and-adrs/SKILL.md",
+        "skills/doubt-driven-development/SKILL.md",
+        "skills/frontend-ui-engineering/SKILL.md",
+        "skills/git-workflow-and-versioning/SKILL.md",
+        "skills/idea-refine/SKILL.md",
+        "skills/incremental-implementation/SKILL.md",
+        "skills/interview-me/SKILL.md",
+        "skills/observability-and-instrumentation/SKILL.md",
+        "skills/performance-optimization/SKILL.md",
+        "skills/planning-and-task-breakdown/SKILL.md",
+        "skills/security-and-hardening/SKILL.md",
+        "skills/shipping-and-launch/SKILL.md",
+        "skills/source-driven-development/SKILL.md",
+        "skills/spec-driven-development/SKILL.md",
+        "skills/test-driven-development/SKILL.md",
+        "skills/using-agent-skills/SKILL.md"
+      ]
+    },
+    {
+      "id": "openai-skills",
+      "repo": "openai/skills",
+      "branch": "main",
+      "sha": "49f948faa9258a0c61caceaf225e179651397431",
+      "license": null,
+      "truncated": false,
+      "policy": "link-only",
+      "skills": [
+        "skills/.curated/aspnet-core/SKILL.md",
+        "skills/.curated/chatgpt-apps/SKILL.md",
+        "skills/.curated/cli-creator/SKILL.md",
+        "skills/.curated/cloudflare-deploy/SKILL.md",
+        "skills/.curated/define-goal/SKILL.md",
+        "skills/.curated/figma-code-connect-components/SKILL.md",
+        "skills/.curated/figma-create-design-system-rules/SKILL.md",
+        "skills/.curated/figma-create-new-file/SKILL.md",
+        "skills/.curated/figma-generate-design/SKILL.md",
+        "skills/.curated/figma-generate-library/SKILL.md",
+        "skills/.curated/figma-implement-design/SKILL.md",
+        "skills/.curated/figma-use/SKILL.md",
+        "skills/.curated/figma/SKILL.md",
+        "skills/.curated/gh-address-comments/SKILL.md",
+        "skills/.curated/gh-fix-ci/SKILL.md",
+        "skills/.curated/hatch-pet/SKILL.md",
+        "skills/.curated/jupyter-notebook/SKILL.md",
+        "skills/.curated/linear/SKILL.md",
+        "skills/.curated/migrate-to-codex/SKILL.md",
+        "skills/.curated/netlify-deploy/SKILL.md",
+        "skills/.curated/notion-knowledge-capture/SKILL.md",
+        "skills/.curated/notion-meeting-intelligence/SKILL.md",
+        "skills/.curated/notion-research-documentation/SKILL.md",
+        "skills/.curated/notion-spec-to-implementation/SKILL.md",
+        "skills/.curated/openai-docs/SKILL.md",
+        "skills/.curated/pdf/SKILL.md",
+        "skills/.curated/playwright-interactive/SKILL.md",
+        "skills/.curated/playwright/SKILL.md",
+        "skills/.curated/render-deploy/SKILL.md",
+        "skills/.curated/screenshot/SKILL.md",
+        "skills/.curated/security-best-practices/SKILL.md",
+        "skills/.curated/security-ownership-map/SKILL.md",
+        "skills/.curated/security-threat-model/SKILL.md",
+        "skills/.curated/sentry/SKILL.md",
+        "skills/.curated/speech/SKILL.md",
+        "skills/.curated/transcribe/SKILL.md",
+        "skills/.curated/vercel-deploy/SKILL.md",
+        "skills/.curated/winui-app/SKILL.md",
+        "skills/.curated/yeet/SKILL.md",
+        "skills/.system/imagegen/SKILL.md",
+        "skills/.system/openai-docs/SKILL.md",
+        "skills/.system/plugin-creator/SKILL.md",
+        "skills/.system/skill-creator/SKILL.md",
+        "skills/.system/skill-installer/SKILL.md"
+      ]
+    },
+    {
+      "id": "cloudflare",
+      "repo": "cloudflare/skills",
+      "branch": "main",
+      "sha": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "license": "Apache-2.0",
+      "truncated": false,
+      "policy": "optional-upstream; local original fallback",
+      "skills": [
+        "skills/agents-sdk/SKILL.md",
+        "skills/artifacts/SKILL.md",
+        "skills/basin/SKILL.md",
+        "skills/cf-cli/SKILL.md",
+        "skills/cloudflare-app-bootstrap/SKILL.md",
+        "skills/cloudflare-email-service/SKILL.md",
+        "skills/cloudflare-one-migrations/SKILL.md",
+        "skills/cloudflare-one/SKILL.md",
+        "skills/cloudflare/SKILL.md",
+        "skills/durable-objects/SKILL.md",
+        "skills/flagship/SKILL.md",
+        "skills/frameworks-on-cloudflare/SKILL.md",
+        "skills/gateway-workers/SKILL.md",
+        "skills/k2/SKILL.md",
+        "skills/nextjs-on-cloudflare/SKILL.md",
+        "skills/programmable-flow-protection/SKILL.md",
+        "skills/sandbox-migrate-to-next/SKILL.md",
+        "skills/sandbox-next/SKILL.md",
+        "skills/sandbox-stable/SKILL.md",
+        "skills/turnstile-spin/SKILL.md",
+        "skills/web-perf/SKILL.md",
+        "skills/workers-best-practices/SKILL.md",
+        "skills/workers-development/SKILL.md",
+        "skills/workers-profiling/SKILL.md",
+        "skills/wrangler/SKILL.md"
+      ]
+    },
+    {
+      "id": "supabase",
+      "repo": "supabase/agent-skills",
+      "branch": "main",
+      "sha": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "license": "MIT",
+      "truncated": false,
+      "policy": "optional-upstream; local original fallback",
+      "skills": [
+        "skills/supabase-postgres-best-practices/SKILL.md",
+        "skills/supabase/SKILL.md"
+      ]
+    },
+    {
+      "id": "sentry",
+      "repo": "getsentry/skills",
+      "branch": "main",
+      "sha": "6bc9c0e69772c3511c424a063e78f396566927dd",
+      "license": "Apache-2.0",
+      "truncated": false,
+      "policy": "optional-upstream; local original fallback",
+      "skills": [
+        "skills/agents-md/SKILL.md",
+        "skills/blog-writing-guide/SKILL.md",
+        "skills/brand-guidelines/SKILL.md",
+        "skills/browse-local-sentry/SKILL.md",
+        "skills/claude-settings-audit/SKILL.md",
+        "skills/code-review/SKILL.md",
+        "skills/code-simplifier/SKILL.md",
+        "skills/commit/SKILL.md",
+        "skills/create-branch/SKILL.md",
+        "skills/django-access-review/SKILL.md",
+        "skills/django-perf-review/SKILL.md",
+        "skills/doc-coauthoring/SKILL.md",
+        "skills/document-api-endpoint/SKILL.md",
+        "skills/find-bugs/SKILL.md",
+        "skills/gh-review-requests/SKILL.md",
+        "skills/gha-security-review/SKILL.md",
+        "skills/iterate-pr/SKILL.md",
+        "skills/pr-link-issue/SKILL.md",
+        "skills/pr-screenshots/SKILL.md",
+        "skills/pr-writer/SKILL.md",
+        "skills/presentation-creator/SKILL.md",
+        "skills/prompt-optimizer/SKILL.md",
+        "skills/review-loop/SKILL.md",
+        "skills/secret-serialization/SKILL.md",
+        "skills/security-model/SKILL.md",
+        "skills/security-review/SKILL.md",
+        "skills/seer-pointer/SKILL.md",
+        "skills/skill-scanner/SKILL.md",
+        "skills/skill-writer/SKILL.md",
+        "skills/sred-project-organizer/SKILL.md",
+        "skills/sred-work-summary/SKILL.md",
+        "skills/triage-frontend-issues/SKILL.md",
+        "skills/typing-exclusion-worker/SKILL.md"
+      ]
+    },
+    {
+      "id": "emil",
+      "repo": "emilkowalski/skills",
+      "branch": "main",
+      "sha": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "license": "MIT",
+      "truncated": false,
+      "policy": "optional-upstream; local original fallback",
+      "skills": [
+        "skills/animate-expo/SKILL.md",
+        "skills/animation-vocabulary/SKILL.md",
+        "skills/apple-design/SKILL.md",
+        "skills/ask-emil/SKILL.md",
+        "skills/ask-sonner/SKILL.md",
+        "skills/break-ui/SKILL.md",
+        "skills/choreograph/SKILL.md",
+        "skills/emil-design-eng/SKILL.md",
+        "skills/fix-layout-shift/SKILL.md",
+        "skills/gestures/SKILL.md",
+        "skills/improve-animations/SKILL.md",
+        "skills/learn-taste/SKILL.md",
+        "skills/mobile-native/SKILL.md",
+        "skills/pick-ui-library/SKILL.md",
+        "skills/prototype/SKILL.md",
+        "skills/ui-research/SKILL.md",
+        "skills/write-swift/SKILL.md"
+      ]
+    },
+    {
+      "id": "agent-browser",
+      "repo": "vercel-labs/agent-browser",
+      "branch": "main",
+      "sha": "e461e8e92fc8b90d1952259f52b0351045ee6594",
+      "license": "Apache-2.0",
+      "truncated": false,
+      "policy": "optional-upstream; local original fallback",
+      "skills": [
+        ".agents/skills/technical-writer/SKILL.md",
+        "skill-data/agentcore/SKILL.md",
+        "skill-data/core/SKILL.md",
+        "skill-data/derive-client/SKILL.md",
+        "skill-data/dogfood/SKILL.md",
+        "skill-data/electron/SKILL.md",
+        "skill-data/modern-web-guidance/SKILL.md",
+        "skill-data/poppy/SKILL.md",
+        "skill-data/slack/SKILL.md",
+        "skill-data/vercel-sandbox/SKILL.md",
+        "skill-data/vercel/SKILL.md",
+        "skill-data/webmcp-gen/SKILL.md",
+        "skills/agent-browser/SKILL.md"
+      ]
+    },
+    {
+      "id": "caveman",
+      "repo": "JuliusBrussee/caveman",
+      "branch": "main",
+      "sha": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+      "license": "Apache-2.0",
+      "truncated": false,
+      "policy": "optional-upstream; local original fallback",
+      "skills": [
+        "plugins/caveman/skills/cavecrew/SKILL.md",
+        "plugins/caveman/skills/caveman-compress/SKILL.md",
+        "plugins/caveman/skills/caveman-stats/SKILL.md",
+        "plugins/caveman/skills/caveman/SKILL.md",
+        "plugins/caveman/skills/megacave/SKILL.md",
+        "plugins/caveman/skills/ultracave/SKILL.md",
+        "skills/cavecrew/SKILL.md",
+        "skills/caveman-commit/SKILL.md",
+        "skills/caveman-compress/SKILL.md",
+        "skills/caveman-discover/SKILL.md",
+        "skills/caveman-evidence-review/SKILL.md",
+        "skills/caveman-explore/SKILL.md",
+        "skills/caveman-help/SKILL.md",
+        "skills/caveman-learn/SKILL.md",
+        "skills/caveman-manage/SKILL.md",
+        "skills/caveman-optimize/SKILL.md",
+        "skills/caveman-review/SKILL.md",
+        "skills/caveman-setup/SKILL.md",
+        "skills/caveman-stats/SKILL.md",
+        "skills/caveman/SKILL.md",
+        "skills/investigate-first/SKILL.md",
+        "skills/lean-build/SKILL.md",
+        "skills/megacave/SKILL.md",
+        "skills/migration/SKILL.md",
+        "skills/safe-refactor/SKILL.md",
+        "skills/surgical-patch/SKILL.md",
+        "skills/ultracave/SKILL.md",
+        "skills/verify-and-stop/SKILL.md"
+      ]
+    },
+    {
+      "id": "playwright-cli",
+      "repo": "microsoft/playwright-cli",
+      "branch": "main",
+      "sha": "030f1f2d2e9462631507ec8a4957d79d5f9ae5c5",
+      "license": "Apache-2.0",
+      "truncated": false,
+      "policy": "optional-upstream; local original fallback",
+      "skills": [
+        ".claude/skills/dev/SKILL.md",
+        "skills/playwright-cli/SKILL.md"
+      ]
+    },
+    {
+      "id": "marketing-skills",
+      "repo": "coreyhaines31/marketingskills",
+      "branch": "main",
+      "sha": "47035bbd89c1b472dc54c011189d234d68e9c234",
+      "license": "MIT",
+      "truncated": false,
+      "policy": "optional-upstream; local original fallback",
+      "skills": [
+        "skills/ab-testing/SKILL.md",
+        "skills/ad-creative/SKILL.md",
+        "skills/ads/SKILL.md",
+        "skills/ai-seo/SKILL.md",
+        "skills/analytics/SKILL.md",
+        "skills/aso/SKILL.md",
+        "skills/attribution/SKILL.md",
+        "skills/churn-prevention/SKILL.md",
+        "skills/co-marketing/SKILL.md",
+        "skills/cold-email/SKILL.md",
+        "skills/community-marketing/SKILL.md",
+        "skills/competitor-profiling/SKILL.md",
+        "skills/competitors/SKILL.md",
+        "skills/content-strategy/SKILL.md",
+        "skills/conversion-tracking/SKILL.md",
+        "skills/copy-editing/SKILL.md",
+        "skills/copywriting/SKILL.md",
+        "skills/cro/SKILL.md",
+        "skills/customer-research/SKILL.md",
+        "skills/directory-submissions/SKILL.md",
+        "skills/emails/SKILL.md",
+        "skills/events/SKILL.md",
+        "skills/free-tools/SKILL.md",
+        "skills/image/SKILL.md",
+        "skills/influencer-marketing/SKILL.md",
+        "skills/launch/SKILL.md",
+        "skills/lead-magnets/SKILL.md",
+        "skills/link-building/SKILL.md",
+        "skills/marketing-council/SKILL.md",
+        "skills/marketing-ideas/SKILL.md",
+        "skills/marketing-loops/SKILL.md",
+        "skills/marketing-plan/SKILL.md",
+        "skills/marketing-psychology/SKILL.md",
+        "skills/offers/SKILL.md",
+        "skills/onboarding/SKILL.md",
+        "skills/paywalls/SKILL.md",
+        "skills/popups/SKILL.md",
+        "skills/pricing/SKILL.md",
+        "skills/product-marketing/SKILL.md",
+        "skills/programmatic-seo/SKILL.md",
+        "skills/prospecting/SKILL.md",
+        "skills/public-relations/SKILL.md",
+        "skills/referrals/SKILL.md",
+        "skills/reverse-engineer-marketing/SKILL.md",
+        "skills/revops/SKILL.md",
+        "skills/sales-enablement/SKILL.md",
+        "skills/schema/SKILL.md",
+        "skills/seo-audit/SKILL.md",
+        "skills/signup/SKILL.md",
+        "skills/site-architecture/SKILL.md",
+        "skills/sms/SKILL.md",
+        "skills/social/SKILL.md",
+        "skills/video/SKILL.md"
+      ]
+    },
+    {
+      "id": "humanizer",
+      "repo": "blader/humanizer",
+      "branch": "main",
+      "sha": "897c4c2d4ba6af94e842382c0a1df9fea419e121",
+      "license": "MIT",
+      "truncated": false,
+      "policy": "optional-upstream; local original fallback",
+      "skills": [
+        "SKILL.md",
+        "skills/humanizer/SKILL.md"
+      ]
+    }
+  ],
+  "routes": {
+    "diagnose": {
+      "mode": "analyze",
+      "reference": "vendor/pstack/root-cause-and-verification.ref.md",
+      "upstream": [
+        {
+          "source": "pstack",
+          "path": "skills/how/SKILL.md"
+        },
+        {
+          "source": "matt-pocock",
+          "path": "skills/engineering/diagnosing-bugs/SKILL.md"
+        }
+      ],
+      "goal": "Reproduce, trace causal path, confirm a failing case before fix."
+    },
+    "plan": {
+      "mode": "plan",
+      "reference": "vendor/mattpocock/spec-and-diagnosis.ref.md",
+      "upstream": [
+        {
+          "source": "matt-pocock",
+          "path": "skills/engineering/to-spec/SKILL.md"
+        },
+        {
+          "source": "gstack",
+          "path": "plan-eng-review/SKILL.md"
+        }
+      ],
+      "goal": "Resolve uncertainty, define acceptance and proportionate rollout."
+    },
+    "implement": {
+      "mode": "plan",
+      "reference": "vendor/pstack/root-cause-and-verification.ref.md",
+      "upstream": [
+        {
+          "source": "matt-pocock",
+          "path": "skills/engineering/implement/SKILL.md"
+        },
+        {
+          "source": "pstack",
+          "path": "skills/tdd/SKILL.md"
+        }
+      ],
+      "goal": "Implement in independently verifiable units."
+    },
+    "cleanup": {
+      "mode": "analyze",
+      "reference": "vendor/pstack/cleanup-and-performance.ref.md",
+      "upstream": [
+        {
+          "source": "pstack",
+          "path": "skills/unslop/SKILL.md"
+        },
+        {
+          "source": "gstack",
+          "path": "complexity-killer/SKILL.md"
+        }
+      ],
+      "goal": "Inventory usage, preserve contracts and eliminate proven dead weight only."
+    },
+    "refactor": {
+      "mode": "analyze",
+      "reference": "vendor/mattpocock/improve-architecture.ref.md",
+      "upstream": [
+        {
+          "source": "matt-pocock",
+          "path": "skills/engineering/improve-codebase-architecture/SKILL.md"
+        },
+        {
+          "source": "pstack",
+          "path": "skills/architect/SKILL.md"
+        }
+      ],
+      "goal": "Improve boundaries and migration seams without changing behavior."
+    },
+    "optimize": {
+      "mode": "analyze",
+      "reference": "vendor/pstack/cleanup-and-performance.ref.md",
+      "upstream": [
+        {
+          "source": "pstack",
+          "path": "skills/benchmark-checklist/SKILL.md"
+        },
+        {
+          "source": "gstack",
+          "path": "benchmark/SKILL.md"
+        }
+      ],
+      "goal": "Measure baseline, isolate bottleneck, rerun comparable measurements."
+    },
+    "test": {
+      "mode": "plan",
+      "reference": "vendor/mattpocock/tdd.ref.md",
+      "upstream": [
+        {
+          "source": "matt-pocock",
+          "path": "skills/engineering/tdd/SKILL.md"
+        },
+        {
+          "source": "gstack",
+          "path": "test-audit/SKILL.md"
+        }
+      ],
+      "goal": "Use behavioral, negative and regression checks; retain original failures."
+    },
+    "review": {
+      "mode": "analyze",
+      "reference": "vendor/gstack/engineering-review-and-delivery.ref.md",
+      "upstream": [
+        {
+          "source": "gstack",
+          "path": "review/SKILL.md"
+        },
+        {
+          "source": "matt-pocock",
+          "path": "skills/engineering/code-review/SKILL.md"
+        }
+      ],
+      "goal": "Review diff against goal and risk; separate finding from fix."
+    },
+    "audit": {
+      "mode": "analyze",
+      "reference": "vendor/ecc/repo-scan.ref.md",
+      "upstream": [
+        {
+          "source": "gstack",
+          "path": "health/SKILL.md"
+        },
+        {
+          "source": "pstack",
+          "path": "skills/how/SKILL.md"
+        }
+      ],
+      "goal": "Inventory and document coverage, gaps and evidence."
+    },
+    "security": {
+      "mode": "security",
+      "reference": "vendor/strix/security-assessment.ref.md",
+      "upstream": [
+        {
+          "source": "strix",
+          "path": "skills/application-security-testing/SKILL.md"
+        },
+        {
+          "source": "trail-of-bits",
+          "path": "plugins/audit-context-building/skills/audit-context-building/SKILL.md"
+        }
+      ],
+      "goal": "Scoped defensive threat modeling, code audit, evidence, prioritized safe remediation."
+    },
+    "backend": {
+      "mode": "backend",
+      "reference": "vendor/supabase/rls-and-migrations.ref.md",
+      "upstream": [
+        {
+          "source": "pstack",
+          "path": "skills/architect/SKILL.md"
+        },
+        {
+          "source": "matt-pocock",
+          "path": "skills/engineering/domain-modeling/SKILL.md"
+        }
+      ],
+      "goal": "Model boundaries and roles; verify actual DB and safe recovery."
+    },
+    "ui-design": {
+      "mode": "design",
+      "reference": "vendor/ui-ux-pro-max/design-system-and-selection.ref.md",
+      "upstream": [
+        {
+          "source": "ui-ux-pro-max",
+          "path": ".claude/skills/ui-ux-pro-max/SKILL.md"
+        },
+        {
+          "source": "gstack",
+          "path": "plan-design-review/SKILL.md"
+        }
+      ],
+      "goal": "Choose a task-led design hierarchy while honoring existing brand."
+    },
+    "ui-polish": {
+      "mode": "design",
+      "reference": "vendor/impeccable/craft-floor.ref.md",
+      "upstream": [
+        {
+          "source": "impeccable",
+          "path": ".agents/skills/impeccable/SKILL.md"
+        },
+        {
+          "source": "taste",
+          "path": "skills/taste-skill/SKILL.md"
+        }
+      ],
+      "goal": "Refine existing design, typography, states, spacing and interaction."
+    },
+    "motion": {
+      "mode": "design",
+      "reference": "vendor/impeccable/interaction-and-motion.ref.md",
+      "upstream": [
+        {
+          "source": "gstack",
+          "path": "design-motion/SKILL.md"
+        },
+        {
+          "source": "impeccable",
+          "path": ".agents/skills/impeccable/SKILL.md"
+        }
+      ],
+      "goal": "Motion supports comprehension; test interruption and reduced motion."
+    },
+    "responsive": {
+      "mode": "design",
+      "reference": "vendor/impeccable/interaction-and-motion.ref.md",
+      "upstream": [
+        {
+          "source": "impeccable",
+          "path": ".agents/skills/impeccable/SKILL.md"
+        },
+        {
+          "source": "ui-ux-pro-max",
+          "path": ".claude/skills/ui-ux-pro-max/SKILL.md"
+        }
+      ],
+      "goal": "Design mobile/tablet/desktop and measure actual rendered breakpoints."
+    },
+    "accessibility": {
+      "mode": "design",
+      "reference": "vendor/modern-web/a11y-debugging.ref.md",
+      "upstream": [
+        {
+          "source": "impeccable",
+          "path": ".agents/skills/impeccable/SKILL.md"
+        }
+      ],
+      "goal": "Keyboard, names, contrast and assistive technologies; no blanket outline removal."
+    },
+    "qa": {
+      "mode": "analyze",
+      "reference": "vendor/gstack/engineering-review-and-delivery.ref.md",
+      "upstream": [
+        {
+          "source": "gstack",
+          "path": "browse/SKILL.md"
+        },
+        {
+          "source": "anthropic",
+          "path": "skills/webapp-testing/SKILL.md"
+        }
+      ],
+      "goal": "Execute actual user flow and distinguish rendered tests from static checks."
+    },
+    "tracker": {
+      "mode": "plan",
+      "reference": "vendor/linear/linear-issue-workflow.ref.md",
+      "upstream": [
+        {
+          "source": "matt-pocock",
+          "path": "skills/engineering/to-tickets/SKILL.md"
+        },
+        {
+          "source": "matt-pocock",
+          "path": "skills/engineering/triage/SKILL.md"
+        }
+      ],
+      "goal": "Use the existing tracker with atomic, actionable issues."
+    },
+    "linear-ui": {
+      "mode": "design",
+      "reference": "vendor/linear/product-and-interface.ref.md",
+      "upstream": [
+        {
+          "source": "linear-principles",
+          "path": "skills/linear-design-principles/SKILL.md"
+        },
+        {
+          "source": "linear-ui",
+          "path": "skills/linear/SKILL.md"
+        }
+      ],
+      "goal": "Use calm density and reversible actions as inspiration, not branding."
+    },
+    "verify": {
+      "mode": "analyze",
+      "reference": "vendor/pstack/root-cause-and-verification.ref.md",
+      "upstream": [
+        {
+          "source": "pstack",
+          "path": "skills/show-me-your-work/SKILL.md"
+        },
+        {
+          "source": "gstack",
+          "path": "build-check/SKILL.md"
+        }
+      ],
+      "goal": "Exact commands, actual evidence and clear missing checks."
+    },
+    "docs": {
+      "mode": "plan",
+      "reference": "vendor/gstack/engineering-review-and-delivery.ref.md",
+      "upstream": [
+        {
+          "source": "matt-pocock",
+          "path": "skills/productivity/writing-for-agents/SKILL.md"
+        },
+        {
+          "source": "gstack",
+          "path": "document-release/SKILL.md"
+        }
+      ],
+      "goal": "Current, scoped documentation and exact evidence; preserve history."
+    },
+    "handoff": {
+      "mode": "plan",
+      "reference": "vendor/gstack/engineering-review-and-delivery.ref.md",
+      "upstream": [
+        {
+          "source": "matt-pocock",
+          "path": "skills/productivity/handoff/SKILL.md"
+        },
+        {
+          "source": "gstack",
+          "path": "context-save/SKILL.md"
+        }
+      ],
+      "goal": "Record relevant decisions, exact head, open blockers and next action."
+    },
+    "release": {
+      "mode": "plan",
+      "reference": "vendor/gstack/engineering-review-and-delivery.ref.md",
+      "upstream": [
+        {
+          "source": "gstack",
+          "path": "ship/SKILL.md"
+        },
+        {
+          "source": "gstack",
+          "path": "land-and-deploy/SKILL.md"
+        }
+      ],
+      "goal": "Review exact head and approvals; release/deploy only when authorized."
+    },
+    "backend-security": {
+      "mode": "security",
+      "reference": "vendor/strix/security-assessment.ref.md",
+      "upstream": [
+        {
+          "source": "strix",
+          "path": "skills/api-security-testing/SKILL.md"
+        },
+        {
+          "source": "trail-of-bits",
+          "path": "plugins/entry-point-analyzer/skills/entry-point-analyzer/SKILL.md"
+        }
+      ],
+      "goal": "API, auth, roles, database and service boundaries; positive/negative controls in isolated fixtures."
+    },
+    "rating": {
+      "mode": "analyze",
+      "reference": "vendor/sadskill/website-rating.ref.md",
+      "upstream": [
+        {
+          "source": "gstack",
+          "path": "health/SKILL.md"
+        },
+        {
+          "source": "gstack",
+          "path": "plan-design-review/SKILL.md"
+        }
+      ],
+      "goal": "Score actual product evidence on a fixed 100-point rubric with coverage and confidence; report gaps and priorities."
+    },
+    "stress": {
+      "mode": "analyze",
+      "reference": "vendor/sadskill/synthetic-user-stress.ref.md",
+      "upstream": [
+        {
+          "source": "gstack",
+          "path": "digital-twin/SKILL.md"
+        },
+        {
+          "source": "anthropic",
+          "path": "skills/webapp-testing/SKILL.md"
+        }
+      ],
+      "goal": "Run bounded local synthetic user journeys, race and recovery tests, then resource-limited load scenarios with stop conditions."
+    },
+    "compare": {
+      "mode": "analyze",
+      "reference": "vendor/sadskill/baseline-comparison.ref.md",
+      "upstream": [
+        {
+          "source": "addyosmani",
+          "path": "skills/performance-optimization/SKILL.md"
+        },
+        {
+          "source": "caveman",
+          "path": "skills/caveman-evidence-review/SKILL.md"
+        }
+      ],
+      "goal": "Matched before/after comparison"
+    },
+    "observe": {
+      "mode": "analyze",
+      "reference": "vendor/sadskill/observability-and-diagnosis.ref.md",
+      "upstream": [
+        {
+          "source": "addyosmani",
+          "path": "skills/observability-and-instrumentation/SKILL.md"
+        },
+        {
+          "source": "sentry",
+          "path": "skills/code-review/SKILL.md"
+        }
+      ],
+      "goal": "Observe and diagnose with existing telemetry"
+    },
+    "migrate": {
+      "mode": "backend",
+      "reference": "vendor/sadskill/migration-and-deprecation.ref.md",
+      "upstream": [
+        {
+          "source": "addyosmani",
+          "path": "skills/deprecation-and-migration/SKILL.md"
+        },
+        {
+          "source": "caveman",
+          "path": "skills/migration/SKILL.md"
+        },
+        {
+          "source": "supabase",
+          "path": "skills/supabase-postgres-best-practices/SKILL.md"
+        }
+      ],
+      "goal": "Migration and deprecation without data loss"
+    },
+    "skill-eval": {
+      "mode": "analyze",
+      "reference": "vendor/sadskill/skill-evaluation.ref.md",
+      "upstream": [
+        {
+          "source": "superpowers",
+          "path": "skills/writing-skills/SKILL.md"
+        },
+        {
+          "source": "sentry",
+          "path": "skills/skill-writer/SKILL.md"
+        },
+        {
+          "source": "openai-skills",
+          "path": "skills/.system/skill-creator/SKILL.md"
+        }
+      ],
+      "goal": "Evaluate skill behavior, not prompt length"
+    },
+    "react-performance": {
+      "mode": "analyze",
+      "reference": "vendor/sadskill/react-perf-composition.ref.md",
+      "upstream": [
+        {
+          "source": "vercel-agent-skills",
+          "path": "skills/react-best-practices/SKILL.md"
+        },
+        {
+          "source": "vercel-agent-skills",
+          "path": "skills/composition-patterns/SKILL.md"
+        }
+      ],
+      "goal": "React and Next.js performance and composition"
+    },
+    "postgres-performance": {
+      "mode": "backend",
+      "reference": "vendor/sadskill/postgres-diagnostics.ref.md",
+      "upstream": [
+        {
+          "source": "supabase",
+          "path": "skills/supabase-postgres-best-practices/SKILL.md"
+        },
+        {
+          "source": "addyosmani",
+          "path": "skills/performance-optimization/SKILL.md"
+        }
+      ],
+      "goal": "Postgres performance and data safety"
+    },
+    "edge-runtime": {
+      "mode": "backend",
+      "reference": "vendor/sadskill/edge-runtime-performance.ref.md",
+      "upstream": [
+        {
+          "source": "cloudflare",
+          "path": "skills/workers-best-practices/SKILL.md"
+        },
+        {
+          "source": "cloudflare",
+          "path": "skills/web-perf/SKILL.md"
+        }
+      ],
+      "goal": "Edge and serverless runtime performance"
+    },
+    "browser-verification": {
+      "mode": "analyze",
+      "reference": "vendor/sadskill/browser-qa-evidence.ref.md",
+      "upstream": [
+        {
+          "source": "openai-skills",
+          "path": "skills/.curated/playwright-interactive/SKILL.md"
+        },
+        {
+          "source": "agent-browser",
+          "path": "skills/agent-browser/SKILL.md"
+        },
+        {
+          "source": "addyosmani",
+          "path": "skills/browser-testing-with-devtools/SKILL.md"
+        }
+      ],
+      "goal": "Browser QA with compact, visual and functional evidence"
+    },
+    "motion-review": {
+      "mode": "design",
+      "reference": "vendor/sadskill/motion-craft-and-interruption.ref.md",
+      "upstream": [
+        {
+          "source": "emil",
+          "path": "skills/improve-animations/SKILL.md"
+        },
+        {
+          "source": "emil",
+          "path": "skills/gestures/SKILL.md"
+        },
+        {
+          "source": "vercel-agent-skills",
+          "path": "skills/react-view-transitions/SKILL.md"
+        }
+      ],
+      "goal": "Motion craft and interruption"
+    },
+    "update": {
+      "mode": "plan",
+      "reference": "vendor/sadskill/current-stack-update.ref.md",
+      "upstream": [
+        {
+          "source": "addyosmani",
+          "path": "skills/deprecation-and-migration/SKILL.md"
+        },
+        {
+          "source": "supabase",
+          "path": "skills/supabase-postgres-best-practices/SKILL.md"
+        },
+        {
+          "source": "cloudflare",
+          "path": "skills/workers-best-practices/SKILL.md"
+        }
+      ],
+      "goal": "Verify live official docs, dependency/stack freshness, compatibility and security; plan safe tested updates."
+    },
+    "playwright": {
+      "mode": "analyze",
+      "reference": "vendor/sadskill/playwright-cli-qa.ref.md",
+      "upstream": [
+        {
+          "source": "playwright-cli",
+          "path": "skills/playwright-cli/SKILL.md"
+        },
+        {
+          "source": "openai-skills",
+          "path": "skills/.curated/playwright-interactive/SKILL.md"
+        }
+      ],
+      "goal": "Actual local browser interaction, visual and functional evidence, scoped regression testing; verify installed CLI and clean up sessions."
+    },
+    "writing": {
+      "mode": "design",
+      "reference": "vendor/sadskill/writing-and-microcopy.ref.md",
+      "upstream": [
+        {
+          "source": "matt-pocock",
+          "path": "skills/productivity/grill-me/SKILL.md"
+        },
+        {
+          "source": "marketing-skills",
+          "path": "skills/copywriting/SKILL.md"
+        },
+        {
+          "source": "humanizer",
+          "path": "SKILL.md"
+        }
+      ],
+      "goal": "Clarify audience and voice, edit factual scoped copy, cover UI states and verify rendered text without AI slop."
+    }
+  }
+}

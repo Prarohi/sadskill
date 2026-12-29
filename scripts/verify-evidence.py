@@ -759,7 +759,7 @@ def create_evidence_record(
     return out_file
 
 
-def generate_slsa_predicate(evidence_data: dict, builder_id: str = "https://github.com/Prarohi/sadskill/scripts/verify-evidence.py") -> dict:
+def generate_slsa_predicate(evidence_data: dict, builder_id: str = "https://github.com/sadafbabu/sadskill/scripts/verify-evidence.py") -> dict:
     """Generates an in-toto SLSA Provenance v1.0 Statement predicate for an evidence record."""
     canonical_digest = canonical_record_hash(evidence_data)
     task_slug = evidence_data.get("task_slug", "unknown-task")

@@ -15,7 +15,7 @@ release. The following inventory was verified on **2026-10-30**:
 
 This is a dated inventory, not a guarantee that any listed release is free
 of vulnerabilities or that an unpublished version receives production support.
-Check the [live GitHub Releases](https://github.com/Prarohi/sadskill/releases)
+Check the [live GitHub Releases](https://github.com/sadafbabu/sadskill/releases)
 page for current publication status. Release promotion and artifact validation
 are specified in [Release Process](docs/release-process.md).
 
@@ -23,7 +23,7 @@ are specified in [Release Process](docs/release-process.md).
 
 **Do not post a new vulnerability in a public GitHub issue.**
 
-1. Go to [GitHub Security Advisories](https://github.com/Prarohi/sadskill/security/advisories).
+1. Go to [GitHub Security Advisories](https://github.com/sadafbabu/sadskill/security/advisories).
 2. Select **Report a vulnerability**.
 3. Include the affected revision, impact, minimal reproduction and proposed
    mitigation if known.

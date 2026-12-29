@@ -71,13 +71,13 @@ Analyze mode conducts **deep, evidence-driven architectural discovery, codebase 
 1. **Generate Structured Report**:
    - Compile findings into [templates/analysis-report.template.md](../templates/analysis-report.template.md).
    - Include coverage ledger, Mermaid topology, findings with exact `file:line` citations, and severity rankings.
-   - Save report to `.sad/reports/analysis-<YYYY-MM-DD>-<HHMMSS>.md` (with collision handling).
+   - Present the report inline for REVIEW_ONLY. Save to `.sad/reports/analysis-<YYYY-MM-DD>-<HHMMSS>.md` only when the user explicitly authorizes that artifact; handle collisions.
 2. **Produce Phased Repair Roadmap**:
    - **Phase A (T0 / Quick Wins)**: Zero-risk cleanup (unused imports, typo fixes, dead helper functions).
    - **Phase B (T1 / Surgical Repairs)**: Localized bug fixes, test gap filling, modularizing small functions (<= 2 files).
    - **Phase C (T2 / Architectural Refactors)**: Decomposing god files, breaking circular dependencies, standardizing error handling.
 3. **Execution Gate**:
-   - If in `REVIEW_ONLY` mode, halt and present the executive summary in chat without mutating source code.
+   - If in `REVIEW_ONLY` mode, halt and present the executive summary in chat without mutating source code or writing report/evidence artifacts.
    - Recommend next command:
      - Route to `/sad-plan` to design and execute specific phases of the repair roadmap.
      - Route to `/sad-sec` if security vulnerabilities or secret leaks were discovered.

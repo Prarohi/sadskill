@@ -7,16 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.5.0] - Unreleased
 
-### Fixed
-- Make the draft-release gate require every protected-main check at the exact release commit, including trusted CodeQL and real Bubblewrap results.
-- Validate canonical SemVer prerelease identifiers and accept valid build metadata.
-
 ### Added
+- One portable command router with 42 task commands and matching native prompt adapters, including Rumble (brainstorm, grill, plan), Execute, Writing (voice interview and scoped UX copy), scoped security, evidence-based /100 rating and bounded synthetic-user stress tests.
+- Pinned upstream source inventory with original local engineering, design and security methods; no external skill installation required.
+- Exact command artifact ownership and preflight validation for the expanded installer; legacy uninstall refuses symlinked ledgers and preserves symlinked or mismatched user artifacts. Updater now shares the same exact command ownership boundary.
+- Specialist routing for React/Postgres/edge optimization, browser QA and motion; matched comparison, observability, safe migration and skill evaluation.
+- Dedicated Playwright CLI/runner browser QA, isolated session and visual evidence workflow.
+- Current official documentation and compatible dependency/Sadskill update workflows, with read-only recognized-stack inventory and source-freshness checks.
+- Evidence-first candid reporting for every command; no inflated ratings, fabricated tests, or concealed blockers.
+- Preview-first branch workflow with the same CI and security gates as main. Independent reviewer approval is recommended rather than mandatory under the owner-maintained repository policy effective 2026-12-29; all protected PR and CI gates remain.
+- Optional credential-free native Codex discovery smoke; incremental companion reinstall skips only byte-identical, ledger-owned prompts while preserving backup provenance.
+
 - **12-Task C1 Benchmark Harness**: Deterministic mock conditions and optional real Codex, Claude and Gemini CLI adapters. No independently graded paired real-agent trial has established improved correctness or token savings.
 - **Canonical Guardrail Parser**: Recursive AST command unwrapper supporting wrappers (`env`, `sudo`, `command`, `exec`, `nohup`, `nice`) and nested shell interpreters (`bash -c`, `sh -c`, `zsh -c`) to prevent evasive bypass of destructive Git, SQL, and filesystem operations.
 - **Evidence v2**: Structured evidence verification and content-bound retests. A self-reported CI status or SHA-256 digest is not an authenticated publisher signature.
 - **Concurrency-Safe Project Memory (`.sad/`)**: Advisory file locking and immutable append-only event log (`scripts/sad_memory.py`) preventing multi-agent race conditions or silent lost updates.
 - **Agent Plugin Packaging**: Root `plugin.json` conforming to OpenAI Agent Plugin and Cursor standards while strictly maintaining single-skill discovery (`npx skills add . -l`).
+
+
+### Fixed
+- Make the draft-release gate require every protected-main check at the exact release commit, including trusted CodeQL and real Bubblewrap results.
+- Validate canonical SemVer prerelease identifiers and accept valid build metadata.
 
 ### Changed
 - Promoted source metadata to `0.5.0` as an **unreleased candidate**, not a published tag or GitHub release.
@@ -42,7 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Validation limits
 - C1 real-agent trials, actual workflow execution in every host, and Windows/macOS verification remain unexecuted. No comparative agent-performance claim is made.
-- Main integration still requires eligible independent GitHub approval and all required CI; this candidate does not publish itself.
+- At that historical candidate stage, independent GitHub approval and all required CI were required; the candidate did not publish itself. See current CONTRIBUTING.md for current review policy.
 
 ## [0.3.0] - 2026-10-28
 

@@ -44,3 +44,25 @@ Use this index to look up targeted engineering and design patterns. Only load th
 | **Agent discipline & verification proof** | Verification | [octopus/discipline-mode.ref.md](octopus/discipline-mode.ref.md) | Zero-trust terminal execution proof before declaring fix. |
 | **Core Web Vitals & real performance** | Frontend Performance | [addyosmani/web-vitals.ref.md](addyosmani/web-vitals.ref.md) | LCP < 2.5s, CLS < 0.1, INP < 200ms, preloads & yield. |
 | **Systems design & fault tolerance** | Distributed Systems | [integralist/systems-design.ref.md](integralist/systems-design.ref.md) | Decoupled domain boundaries, circuit breakers, jitter retries. |
+| **Review & QA** | Review & QA | [gstack/engineering-review-and-delivery.ref.md](gstack/engineering-review-and-delivery.ref.md) | Scoped guidance and verification gates; resolve exact task from the command router. |
+| **Engineering** | Engineering | [pstack/root-cause-and-verification.ref.md](pstack/root-cause-and-verification.ref.md) | Scoped guidance and verification gates; resolve exact task from the command router. |
+| **Cleanup & Performance** | Cleanup & Performance | [pstack/cleanup-and-performance.ref.md](pstack/cleanup-and-performance.ref.md) | Scoped guidance and verification gates; resolve exact task from the command router. |
+| **Planning & Diagnosis** | Planning & Diagnosis | [mattpocock/spec-and-diagnosis.ref.md](mattpocock/spec-and-diagnosis.ref.md) | Scoped guidance and verification gates; resolve exact task from the command router. |
+| **UI/UX** | UI/UX | [ui-ux-pro-max/design-system-and-selection.ref.md](ui-ux-pro-max/design-system-and-selection.ref.md) | Scoped guidance and verification gates; resolve exact task from the command router. |
+| **Interaction & Motion** | Interaction & Motion | [impeccable/interaction-and-motion.ref.md](impeccable/interaction-and-motion.ref.md) | Scoped guidance and verification gates; resolve exact task from the command router. |
+| **Product UI** | Product UI | [linear/product-and-interface.ref.md](linear/product-and-interface.ref.md) | Scoped guidance and verification gates; resolve exact task from the command router. |
+| **Scoped defensive security assessment** | Security | [strix/security-assessment.ref.md](strix/security-assessment.ref.md) | Threat boundaries, isolated evidence and separately authorized fixes. |
+| **Product Rating** | Product Rating | [sadskill/website-rating.ref.md](sadskill/website-rating.ref.md) | Evidence-based weighted score out of 100, coverage and blockers. |
+| **Resilience QA** | Resilience QA | [sadskill/synthetic-user-stress.ref.md](sadskill/synthetic-user-stress.ref.md) | Bounded synthetic users, concurrency, UI, load and recovery. |
+| **Matched comparison** | Matched comparison | [sadskill/baseline-comparison.ref.md](sadskill/baseline-comparison.ref.md) | Matched before/after comparison. |
+| **Observability** | Observability | [sadskill/observability-and-diagnosis.ref.md](sadskill/observability-and-diagnosis.ref.md) | Observe and diagnose with existing telemetry. |
+| **Safe migrations** | Safe migrations | [sadskill/migration-and-deprecation.ref.md](sadskill/migration-and-deprecation.ref.md) | Migration and deprecation without data loss. |
+| **Skill evaluation** | Skill evaluation | [sadskill/skill-evaluation.ref.md](sadskill/skill-evaluation.ref.md) | Evaluate skill behavior, not prompt length. |
+| **React performance** | React performance | [sadskill/react-perf-composition.ref.md](sadskill/react-perf-composition.ref.md) | React and Next.js performance and composition. |
+| **Postgres performance** | Postgres performance | [sadskill/postgres-diagnostics.ref.md](sadskill/postgres-diagnostics.ref.md) | Postgres performance and data safety. |
+| **Edge runtime** | Edge runtime | [sadskill/edge-runtime-performance.ref.md](sadskill/edge-runtime-performance.ref.md) | Edge and serverless runtime performance. |
+| **Browser verification** | Browser verification | [sadskill/browser-qa-evidence.ref.md](sadskill/browser-qa-evidence.ref.md) | Browser QA with compact, visual and functional evidence. |
+| **Motion craft** | Motion craft | [sadskill/motion-craft-and-interruption.ref.md](sadskill/motion-craft-and-interruption.ref.md) | Motion craft and interruption. |
+| **Current documentation and stack update** | Stack maintenance | [sadskill/current-stack-update.ref.md](sadskill/current-stack-update.ref.md) | Verified current official docs, compatibility, update scope and rollback. |
+| **Playwright CLI QA** | Browser QA | [sadskill/playwright-cli-qa.ref.md](sadskill/playwright-cli-qa.ref.md) | Actual isolated browser interaction, visual and functional verification, regression. |
+| **Writing and microcopy** | Product copy | [sadskill/writing-and-microcopy.ref.md](sadskill/writing-and-microcopy.ref.md) | Voice interview, plain language, scoped rewrite and rendered text QA. |

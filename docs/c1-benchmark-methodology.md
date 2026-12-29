@@ -52,10 +52,12 @@ python3 benchmarks/harness/runner.py \
 
 python3 benchmarks/harness/visualize.py \
   --inputs .sad/benchmark-latest.jsonl \
-  --output-markdown .sad/benchmarks/c1-summary.md
+  --output-markdown .sad/benchmark-latest.jsonl.summary.md
 ```
 
 ---
+
+Generated reports stay beside their raw JSONL run. The versioned `.sad/benchmarks/c1-summary.md` records historical limitations and is not overwritten by routine benchmarks.
 
 ## Synthetic Fixture Demonstration — NOT empirical results
 

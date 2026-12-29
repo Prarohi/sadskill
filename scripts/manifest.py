@@ -269,6 +269,25 @@ def _now_iso():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+# Shared with the updater; never infer ownership from a filename prefix.
+COMMAND_NAMES = core.COMMAND_NAMES
+
+
+def validate_command_sources():
+    """Fail before installation if a packaged command is not an exact owned artifact."""
+    base = Path(__file__).resolve().parents[1] / "commands"
+    if base.is_symlink() or not base.is_dir():
+        raise ManifestError("Unsafe packaged commands directory")
+    for host in ("codex", "claude"):
+        directory = base / host
+        if directory.is_symlink() or not directory.is_dir():
+            raise ManifestError(f"Unsafe packaged command directory for {host}")
+        files = list(directory.glob("*.md"))
+        if {p.name for p in files} != COMMAND_NAMES or any(
+                p.is_symlink() or not p.is_file() or p.stat().st_nlink != 1 for p in files):
+            raise ManifestError(f"Unexpected or unsafe packaged command files for {host}")
+
+
 def validate_owned_destinations(data, target_dir=""):
     """A manifest may name only the artifacts this installer actually owns."""
     home = Path.home().resolve()
@@ -279,7 +298,6 @@ def validate_owned_destinations(data, target_dir=""):
         "antigravity": home / ".gemini/antigravity/skills/sadskill",
         "claude_hook": home / ".claude/hooks/git-guardrail.sh",
     }
-    command_names = {f"sad-{mode}.md" for mode in ("plan", "design", "backend", "sec", "analyze")}
     for entry in data["entries"]:
         agent = entry["agent"]
         dest = Path(entry["destination"])
@@ -287,7 +305,7 @@ def validate_owned_destinations(data, target_dir=""):
             expected = fixed[agent]
         elif agent in {"claude_command", "codex_prompt"}:
             parent = home / (".claude/commands" if agent == "claude_command" else ".codex/prompts")
-            if dest.name not in command_names:
+            if dest.name not in core.OWNED_COMMAND_NAMES:
                 raise ManifestError(f"not a Sadskill command destination: {dest}")
             expected = parent / dest.name
         elif agent in {"cursor_skill", "cursor_rule"}:
@@ -304,6 +322,33 @@ def validate_owned_destinations(data, target_dir=""):
                     or backup.name == dest.name + ".bak."
                     or backup.resolve() != backup or backup.is_symlink()):
                 raise ManifestError(f"backup is not a canonical sibling of its destination: {backup}")
+
+
+def unchanged_commands(manifest_path: Path, agent: str, target_dir=""):
+    """Names of installed, ledger-owned command files already byte-identical.
+
+    Called under the installer lock. No ledger writes: existing identity and
+    original backup provenance remain unchanged. The caller rechecks bytes
+    before skipping a file; any modified/unowned file follows normal backup.
+    """
+    host = {"codex_prompt": "codex", "claude_command": "claude"}.get(agent)
+    if host is None:
+        raise ManifestError("unchanged command query requires a command agent")
+    validate_command_sources()
+    data = load_manifest(manifest_path)
+    validate_owned_destinations(data, target_dir)
+    shipped = Path(__file__).resolve().parents[1] / "commands" / host
+    for entry in data["entries"]:
+        if entry.get("agent") != agent or entry.get("restored") is not False:
+            continue
+        dest = Path(entry["destination"])
+        if dest.name not in COMMAND_NAMES or not dest.is_file() or dest.is_symlink():
+            continue
+        if entry.get("content_hash_type") != "file" or dest.stat().st_nlink != 1:
+            continue
+        digest = compute_sha256(dest)
+        if digest and digest == entry.get("content_hash") == compute_sha256(shipped / dest.name):
+            print(dest.name)
 
 
 def _remove_path(path: Path):
@@ -709,8 +754,7 @@ def adopt_orphans(manifest_path: Path, target_dir: str = "", dry_run: bool = Fal
             if not original_name:
                 print(f"   [WARN] Cannot derive original name for backup artifact, skipping: {child}")
                 continue
-            if original_name != "sadskill" and original_name != "git-guardrail.sh" and not re.fullmatch(
-                    r"sad-(?:plan|design|backend|sec|analyze)\.md|sadskill\.mdc", original_name):
+            if original_name not in {"sadskill", "git-guardrail.sh", "sadskill.mdc"} | core.OWNED_COMMAND_NAMES:
                 continue
             if child.is_symlink() or not is_path_contained_in_roots(child, get_allowed_roots(target_dir)):
                 continue
@@ -744,6 +788,11 @@ def main():
     ins.add_argument("--manifest", required=True)
     ins.add_argument("--target", default="")
     ins.add_argument("installer_args", nargs=argparse.REMAINDER)
+
+    unchanged = subparsers.add_parser("unchanged-commands", help="List exact unchanged ledger-owned commands")
+    unchanged.add_argument("--manifest", required=True)
+    unchanged.add_argument("--agent", required=True, choices=["codex_prompt", "claude_command"])
+    unchanged.add_argument("--target", default="")
 
     # record
     rec = subparsers.add_parser("record")
@@ -793,6 +842,7 @@ def main():
     try:
         rc = 0
         if args.action == "install":
+            validate_command_sources()
             with LockFile(manifest_p) as lock:
                 validate_owned_destinations(load_manifest(manifest_p), args.target)
                 environment = dict(os.environ)
@@ -805,11 +855,15 @@ def main():
                     env=environment, pass_fds=(lock.fd,), check=False,
                 ).returncode
         elif args.action == "validate":
+            validate_command_sources()
             if args.dry_run:
                 validate_owned_destinations(load_manifest(manifest_p), args.target)
             else:
                 with LockFile(manifest_p):
                     validate_owned_destinations(load_manifest(manifest_p), args.target)
+        elif args.action == "unchanged-commands":
+            with LockFile(manifest_p):
+                unchanged_commands(manifest_p, args.agent, args.target)
         elif args.action == "record":
             with LockFile(manifest_p):
                 rc = record_entry(

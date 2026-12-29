@@ -19,8 +19,8 @@ been rebuilt from current main.
 
 | Event | What runs |
 | --- | --- |
-| Every PR to main and push to main | Node 20/22 full Python/skill checks, version metadata gate, vendor integrity, safe installer tests, deterministic benchmark fixtures, native PostgreSQL RLS and negative control, macOS/Windows smoke |
-| Every PR to main and push to main | CodeQL Python security analysis |
+| Every PR to main or main-preview, and pushes to either | Node 20/22 full Python/skill checks, version metadata gate, vendor integrity, safe installer tests, deterministic benchmark fixtures, native PostgreSQL RLS and negative control, macOS/Windows smoke |
+| Every PR to main or main-preview, and pushes to either | CodeQL Python security analysis |
 | Weekly | CodeQL on main |
 | Weekly | Dependabot proposes GitHub Actions version bumps as separate PRs |
 
@@ -29,8 +29,7 @@ currently requires `Verify sadskill (Node 20)`, `Verify sadskill (Node 22)`,
 `Native PostgreSQL RLS`, `Native Linux Bubblewrap containment`, and the
 GitHub Advanced Security `CodeQL` result. It also requires resolved review
 threads and prohibits deletion and non-fast-forward updates. The current
-ruleset requires **zero approving reviews**; eligible independent human review
-is still a project release/merge requirement and must be recorded separately.
+ruleset requires **zero approving reviews**. Independent human code review is recommended, not mandatory under the owner policy effective 2026-12-29; record actual review evidence without inventing approval. Artifact provenance verification remains mandatory for trusted automatic updates.
 
 The release gate independently checks every protected-main status above, plus
 `CodeQL Python security analysis` and native macOS/Windows smoke checks. It
@@ -40,8 +39,8 @@ is evidence for that analysis only; it does not certify an independent review.
 
 ## Preparing v0.5.0 (or any future version)
 
-1. Finish and review security fixes. Merge only through protected main
-   with exact-head green CI; independently review security-sensitive diffs.
+1. Finish and review security fixes through protected main-preview, verify
+   the integrated result, then promote via a protected main PR with exact-head green CI. Seek independent feedback where available; retain the actual test and security evidence.
 2. Confirm every claim in CHANGELOG is supported by tests and evidence.
    Update the newest CHANGELOG version heading from `Unreleased` to the
    **actual** release date `YYYY-MM-DD`. Remove the README
@@ -81,8 +80,7 @@ is evidence for that analysis only; it does not certify an independent review.
 
 Archives are built twice and compared byte-for-byte. The draft job checks
 SHA256SUMS again after artifact transfer. SHA-256 proves byte matching, **not
-publisher identity**. No Sigstore signature or SLSA provenance attestation
-is claimed by this workflow. GitHub-generated source archives may have
+publisher identity**. The workflow implements attestation creation and verification; no actual Sigstore/SLSA provenance is claimed until a real reviewed workflow run successfully completes. GitHub-generated source archives may have
 different digests from these specifically named assets.
 
 ## Existing v0.4.0 draft
@@ -105,12 +103,12 @@ security certification or proof of model-performance improvement.
 
 After the manually approved release workflow actually signs and publishes an
 artifact, use a recent GitHub CLI supporting `gh attestation verify`, with the
-independently reviewed exact source commit SHA (not an untrusted file alone):
+verified exact source commit SHA (not an untrusted file alone):
 
 ```bash
 gh attestation verify sadskill-<version>.tar.gz \
-  --repo Prarohi/sadskill \
-  --signer-workflow Prarohi/sadskill/.github/workflows/release.yml \
+  --repo sadafbabu/sadskill \
+  --signer-workflow sadafbabu/sadskill/.github/workflows/release.yml \
   --source-ref refs/heads/main --source-digest <reviewed-commit-sha> \
   --deny-self-hosted-runners
 ```

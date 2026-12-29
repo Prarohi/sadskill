@@ -12,7 +12,7 @@ not that a model agent is better or that production behavior is guaranteed.
 It offers `sad doctor`, `sad verify`, `sad guard`, `sad memory`,
 `sad bench`, `sad init` and `sad sandbox`.
 
-## Required checks on protected main
+## Required checks on protected main and main-preview
 
 - `Verify sadskill (Node 20)`: Python regression tests (including CLI, workflow
   and safety checks), separately discovered skill-contract tests, evidence /
@@ -21,11 +21,14 @@ It offers `sad doctor`, `sad verify`, `sad guard`, `sad memory`,
   including `skills` package single-skill discovery.
 - `Native PostgreSQL RLS`: real PostgreSQL policy tests and negative control
   proving disabled RLS fails.
-- `Native Linux Bubblewrap containment`: actual namespace and filesystem
-  containment tests; missing Bubblewrap or unavailable unprivileged namespaces
-  fail the job.
-- `CodeQL`: the GitHub Advanced Security result required by the protected-main
-  ruleset.
+- `Native Linux Bubblewrap containment`: actual Linux filesystem, credential
+  and network isolation negative controls.
+- `CodeQL`: required Python security analysis; green upload is not a guarantee
+  that all findings are resolved.
+
+The owner also requires relevant native macOS install/memory, Windows
+compatibility and CLI initialization checks to pass on the exact integration
+head; unavailable runners or skipped tests are not evidence of a pass.
 
 The workflow grants only `contents: read`, pins GitHub Actions to immutable
 commits, bounds the main verification job to 30 minutes and the RLS job to 10
@@ -57,27 +60,38 @@ a hyphenated, non-package directory.
 ```
 
 **Critical benchmark limitation:** `--provider mock` deliberately creates
-simulated fixtures. They are **not actual model tests** or measured token
-savings. Live Codex/Claude/Gemini CLI adapters are opt-in and require an
-authenticated CLI inside an external disposable isolated runner. No
-independently graded paired real-agent study is published. CI green,
-mock fixture passing and static contract passing do not establish
-comparative superiority.
+simulated fixture solutions. They are **not actual model tests** and carry no
+measured agent token savings. `--provider codex/claude/gemini` currently fails
+closed without a working real-agent adapter. CI green, mock fixture passing,
+and static contract passing are distinct from empirical superiority.
 
 **Critical security limitation:** `sad guard` is a defense-in-depth lexical
 filter, not a complete shell or SQL security boundary. Always rely on host
 permissions, sandboxing and explicit consent for potentially destructive
 operations.
 
+## Updater artifact integrity
+
+`sadskill-update.py check` reports whether the selected release has a
+`SHA256SUMS.txt` asset. `plan` and `apply` fail closed when the checksum is
+missing, malformed, or does not contain the exact archive name. For a legacy
+release without a checksum, obtain its exact archive SHA-256 from an
+independent trusted source and pass it as `--expected-sha256` to that one
+`plan` or `apply` invocation. The updater verifies the fetched archive against
+it and labels the result `EXTERNAL_CHECKSUM_MATCHED`; the digest is not saved.
+A malformed or mismatched published checksum still refuses the operation. A
+checksum match is integrity evidence, not independent publisher
+authentication.
+
 ## How to merge responsibly
 
-PR #4 and PR #9 have already been merged into protected `main` as of
-2026-10-30. New PRs should target current main and require exact-head Node
-20/22 and native PostgreSQL RLS checks with resolved review threads. Request
-independent review for security-sensitive changes. CodeQL also runs on PRs
-and must pass before release-draft preparation; it is not currently a
-main-ruleset required status check. Never infer a successful new head from
-an older passing CI run.
+Use a stable base and correct stacked order. Integrate through protected
+`main-preview`, verify its merge result, then promote reviewed scope to
+protected `main` through a separate PR. Require current-head CI, documented
+diff review, resolved conversations and intact branch protection. Under the
+owner policy effective 2026-12-29 independent GitHub approval is recommended,
+not mandatory in this repository. Do not bypass branch protection or claim
+an unrun check or absent approval passed.
 
 If your GitHub connector cannot update the ruleset, do not alter the branch
 through an alternate destructive ref operation. Explain the permissions
@@ -105,8 +119,9 @@ distribution channel*. Do NOT calculate the checksum from the same untrusted
 download and claim that this independently authenticates the release.
 
 Tests: tests/test_web_install_security.py runs offline with a fake downloader.
-Until signed/published release digests, comprehensive platform checks and
-independent review are complete, issue #10 remains open.
+Until signed/published release digests and comprehensive platform checks are
+complete, issue #10 remains open. Independent security review remains
+recommended; do not conflate code review with authenticated artifacts.
 
 ## Release CI/CD and version automation
 
@@ -119,7 +134,7 @@ The manually dispatched [draft-release workflow](../.github/workflows/release.ym
 checks every protected-main status (including CodeQL and Bubblewrap) plus the
 native macOS/Windows and CodeQL analysis jobs at the exact tag commit. It then
 requires an existing matching tag and dated changelog, builds reproducible
-archives and SHA256SUMS, and creates a **draft only**. A maintainer must publish
+archives and SHA256SUMS, verifies publisher attestations for the exact reviewed source, and creates a **draft only**. A maintainer must publish
 any release manually.
 
 See [Release Process](release-process.md) for the promotion sequence, current

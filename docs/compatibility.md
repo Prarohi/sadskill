@@ -7,7 +7,7 @@ This page records paths written by Sadskill's installer and what its local docto
 | Integration target | Paths written by `install.sh` | Local evidence |
 |---|---|---|
 | Claude Code | `~/.claude/skills/sadskill`, `~/.claude/commands/`, `~/.claude/hooks/git-guardrail.sh` | Doctor checks files and `settings.json`; a benign local hook run is `LOCAL_TEST_PASSED`, not proof Claude Code loaded it. |
-| OpenAI Codex | `~/.codex/skills/sadskill`, `~/.codex/prompts/` | Doctor requires a nonempty `SKILL.md` and all five command files. This does not verify host discovery or instruction validity. |
+| OpenAI Codex | `~/.codex/skills/sadskill`, `~/.codex/prompts/` | Doctor requires a nonempty `SKILL.md` and the unified prompt, all five legacy prompts, and every packaged native adapter. This does not verify host discovery or instruction validity. |
 | Cursor | `<target>/.cursor/skills/sadskill`, `<target>/.cursor/rules/sadskill.mdc` | Doctor requires a nonempty skill file and rule for the selected workspace. This does not verify Cursor loaded the rule. |
 | Google Antigravity | `~/.gemini/antigravity/skills/sadskill` | Doctor checks for a nonempty `SKILL.md`. This does not verify host discovery. |
 | Gemini CLI | `~/.gemini/skills/sadskill` | Doctor checks for a nonempty `SKILL.md`. This does not verify host discovery. |
@@ -16,7 +16,7 @@ Windsurf, Roo Code, Cline, web chat, and other environments are not installed or
 
 ## Platform support matrix
 
-The Markdown skill instructions are portable content. That does not prove that an agent host discovers the skill, accepts every command, or enforces its safety guidance.
+The unified command and local route catalog are portable content; slash/prompt invocation depends on the host. No external skill installation is required. The Markdown skill instructions are portable content. That does not prove that an agent host discovers the skill, accepts every command, or enforces its safety guidance.
 
 | Surface | Linux | macOS | Windows native | Windows with WSL |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@ The Markdown skill instructions are portable content. That does not prove that a
 | Bubblewrap sandbox | Linux only; requires `bwrap`. Missing `bwrap` fails closed. | Not supported; Bubblewrap needs Linux namespaces. | Not supported. | Not verified; requires a working Linux `bwrap` inside WSL. |
 | Native PostgreSQL RLS fixture | CI runs on Ubuntu; this is fixture evidence only. | Not run. | Not run. | Not run. |
 
-CI retains comprehensive Ubuntu checks and adds native macOS **Codex-only install/restore smoke** and memory filesystem/search regressions, plus Windows **skill-content smoke** and a project-memory CLI fail-closed check. These checks do not establish full installer or host-agent compatibility. End-to-end native agent-host behavior, WSL and broader macOS lifecycle coverage remain open in [issue #12](https://github.com/Prarohi/sadskill/issues/12).
+CI retains comprehensive Ubuntu checks and adds native macOS **Codex-only install/restore smoke** and memory filesystem/search regressions, plus Windows **skill-content smoke** and a project-memory CLI fail-closed check. These checks do not establish full installer or host-agent compatibility. End-to-end native agent-host behavior, WSL and broader macOS lifecycle coverage remain open in [issue #12](https://github.com/sadafbabu/sadskill/issues/12).
 
 ## Portable evidence helper
 
@@ -62,3 +62,22 @@ Replace the example checkout and helper path with their discovered locations. Th
 - `UNKNOWN`: settings could not be parsed safely.
 
 Use `--enable-hooks` and `--disable-hooks` for opt-in registration and ownership-aware removal. Check the host's own hook view or debug log to verify that it loaded the configuration. The Claude Code documentation describes the hook lifecycle and its debug log behavior in the [hooks reference](https://code.claude.com/docs/en/hooks).
+
+## Preview-first contribution and promotion
+
+Start focused task branches from current `main-preview`. Open PRs into `main-preview`; preserve required CI, review-thread resolution, and existing main protection. The CI, CodeQL and native Linux containment workflows run against both preview and main. Verify the actual PR head and then the merged preview commit; passing checks on a different commit do not count. Promote through a separate `main-preview → main` PR only with owner authorization and green gates, unchanged scope, and no unresolved release blocker. Never force-push or bypass a required check. Tagging or publishing a release is separate from a branch promotion. Keep version and release provenance accurate.
+
+## Native Codex discovery smoke (optional, no model call)
+
+Run `python3 scripts/native-codex-smoke.py` with an existing Codex CLI. It installs
+only into an isolated temporary HOME/CODEX_HOME, uses the native app-server
+`skills/list` RPC, and verifies exactly one enabled Sadskill and the exact
+companion prompt file set. No user credentials or model turns are passed.
+A missing binary is NOT_EXECUTED; an RPC error is unavailable/failed, not a
+successful activation. Actual slash invocation and agent output behavior require
+a separate authorized model/host test and are not demonstrated by listing.
+
+Observed 2026-12-29: Codex CLI 0.172.0-alpha.2 (local Linux), one enabled skill,
+46 prompt files, Rumble and Execute files present, retired planning files absent.
+The no-model smoke passed; debug prompt-input was unavailable (broken pipe),
+so actual prompt injection and model behavior remain NOT_EXECUTED.
