@@ -13,7 +13,7 @@ import tarfile
 import threading
 import time
 
-REPO = "Prarohi/sadskill"
+REPO = "sadafbabu/sadskill"
 
 SKILL_V031 = """---
 name: sadskill

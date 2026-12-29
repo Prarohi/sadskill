@@ -25,7 +25,7 @@ The unified command and local route catalog are portable content; slash/prompt i
 | Bubblewrap sandbox | Linux only; requires `bwrap`. Missing `bwrap` fails closed. | Not supported; Bubblewrap needs Linux namespaces. | Not supported. | Not verified; requires a working Linux `bwrap` inside WSL. |
 | Native PostgreSQL RLS fixture | CI runs on Ubuntu; this is fixture evidence only. | Not run. | Not run. | Not run. |
 
-CI retains comprehensive Ubuntu checks and adds native macOS **Codex-only install/restore smoke** and memory filesystem/search regressions, plus Windows **skill-content smoke** and a project-memory CLI fail-closed check. These checks do not establish full installer or host-agent compatibility. End-to-end native agent-host behavior, WSL and broader macOS lifecycle coverage remain open in [issue #12](https://github.com/Prarohi/sadskill/issues/12).
+CI retains comprehensive Ubuntu checks and adds native macOS **Codex-only install/restore smoke** and memory filesystem/search regressions, plus Windows **skill-content smoke** and a project-memory CLI fail-closed check. These checks do not establish full installer or host-agent compatibility. End-to-end native agent-host behavior, WSL and broader macOS lifecycle coverage remain open in [issue #12](https://github.com/sadafbabu/sadskill/issues/12).
 
 ## Portable evidence helper
 

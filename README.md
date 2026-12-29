@@ -6,7 +6,7 @@
 
 > *"Understand the real engineering task, make the smallest appropriate change, preserve the reasoning, and prove what actually works—across coding agents."*
 
-[![CI](https://github.com/Prarohi/sadskill/actions/workflows/ci.yml/badge.svg)](https://github.com/Prarohi/sadskill/actions/workflows/ci.yml)
+[![CI](https://github.com/sadafbabu/sadskill/actions/workflows/ci.yml/badge.svg)](https://github.com/sadafbabu/sadskill/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![skills.sh](https://img.shields.io/badge/skills.sh-sadskill-success.svg)](https://skills.sh)
 
@@ -21,8 +21,10 @@ Install `sadskill` into any supported agent using the universal standard:
 The current upstream `skills` CLI requires Node.js 22.20 or newer. The companion installer below uses Bash/Python instead.
 
 ```bash
-npx skills add Prarohi/sadskill
+npx skills add sadafbabu/sadskill
 ```
+
+**Repository transfer:** the canonical repository is now `sadafbabu/sadskill` (same GitHub repository, transferred from `Prarohi/sadskill`). Existing installations that still pin the former release URL may reject updates; use the verified installation procedure to migrate after the new release is available. Do not weaken release identity checks or install from the retired namespace.
 
 ---
 
@@ -104,7 +106,7 @@ flowchart TD
 For deep local host integrations (Claude Code commands, Cursor `.mdc` rules, non-destructive backups):
 
 ```bash
-git clone https://github.com/Prarohi/sadskill.git
+git clone https://github.com/sadafbabu/sadskill.git
 cd sadskill
 ./install.sh
 ```

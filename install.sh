@@ -25,7 +25,7 @@ Options:
   -h, --help             Show this help message and exit
 
 Primary Recommended Installation (Universal):
-  npx skills add Prarohi/sadskill
+  npx skills add sadafbabu/sadskill
 EOF
   exit "$exit_code"
 }

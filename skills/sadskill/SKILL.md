@@ -35,7 +35,7 @@ Determine the user's **execution contract and permissions first**, then route to
 - A requested read-only audit never writes to disk, including `.sad/`, even when a vulnerability is discovered. A later authorized fix is a separate implementation phase.
 
 ### Invocation Architecture:
-- **Standard (`skills.sh`)**: When installed via `npx skills add Prarohi/sadskill`, invoke via `$sadskill <mode>` or natural language prompts.
+- **Standard (`skills.sh`)**: When installed via `npx skills add sadafbabu/sadskill`, invoke via `$sadskill <mode>` or natural language prompts.
 - **Companion (`install.sh`)**: When installed via `./install.sh`, native command files (`/sad-*` and `/sadskill-*`) are installed for Claude Code (`~/.claude/commands/`) and Codex prompts (`~/.codex/prompts/`, host-dependent `/prompts:` prefix); Cursor rules point to the workspace skill. Host discovery is separate.
 
 ---
