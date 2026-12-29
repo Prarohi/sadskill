@@ -5,6 +5,13 @@ All notable changes to the `sadskill` project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- One portable command router with 34 task commands and matching native prompt adapters, including scoped security, evidence-based /100 rating and bounded synthetic-user stress tests.
+- Pinned upstream source inventory with original local engineering, design and security methods; no external skill installation required.
+- Exact command artifact ownership and preflight validation for the expanded installer.
+
 ## [0.5.0] - 2026-10-29
 
 ### Added

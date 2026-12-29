@@ -7,7 +7,7 @@ This page records paths written by Sadskill's installer and what its local docto
 | Integration target | Paths written by `install.sh` | Local evidence |
 |---|---|---|
 | Claude Code | `~/.claude/skills/sadskill`, `~/.claude/commands/`, `~/.claude/hooks/git-guardrail.sh` | Doctor checks files and `settings.json`; a benign local hook run is `LOCAL_TEST_PASSED`, not proof Claude Code loaded it. |
-| OpenAI Codex | `~/.codex/skills/sadskill`, `~/.codex/prompts/` | Doctor requires a nonempty `SKILL.md` and all five command files. This does not verify host discovery or instruction validity. |
+| OpenAI Codex | `~/.codex/skills/sadskill`, `~/.codex/prompts/` | Doctor requires a nonempty `SKILL.md` and the unified prompt, all five legacy prompts, and every packaged native adapter. This does not verify host discovery or instruction validity. |
 | Cursor | `<target>/.cursor/skills/sadskill`, `<target>/.cursor/rules/sadskill.mdc` | Doctor requires a nonempty skill file and rule for the selected workspace. This does not verify Cursor loaded the rule. |
 | Google Antigravity | `~/.gemini/antigravity/skills/sadskill` | Doctor checks for a nonempty `SKILL.md`. This does not verify host discovery. |
 | Gemini CLI | `~/.gemini/skills/sadskill` | Doctor checks for a nonempty `SKILL.md`. This does not verify host discovery. |
@@ -16,7 +16,7 @@ Windsurf, Roo Code, Cline, web chat, and other environments are not installed or
 
 ## Platform support matrix
 
-The Markdown skill instructions are portable content. That does not prove that an agent host discovers the skill, accepts every command, or enforces its safety guidance.
+The unified command and local route catalog are portable content; slash/prompt invocation depends on the host. No external skill installation is required. The Markdown skill instructions are portable content. That does not prove that an agent host discovers the skill, accepts every command, or enforces its safety guidance.
 
 | Surface | Linux | macOS | Windows native | Windows with WSL |
 |---|---|---|---|---|

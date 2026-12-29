@@ -602,13 +602,17 @@ def _has_file_content(path):
 
 
 def check_codex():
+    try:
+        from .manifest import COMMAND_NAMES
+    except ImportError:
+        from manifest import COMMAND_NAMES
     home = Path.home()
     skill_dir = home / ".codex" / "skills" / "sadskill"
     prompts_dir = home / ".codex" / "prompts"
 
     artifacts = [skill_dir / "SKILL.md"] + [
-        prompts_dir / f"sad-{mode}.md"
-        for mode in ("plan", "design", "backend", "sec", "analyze")
+        prompts_dir / name
+        for name in sorted(COMMAND_NAMES)
     ]
     if all(_has_file_content(path) for path in artifacts):
         return "INSTALLED", f"Skill installed at {skill_dir} with prompts at {prompts_dir}."

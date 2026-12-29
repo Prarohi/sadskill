@@ -136,13 +136,13 @@ else
   }
 
   remove_owned_dir "${HOME}/.codex/skills/sadskill"
-  for f in "${HOME}/.codex/prompts/sad-"*.md; do
-    remove_owned_file "$f"
+  for f in "${SCRIPT_DIR}/commands/codex/"*.md; do
+    remove_owned_file "${HOME}/.codex/prompts/$(basename "$f")"
   done
 
   remove_owned_dir "${HOME}/.claude/skills/sadskill"
-  for f in "${HOME}/.claude/commands/sad-"*.md; do
-    remove_owned_file "$f"
+  for f in "${SCRIPT_DIR}/commands/claude/"*.md; do
+    remove_owned_file "${HOME}/.claude/commands/$(basename "$f")"
   done
   remove_owned_file "${HOME}/.claude/hooks/git-guardrail.sh"
 

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "total_references": 40,
+  "total_references": 50,
   "references": [
     {
       "path": "skills/sadskill/vendor/mattpocock/codebase-design.ref.md",
@@ -361,6 +361,96 @@
       "adaptation_type": "curated_excerpt",
       "sha256": "466a7dc6bd25de37aa2567c20e5e86f797c0d01aca1962f16cffd56bf9661c8b",
       "verified_at": "2026-10-28"
+    },
+    {
+      "path": "skills/sadskill/vendor/gstack/engineering-review-and-delivery.ref.md",
+      "category": "Review & QA",
+      "organization": "gstack",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "32419a04090dd8074232847c3ed3f4e28cdeb4e8f48a44256015bbf13ea99d6f",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/pstack/root-cause-and-verification.ref.md",
+      "category": "Engineering",
+      "organization": "pstack",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "738b058c9ddfcff5348c3ba463f3ec04b77f5d6980370dc39e9693ef2021aae6",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/pstack/cleanup-and-performance.ref.md",
+      "category": "Cleanup & Performance",
+      "organization": "pstack",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "389048585f5987e1bdda32b54b8d457746fbe10a1400364f95e8abd98c629d59",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/mattpocock/spec-and-diagnosis.ref.md",
+      "category": "Planning & Diagnosis",
+      "organization": "mattpocock",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "7ec6d3f0f671c2e0c6e62c4344437b071f8b04d723cffef918e7df16b5d8f657",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/ui-ux-pro-max/design-system-and-selection.ref.md",
+      "category": "UI/UX",
+      "organization": "ui-ux-pro-max",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "78bcc11ca80e568ae689c4f40b8983e91be2d7518569312ce2d83a7bf9b30ad2",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/impeccable/interaction-and-motion.ref.md",
+      "category": "Interaction & Motion",
+      "organization": "impeccable",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "4449eabfecfd507fb7ccbd34147c8802fc9b040f871ae53c7637dd65d12e51cd",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/linear/product-and-interface.ref.md",
+      "category": "Product UI",
+      "organization": "linear",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "819e95dbfe08a4109e3ee73d81cf0768e58ccef3cd03e55a94a3ae7b13b7f17d",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/strix/security-assessment.ref.md",
+      "category": "Defensive Security",
+      "organization": "strix",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "fdd6e10d9aa3411b3588be6f3fff6041d0e86e1850c26bcf5b1d4df01b679e2e",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/sadskill/website-rating.ref.md",
+      "category": "Product Rating",
+      "organization": "sadskill",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "3b61c55f654edc0961e848f58deb0e3df5de68e7783633ce52e88391d6933611",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/sadskill/synthetic-user-stress.ref.md",
+      "category": "Resilience QA",
+      "organization": "sadskill",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "a926f48f6cb4385b5b12aff2fbba6269d5a14325f110560ae02a349d48ca33e3",
+      "verified_at": "2026-12-29"
     }
   ]
 }

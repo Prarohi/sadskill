@@ -324,20 +324,10 @@ alwaysApply: false
 > *"One engineering workflow. Any coding agent. Turn AI-generated code into verified, maintainable software."*
 > *"Don't just generate code. Engineer it, verify it, and remember why."*
 
-## 🧭 Workflow Commands
-- `/sad-plan`: Adaptive 2-tier planning.
-  - **Tier 1 (Surgical)**: <= 2 files/bugfix/CSS. Single-turn, concise diff table, test assertion.
-  - **Tier 2 (Architectural)**: Multi-file features/migrations. Pre-declared AST contracts, Mermaid graph, boundary failure analysis. Output to `.sad/plans/`.
-- `/sad-design`: Craft floor UI/UX, Zero-Lift hover rule (card float `translateY` banned, `scale(0.97)` click compression; drawers/tooltips permitted), natural image aspect ratios, 20 UI polish tips. Record choices in `.sad/design-memory.md`.
-- `/sad-backend`: Schema-first migrations (`up.sql`/`down.sql`), zero-trust Row Level Security, safe query performance (`EXPLAIN (BUFFERS)`).
-- `/sad-sec`: Strictly read-only OWASP Top 10 web & API audit, secrets scanning, offline-resilient dependency check, 15-point launch legal compliance. Output to `.sad/reports/security-<date>-<time>.md`.
-- `/sad-analyze`: Scoped (`/sad-analyze <path>`) or full repo scan, John Ousterhout deep module analysis, coupling, dead code. Output to `.sad/reports/analysis-<date>-<time>.md`.
+## Workflow
+Read the installed workspace skill at .cursor/skills/sadskill/SKILL.md and its references/command-router.md for the unified command (idk, auto, advice, planning execute, debug, cleanup, optimize, design, animation, verify, release and more). The five legacy sad-* commands remain supported as intent labels where the host permits. Resolve resources relative to that installed skill. Use its bundled guidance; optional external skills are not required.
 
-## 🛡️ Global Protocols
-1. **Project Memory (`.sad/`)**: Inspect `.sad/` at project root before changes. Update `.sad/history.md`, `.sad/decisions.md`, and `.sad/design-memory.md`.
-2. **Verification Evidence**: Never claim completion without executing test or build commands with exit code 0. Record structured log in `.sad/evidence/` and output a 3-line terminal proof in chat.
-3. **Safety Guardrails**: Never execute destructive operations (`git reset --hard`, `git push -f`, `git clean -fd`, `DROP TABLE`) without explicit user authorization.
-4. **Human Voice**: Lead with answers, strip AI buzzwords ("delve", "seamless"), maintain technical density.
+Current user intent, host permissions and project decisions control scope. Advice/review/audit are read-only; planning stops before edits; planning execute implements only what was authorized. Never convert a review into a fix or merge/deploy without permission. Record verification and update memory only when writes are authorized. Report unavailable tests honestly.
 EOF
   else
     echo "   [DRY-RUN] Would write Cursor rule to ${rule_file}"

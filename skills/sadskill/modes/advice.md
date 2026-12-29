@@ -1,0 +1,8 @@
+# Advice: evidence, recommendations and decisions (read-only)
+
+Use for advice, advice design or advice animation. Inspect only the requested scope. Never edit, install, commit, create issues, execute a migration, deploy, or write memory/evidence files in this phase. If the user subsequently authorizes implementation, hand off to an implementation command and preserve the original observed evidence.
+
+- General advice: identify the actual goal and constraints, inspect existing facts and decisions, explain the most important gap first. Offer a recommendation, concrete reason, alternatives if meaningful, tradeoffs, and priority/next step. Distinguish observed issue, hypothesis, and taste.
+- Design advice: use the local UI design or polish route. Check the rendered user flow if available; analyze information hierarchy, placement and sizes, task completion, typography, contrast, spacing, empty/loading/error states, responsiveness and keyboard/touch. Preserve user-approved branding. Suggest where a component should move and which action should be primary, rather than arbitrary cosmetic changes. If unable to render, clearly mark source-level assessment.
+- Animation advice: use the local motion route. Identify the interaction, why it needs motion, visible states and transition target; note duration/easing only as candidate values tied to existing design tokens. Consider interruption, animation jank, input latency, compositing, reduced motion, accessibility and intentional instant transitions. Recommend how to measure or reproduce. Don't add decoration for its own sake.
+- Deliver a concise ranked list: evidence, recommended change, expected benefit and verification. No invented ratings; if rating requested, give dimensions and explain missing evidence.
