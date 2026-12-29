@@ -1,6 +1,6 @@
 ---
 name: sadskill
-description: "One engineering workflow. Any coding agent. Turn AI-generated code into verified, maintainable software. Provides 5 high-leverage workflows: /sad-plan (adaptive planning & spec), /sad-design (UI/UX & polish), /sad-backend (schema & RLS), /sad-sec (security & OWASP audit), and /sad-analyze (architecture & code health)."
+description: "One engineering workflow. Any coding agent. Turn AI-generated code into verified, maintainable software. Provides a unified command router (idk, auto, advice, rumble, execute, debug, cleanup, optimize, UI craft, writing, rating, stress testing, verification and release) alongside five core domains: /sad-plan (adaptive planning & spec), /sad-design (UI/UX & polish), /sad-backend (schema & RLS), /sad-sec (security & OWASP audit), and /sad-analyze (architecture & code health)."
 metadata:
   version: 0.5.0
   author: sadafbabu
@@ -16,6 +16,8 @@ metadata:
 ---
 
 ## 🧭 Step 1: Command & Intent Router
+
+For unified invocations (sadskill idk/auto/advice/rumble/execute/debug/cleanup/optimize/design/writing/rating/stress/verify/release and related commands, including /sadskill-<command> native aliases), read [command router](references/command-router.md) before choosing the domain. Prefer the longest explicit command prefix, and preserve its execution contract. Sadskill works from bundled local workflows without installing other stacks.
 
 Determine the user's **execution contract and permissions first**, then route to the primary mode. For multi-domain tasks, run bounded phases under [protocols/workflow.md](protocols/workflow.md); a slash command chooses a domain, not extra write authority:
 
@@ -33,8 +35,8 @@ Determine the user's **execution contract and permissions first**, then route to
 - A requested read-only audit never writes to disk, including `.sad/`, even when a vulnerability is discovered. A later authorized fix is a separate implementation phase.
 
 ### Invocation Architecture:
-- **Standard (`skills.sh`)**: When installed via `npx skills add Prarohi/sadskill`, invoke via `$sadskill <mode>` or natural language prompts.
-- **Companion (`install.sh`)**: When installed via `./install.sh`, native slash commands (`/sad-*`) are registered directly into Claude Code commands (`~/.claude/commands/`), OpenAI Codex prompts (`~/.codex/prompts/`), and Cursor rules (`.cursor/rules/`).
+- **Standard (`skills.sh`)**: When installed via `npx skills add sadafbabu/sadskill`, invoke via `$sadskill <mode>` or natural language prompts.
+- **Companion (`install.sh`)**: When installed via `./install.sh`, native command files (`/sad-*` and `/sadskill-*`) are installed for Claude Code (`~/.claude/commands/`) and Codex prompts (`~/.codex/prompts/`, host-dependent `/prompts:` prefix); Cursor rules point to the workspace skill. Host discovery is separate.
 
 ---
 
@@ -56,7 +58,7 @@ To prevent context window bloat and minimize token waste, do **not** dump all pr
                               │
                               ▼
                       [4. Load Specific Vendor Reference Only on Demand]
-                        └── Look up single file via vendor/INDEX.md
+                        └── Look up one route via references/skill-routing.md and vendor/INDEX.md
 ```
 
 ---
@@ -83,7 +85,11 @@ Regardless of the active mode, every agent turn must honor these core invariants
 - Precedence: The user's newest explicit instruction in active conversation strictly overrides older memory notes.
 - Read protocol details in [protocols/context.md](protocols/context.md) and [protocols/memory.md](protocols/memory.md).
 
-### 4. Output Style & Token Efficiency
+### 4. Brutal Honesty, Output Style & Token Efficiency
+- **Every command, all modes:** be candid, precise, and constructive. The user's approval, preferred result or request for a high rating never changes the evidence. Say plainly when a design is weak, a fix failed, a premise is wrong, a test was not run, or an approach is worse.
+- Separate observed facts, reproducible results, inferences, subjective judgments, and unknowns. Identify scope/head, confidence, evidence and meaningful limitations. No flattering, fabricated ratings, hidden failures, invented benchmarks, or guarantees. Correct earlier mistakes explicitly.
+- Recommend the strongest practical next action even if that means retaining the current design or not merging. Do not be gratuitously harsh; optimize for truth and usefulness.
+
 - Deliver findings in structured tables, concise diff boundaries, and lean bullet points.
 - Output structure: `Done`, `Verified`, `Important note` (if safety-relevant), `Suggested next move`.
 - Avoid narrative conversational filler and clichés ("delve", "seamless", "tapestry").
@@ -102,6 +108,8 @@ Regardless of the active mode, every agent turn must honor these core invariants
 ---
 
 ## 📚 Ecosystem & Vendor References
+
+[Task-based skill routing](references/skill-routing.md) supplies self-contained methods from the maintained ecosystem catalog: gstack, pstack, Matt Pocock, Impeccable, UI/UX Pro Max, Linear-inspired design, Taste and frontend design. Optional upstream helpers are never required and never automatically installed or executed.
 
 Read platform guidance only when the task involves that platform. Detect the existing stack and project decisions before choosing tools; these references do not select a provider or authorize account changes.
 

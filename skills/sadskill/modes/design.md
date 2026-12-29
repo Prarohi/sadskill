@@ -74,7 +74,7 @@ Audit the rendered component against:
 - [checklists/site-production.md](../checklists/site-production.md)
 
 ### Phase 5: Design Memory Logging
-Log new approved design tokens to `.sad/design-memory.md`:
+Only during authorized implementation or an explicitly authorized memory update, log new approved design tokens to `.sad/design-memory.md`; read-only advice never writes:
 - Palette tokens (background, surface, primary, border, text).
 - Font pairings and scale ratios.
 - Custom component patterns and user feedback.

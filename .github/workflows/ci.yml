@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, main-preview ]
   pull_request:
-    branches: [ main, 'luna/integration-candidate-*' ]
+    branches: [ main, main-preview, 'luna/integration-candidate-*' ]
 
 permissions:
   contents: read

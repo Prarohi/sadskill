@@ -12,7 +12,7 @@ not that a model agent is better or that production behavior is guaranteed.
 It offers `sad doctor`, `sad verify`, `sad guard`, `sad memory`,
 `sad bench`, `sad init` and `sad sandbox`.
 
-## Required checks on protected main
+## Required checks on protected main and main-preview
 
 - `Verify sadskill (Node 20)`: Python regression tests (including CLI, workflow
   and safety checks), separately discovered skill-contract tests, evidence /
@@ -21,11 +21,14 @@ It offers `sad doctor`, `sad verify`, `sad guard`, `sad memory`,
   including `skills` package single-skill discovery.
 - `Native PostgreSQL RLS`: real PostgreSQL policy tests and negative control
   proving disabled RLS fails.
-- `Native Linux Bubblewrap containment`: a hosted Ubuntu job that requires
-  actual user and process namespaces and runs the sandbox filesystem tests
-  without accepting skipped namespace cases.
-- `CodeQL`: the GitHub Advanced Security code-scanning check associated with
-  the Python security-analysis workflow.
+- `Native Linux Bubblewrap containment`: actual Linux filesystem, credential
+  and network isolation negative controls.
+- `CodeQL`: required Python security analysis; green upload is not a guarantee
+  that all findings are resolved.
+
+The owner also requires relevant native macOS install/memory, Windows
+compatibility and CLI initialization checks to pass on the exact integration
+head; unavailable runners or skipped tests are not evidence of a pass.
 
 The workflow grants only `contents: read`, pins GitHub Actions to immutable
 commits, bounds the main verification job to 30 minutes and the RLS job to 10
@@ -82,13 +85,17 @@ authentication.
 
 ## How to merge responsibly
 
-Merge prerequisite security work in dependency order: establish the real Linux
-Bubblewrap check (PR #18) before integrating dependent benchmark, release, or
-updater PRs (#13, #15, and #19). Require exact-head CI, resolved conversations,
-intact branch protection, and independent human review for security- and
-release-sensitive changes. AI review is useful evidence but does not count as
-independent human review. If any required status is missing or review is
-unavailable, keep the PR draft and do not merge it.
+Use a stable base and correct stacked order. Integrate through protected
+`main-preview`, verify its merge result, then promote reviewed scope to
+protected `main` through a separate PR. Require current-head CI, documented
+diff review, resolved conversations and intact branch protection. Under the
+owner policy effective 2026-12-29 independent GitHub approval is recommended,
+not mandatory in this repository. Do not bypass branch protection or claim
+an unrun check or absent approval passed.
+
+If your GitHub connector cannot update the ruleset, do not alter the branch
+through an alternate destructive ref operation. Explain the permissions
+blocker and keep the PR reviewable.
 
 ## Pinned web installer: intentionally breaking security change
 
@@ -112,5 +119,6 @@ distribution channel*. Do NOT calculate the checksum from the same untrusted
 download and claim that this independently authenticates the release.
 
 Tests: tests/test_web_install_security.py runs offline with a fake downloader.
-Until signed/published release digests, comprehensive platform checks and
-independent review are complete, issue #10 remains open.
+Until signed/published release digests and comprehensive platform checks are
+complete, issue #10 remains open. Independent security review remains
+recommended; do not conflate code review with authenticated artifacts.

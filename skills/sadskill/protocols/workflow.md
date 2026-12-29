@@ -13,7 +13,7 @@ Follow host/tool permissions and active safety boundaries first. Then the newest
 | `IMPLEMENT` | Make authorized scoped changes, add regression tests, verify | Changes beyond requested scope; risky external effects without permission |
 | `CONTINUE_UNTIL_DONE` | Iterate across safe authorized steps, checking each gate | Bypass branch protections, assume permission to publish/deploy, or conceal blockers |
 
-Explicit `/sad-*` or `$sadskill <mode>` selects a primary **domain** workflow, not permission to expand the execution contract. Intent may include multiple modes.
+Explicit `/sad-*` or `$sadskill <mode>` selects a primary **domain** workflow, not permission to expand the execution contract. Intent may include multiple modes. Unified commands have explicit contract limits in [command router](../references/command-router.md); advice/review/audit cannot mutate merely because the task mentions a fix, and execute does not grant permission to release. Use a scoped implementation phase only after the actual user authorizes it.
 
 ## 2. Compose modes as phases, not a single global switch
 
@@ -66,4 +66,4 @@ Explicit `/sad-*` or `$sadskill <mode>` selects a primary **domain** workflow, n
 - `/sad-plan design an auth migration` → `PLAN_ONLY`; analyze auth and data risk, output plan; no SQL execution.
 - `Fix login bug and check security` → `IMPLEMENT`, Analyze → Backend → read-only Security → Verify; no deploy or merge unless separately authorized.
 - `/sad-sec audit then fix all findings` → security audit first, then a separately scoped implementation only because the user explicitly requested fixes; never mutate files during the audit phase.
-- `Finish and merge` → implement, test, check current-head CI and independent review; if protected, stop at the gate and provide PR links.
+- `Finish and merge` → implement, test, check current-head CI and the target repository's actual required review rules; if blocked, stop at the gate and provide PR links.

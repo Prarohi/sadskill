@@ -76,6 +76,12 @@ if [[ "$DRY_RUN" == "true" ]]; then
   echo "   [DRY-RUN MODE] No files will be removed or modified."
 fi
 
+# Never downgrade a malformed or symlinked ledger to legacy removal.
+if [[ -L "${HOME}/.sadskill" || -L "$MANIFEST_FILE" || ( -e "$MANIFEST_FILE" && ! -f "$MANIFEST_FILE" ) ]]; then
+  echo "ERROR: refusing unsafe installation manifest or state directory" >&2
+  exit 3
+fi
+
 # Use manifest-driven uninstaller if manifest exists
 if [[ -f "$MANIFEST_FILE" ]]; then
   echo "-> Processing uninstallation via verified manifest ledger..."
@@ -102,28 +108,45 @@ else
   # Anything else is user content and is preserved.
   echo "-> Notice: Manifest ledger not found. Running safe fallback uninstallation..."
 
-  remove_owned_file() {
-    local file="$1"
-    [[ -f "$file" ]] || return 0
-    local shipped
-    for shipped in "${SCRIPT_DIR}/commands/claude/"*.md \
-                   "${SCRIPT_DIR}/commands/codex/"*.md \
-                   "${SCRIPT_DIR}/skills/sadskill/hooks/git-guardrail.sh"; do
-      [[ -f "$shipped" ]] || continue
-      if cmp -s "$file" "$shipped"; then
-        echo "   [REMOVE] Removing sadskill-owned file (content-verified): $file"
-        if [[ "$DRY_RUN" != "true" ]]; then
-          rm -f "$file"
-        fi
-        return 0
+  # Refuse unknown package artifacts before any fallback mutation.
+  python3 "${SCRIPT_DIR}/scripts/manifest.py" validate --manifest "$MANIFEST_FILE" --target "$TARGET_DIR" --dry-run
+
+  legacy_safe_path() {
+    local current="$1" root="$2"
+    while [[ -n "$current" ]]; do
+      if [[ -L "$current" ]]; then
+        echo "   [PRESERVE] Symlinked legacy artifact or ancestor: $current"
+        return 1
       fi
+      if [[ "$current" == "$root" ]]; then return 0; fi
+      [[ "$current" != "/" && "$current" != "." ]] || return 1
+      current="$(dirname -- "$current")"
     done
-    echo "   [PRESERVE] File is not byte-identical to any shipped sadskill file, keeping: $file"
+    return 1
+  }
+
+  remove_owned_file() {
+    local file="$1" shipped="$2" root="$3"
+    [[ -f "$file" ]] || return 0
+    legacy_safe_path "$file" "$root" || return 0
+    if [[ -f "$shipped" && ! -L "$shipped" ]] && cmp -s "$file" "$shipped"; then
+      echo "   [REMOVE] Removing sadskill-owned file (content-verified): $file"
+      if [[ "$DRY_RUN" != "true" ]]; then
+        rm -f "$file"
+      fi
+      return 0
+    fi
+    echo "   [PRESERVE] File does not match its exact shipped artifact, keeping: $file"
   }
 
   remove_owned_dir() {
-    local dir="$1"
+    local dir="$1" root="$2"
     [[ -d "$dir" && "$(basename "$dir")" == "sadskill" ]] || return 0
+    legacy_safe_path "$dir" "$root" || return 0
+    if [[ -n "$(find "$dir" -type l -print -quit)" ]]; then
+      echo "   [PRESERVE] Legacy skill contains a symbolic link: $dir"
+      return 0
+    fi
     if diff -r "$dir" "${SCRIPT_DIR}/skills/sadskill" >/dev/null 2>&1; then
       echo "   [REMOVE] Removing sadskill-owned directory (content-verified): $dir"
       if [[ "$DRY_RUN" != "true" ]]; then
@@ -135,22 +158,22 @@ else
     fi
   }
 
-  remove_owned_dir "${HOME}/.codex/skills/sadskill"
-  for f in "${HOME}/.codex/prompts/sad-"*.md; do
-    remove_owned_file "$f"
+  remove_owned_dir "${HOME}/.codex/skills/sadskill" "$HOME"
+  for f in "${SCRIPT_DIR}/commands/codex/"*.md; do
+    remove_owned_file "${HOME}/.codex/prompts/$(basename "$f")" "$f" "$HOME"
   done
 
-  remove_owned_dir "${HOME}/.claude/skills/sadskill"
-  for f in "${HOME}/.claude/commands/sad-"*.md; do
-    remove_owned_file "$f"
+  remove_owned_dir "${HOME}/.claude/skills/sadskill" "$HOME"
+  for f in "${SCRIPT_DIR}/commands/claude/"*.md; do
+    remove_owned_file "${HOME}/.claude/commands/$(basename "$f")" "$f" "$HOME"
   done
-  remove_owned_file "${HOME}/.claude/hooks/git-guardrail.sh"
+  remove_owned_file "${HOME}/.claude/hooks/git-guardrail.sh" "${SCRIPT_DIR}/skills/sadskill/hooks/git-guardrail.sh" "$HOME"
 
-  remove_owned_dir "${HOME}/.gemini/antigravity/skills/sadskill"
-  remove_owned_dir "${HOME}/.gemini/skills/sadskill"
+  remove_owned_dir "${HOME}/.gemini/antigravity/skills/sadskill" "$HOME"
+  remove_owned_dir "${HOME}/.gemini/skills/sadskill" "$HOME"
 
-  remove_owned_file "${TARGET_DIR}/.cursor/rules/sadskill.mdc"
-  remove_owned_dir "${TARGET_DIR}/.cursor/skills/sadskill"
+  # The generated Cursor rule has no shipped byte-identical source; preserve it without a ledger.
+  remove_owned_dir "${TARGET_DIR}/.cursor/skills/sadskill" "$TARGET_DIR"
 fi
 
 if [[ "$PURGE" == "true" && -f "$MANIFEST_FILE" ]]; then

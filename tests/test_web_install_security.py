@@ -106,7 +106,7 @@ class VerifiedWebInstallTests(unittest.TestCase):
         self.assertIn("--max-redirs", args)
         self.assertEqual(args[args.index("--max-redirs") + 1], "0")
         self.assertEqual(args[0], "--disable")
-        self.assertIn(f"https://codeload.github.com/Prarohi/sadskill/tar.gz/{SHA}", args)
+        self.assertIn(f"https://codeload.github.com/sadafbabu/sadskill/tar.gz/{SHA}", args)
         self.assert_workdir_removed()
 
     def test_verified_helper_retains_executable_permission(self):
