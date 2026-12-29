@@ -4,6 +4,7 @@ These static checks catch accidental workflow regressions; GitHub Actions runs
 at the exact PR head are the source of truth for actual successful execution.
 """
 from pathlib import Path
+import re
 import unittest
 
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "ci.yml"
@@ -49,6 +50,33 @@ class CIWorkflowContractTests(unittest.TestCase):
         self.assertIn("Native macOS install/restore smoke", self.workflow)
         self.assertIn("Native Windows skill-content smoke (not companion CLI)", self.workflow)
         self.assertIn("test_portable_skill_content.py", self.workflow)
+
+    def test_workflow_actions_use_immutable_commit_pins(self):
+        for path in sorted(WORKFLOW.parent.glob("*.yml")):
+            workflow = path.read_text(encoding="utf-8")
+            for action in re.findall(r"(?m)^\s*(?:-\s+)?uses:\s*([^#\s]+)", workflow):
+                with self.subTest(workflow=path.name, action=action):
+                    if action.startswith("./"):
+                        continue
+                    self.assertRegex(action, r"^[^@]+@[0-9a-f]{40}$")
+
+    def test_checkout_credentials_are_not_persisted(self):
+        for path in sorted(WORKFLOW.parent.glob("*.yml")):
+            workflow = path.read_text(encoding="utf-8")
+            lines = workflow.splitlines()
+            for index, line in enumerate(lines):
+                if not re.match(r"^\s*uses:\s*actions/checkout@", line):
+                    continue
+                indent = len(line) - len(line.lstrip())
+                end = index + 1
+                while end < len(lines):
+                    next_line = lines[end]
+                    if next_line.strip() and len(next_line) - len(next_line.lstrip()) < indent:
+                        break
+                    end += 1
+                with self.subTest(workflow=path.name, line=index + 1):
+                    self.assertRegex("\n".join(lines[index:end]),
+                                     r"(?m)^\s+persist-credentials:\s*false\s*$")
 
     def test_integrity_and_negative_control_preserved(self):
         self.assertIn("git diff --check", self.workflow)
