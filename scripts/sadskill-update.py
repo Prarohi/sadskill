@@ -630,7 +630,12 @@ def detect_hosts():
     manifest = core.load_manifest_data(MANIFEST_FILE)
     by_agent = {}
     for entry in manifest["entries"]:
-        by_agent.setdefault(entry.get("agent", ""), []).append(entry)
+        agent = entry.get("agent", "")
+        # A malformed command ledger must fail before discovering targets,
+        # reading their content hashes, fetching an archive or staging writes.
+        if agent in {"codex_prompt", "claude_command"}:
+            _validate_owned_destination(Path(entry["destination"]), entry)
+        by_agent.setdefault(agent, []).append(entry)
     for agent, default in _AGENT_DIRS.items():
         candidates = [entry["destination"] for entry in by_agent.get(agent, [])]
         if default is not None:
@@ -1463,6 +1468,11 @@ def _validate_owned_destination(dest, entry):
             raise core.IntegrityError(
                 "Claude hook manifest destination is not the canonical guardrail path"
             )
+    elif agent in {"claude_command", "codex_prompt"}:
+        home = Path.home().resolve()
+        parent = home / (".claude/commands" if agent == "claude_command" else ".codex/prompts")
+        if root.name not in core.COMMAND_NAMES or root != parent / root.name or dest != root:
+            raise core.IntegrityError("command manifest destination is not an exact Sadskill artifact")
     elif dest != root:
         raise core.IntegrityError("non-skill update target differs from its manifest path")
 

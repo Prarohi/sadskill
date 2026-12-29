@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - One portable command router with 38 task commands and matching native prompt adapters, including scoped security, evidence-based /100 rating and bounded synthetic-user stress tests.
 - Pinned upstream source inventory with original local engineering, design and security methods; no external skill installation required.
-- Exact command artifact ownership and preflight validation for the expanded installer; legacy uninstall refuses symlinked ledgers and preserves symlinked or mismatched user artifacts.
+- Exact command artifact ownership and preflight validation for the expanded installer; legacy uninstall refuses symlinked ledgers and preserves symlinked or mismatched user artifacts. Updater now shares the same exact command ownership boundary.
 - Specialist routing for React/Postgres/edge optimization, browser QA and motion; matched comparison, observability, safe migration and skill evaluation.
 - Evidence-first candid reporting for every command; no inflated ratings, fabricated tests, or concealed blockers.
 - Preview-first branch workflow with the same CI and security gates as main.

@@ -30,6 +30,55 @@ from pathlib import Path
 
 MANIFEST_VERSION = "0.3.0"
 
+# Exact command artifacts installed by the companion package.
+# Keep the installer and updater on the same immutable ownership boundary.
+COMMAND_NAMES = frozenset({
+    "sad-analyze.md",
+    "sad-backend.md",
+    "sad-design.md",
+    "sad-plan.md",
+    "sad-sec.md",
+    "sadskill-accessibility.md",
+    "sadskill-advice-animation.md",
+    "sadskill-advice-design.md",
+    "sadskill-advice.md",
+    "sadskill-analyze.md",
+    "sadskill-animation.md",
+    "sadskill-audit.md",
+    "sadskill-auto.md",
+    "sadskill-backend.md",
+    "sadskill-cleanup.md",
+    "sadskill-compare.md",
+    "sadskill-observe.md",
+    "sadskill-migrate.md",
+    "sadskill-skill-eval.md",
+    "sadskill-debug.md",
+    "sadskill-design.md",
+    "sadskill-docs.md",
+    "sadskill-handoff.md",
+    "sadskill-idk.md",
+    "sadskill-optimize.md",
+    "sadskill-plan.md",
+    "sadskill-planning-execute.md",
+    "sadskill-planning.md",
+    "sadskill-polish.md",
+    "sadskill-qa.md",
+    "sadskill-rating.md",
+    "sadskill-refactor.md",
+    "sadskill-release.md",
+    "sadskill-responsive.md",
+    "sadskill-review.md",
+    "sadskill-sec.md",
+    "sadskill-security-backend.md",
+    "sadskill-security-fix.md",
+    "sadskill-security.md",
+    "sadskill-stress.md",
+    "sadskill-test.md",
+    "sadskill-tracker.md",
+    "sadskill-verify.md",
+    "sadskill.md",
+})
+
 _LOCK_WAIT_SECONDS = 10.0
 _LOCK_POLL_SECONDS = 0.05
 
