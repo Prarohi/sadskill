@@ -85,7 +85,7 @@ def validate(commands, catalog):
             if not ref.is_file() or ref.is_symlink() or not ref.resolve().is_relative_to(ROOT):
                 raise ValueError(f"Unavailable workflow reference: {expected}")
         for alias in [command["command"], *command["aliases"]]:
-            if alias in seen or alias.lower() != alias or not alias.strip():
+            if alias in seen or alias.lower() != alias or not alias.strip() or alias != " ".join(alias.split()):
                 raise ValueError(f"Duplicate/invalid command token: {alias}")
             seen.add(alias)
     if not {"idk", "auto", "advice", "advice design", "advice animation", "rumble", "execute"}.issubset(seen):
@@ -121,7 +121,10 @@ def select_command(raw, commands):
     # Longest explicit prefix wins; boundary prevents "advice" matching
     # "adviceful" and "planning" capturing "planning execute".
     for alias, entry in sorted(entries, key=lambda pair: len(pair[0]), reverse=True):
-        m = re.match(r"^" + re.escape(alias) + r"(?=\s|$)", text, flags=re.I)
+        # Normalize horizontal command separators only. A newline begins
+        # the task body and must never silently elevate a read-only route.
+        pattern = r"[ \t]+".join(re.escape(word) for word in alias.split(" "))
+        m = re.match(r"^" + pattern + r"(?=\s|$)", text, flags=re.I)
         if m:
             task = text[m.end():].strip()
             return {**entry, "task": task, "explicit_match": True,
@@ -176,7 +179,7 @@ def main():
                       for c in commands["commands"]]
         if args.compact:
             if args.invocation is not None:
-                result = {k: result[k] for k in ("command", "contract", "route", "task", "needs_task", "explicit_match", "write_policy", "workflow") if k in result}
+                result = {k: result[k] for k in ("command", "contract", "route", "task", "needs_task", "explicit_match", "write_policy", "workflow", "retired_native_alias") if k in result and result[k] is not None}
                 if result["route"] != "auto":
                     r = catalog["routes"][result["route"]]
                     result.update(mode=r["mode"], local_fallback=r["reference"])

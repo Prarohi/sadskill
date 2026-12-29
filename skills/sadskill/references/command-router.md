@@ -1,6 +1,6 @@
 # Sadskill command families (one portable skill)
 
-The first command is the user's intent, not an independent permission grant. Every command inherits the root's evidence-first brutal-honesty rule: no flattery, hidden failures, inflated ratings or invented results; state actual scope and uncertainty. Use the longest matching command prefix. The remaining text is the task; if there is none, use the active conversation and ask only if a consequential decision truly remains. Hosts that do not support slash commands can use the same words in natural language or with the Sadskill skill invocation.
+The first command is the user's intent, not an independent permission grant. Every command inherits the root's evidence-first brutal-honesty rule: no flattery, hidden failures, inflated ratings or invented results; state actual scope and uncertainty. Use the longest matching command prefix. Spaces/tabs between command words are accepted; a newline after a command starts its task and cannot silently elevate a read-only route. The remaining text is the task; if there is none, use the active conversation and ask only if a consequential decision truly remains. Hosts that do not support slash commands can use the same words in natural language or with the Sadskill skill invocation.
 
 | Invocation after sadskill | Purpose | Execution contract |
 |---|---|---|

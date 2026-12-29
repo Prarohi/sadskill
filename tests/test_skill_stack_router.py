@@ -88,6 +88,25 @@ class RouterTests(unittest.TestCase):
         old = router.select_command("/sadskill-planning-execute fix", self.commands)
         self.assertEqual(old["retired_native_alias"], "sadskill-planning-execute")
 
+    def test_horizontal_command_spacing_and_multiline_task_boundaries(self):
+        for raw, command, task, policy in (
+            ("/sadskill advice\t  design audit dashboard", "advice design", "audit dashboard", "NO_WRITES"),
+            ("/sadskill update   execute scoped  upgrade", "update execute", "scoped  upgrade", "SCOPED_IMPLEMENTATION_IF_TASK_AND_HOST_ALLOW"),
+            ("/sadskill ux\t writing improve text", "writing", "improve text", "INTERPRET_USER_INTENT_FIRST"),
+            ("/sadskill security\nfix access control", "security", "fix access control", "NO_WRITES"),
+            ("/sadskill update\nexecute upgrade", "update", "execute upgrade", "NO_WRITES"),
+        ):
+            with self.subTest(raw=raw):
+                result = router.select_command(raw, self.commands)
+                self.assertEqual((result["command"], result["task"], result["write_policy"]), (command, task, policy))
+
+    def test_compact_deprecated_native_alias_preserves_warning(self):
+        proc = subprocess.run([sys.executable, str(SKILL / "tools/skill-router.py"), "--compact", "--invocation", "/sadskill-planning-execute scoped plan"], capture_output=True, text=True, check=True)
+        result = json.loads(proc.stdout)
+        self.assertEqual(result["retired_native_alias"], "sadskill-planning-execute")
+        self.assertEqual(result["command"], "execute")
+        self.assertEqual(result["task"], "scoped plan")
+
     def test_writing_route_preserves_voice_and_authorization_contract(self):
         result = router.select_command("/sadskill-writing", self.commands)
         self.assertEqual(result["contract"], "derive")
