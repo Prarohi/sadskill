@@ -54,3 +54,12 @@ Use this index to look up targeted engineering and design patterns. Only load th
 | **Scoped defensive security assessment** | Security | [strix/security-assessment.ref.md](strix/security-assessment.ref.md) | Threat boundaries, isolated evidence and separately authorized fixes. |
 | **Product Rating** | Product Rating | [sadskill/website-rating.ref.md](sadskill/website-rating.ref.md) | Evidence-based weighted score out of 100, coverage and blockers. |
 | **Resilience QA** | Resilience QA | [sadskill/synthetic-user-stress.ref.md](sadskill/synthetic-user-stress.ref.md) | Bounded synthetic users, concurrency, UI, load and recovery. |
+| **Matched comparison** | Matched comparison | [sadskill/baseline-comparison.ref.md](sadskill/baseline-comparison.ref.md) | Matched before/after comparison. |
+| **Observability** | Observability | [sadskill/observability-and-diagnosis.ref.md](sadskill/observability-and-diagnosis.ref.md) | Observe and diagnose with existing telemetry. |
+| **Safe migrations** | Safe migrations | [sadskill/migration-and-deprecation.ref.md](sadskill/migration-and-deprecation.ref.md) | Migration and deprecation without data loss. |
+| **Skill evaluation** | Skill evaluation | [sadskill/skill-evaluation.ref.md](sadskill/skill-evaluation.ref.md) | Evaluate skill behavior, not prompt length. |
+| **React performance** | React performance | [sadskill/react-perf-composition.ref.md](sadskill/react-perf-composition.ref.md) | React and Next.js performance and composition. |
+| **Postgres performance** | Postgres performance | [sadskill/postgres-diagnostics.ref.md](sadskill/postgres-diagnostics.ref.md) | Postgres performance and data safety. |
+| **Edge runtime** | Edge runtime | [sadskill/edge-runtime-performance.ref.md](sadskill/edge-runtime-performance.ref.md) | Edge and serverless runtime performance. |
+| **Browser verification** | Browser verification | [sadskill/browser-qa-evidence.ref.md](sadskill/browser-qa-evidence.ref.md) | Browser QA with compact, visual and functional evidence. |
+| **Motion craft** | Motion craft | [sadskill/motion-craft-and-interruption.ref.md](sadskill/motion-craft-and-interruption.ref.md) | Motion craft and interruption. |

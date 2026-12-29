@@ -15,6 +15,10 @@ The first command is the user's intent, not an independent permission grant. Eve
 | review / audit / security | Evidence-led diff review, broad assessment, or security audit | REVIEW_ONLY; any requested fix runs in a subsequent authorized phase |
 | backend | Data/API/model/schema integrity | Derive; migration, payments, secrets and production boundaries gated |
 | design / animation / polish / responsive / accessibility | Actual product interface, motion and device/keyboard experience | Derive; preserve approved identity and platform behavior |
+| compare | Matched comparison of before/after, versions, metrics and tradeoffs | REVIEW_ONLY |
+| observe | Investigate scoped existing telemetry; diagnose concrete symptoms | REVIEW_ONLY |
+| migrate | Compatibility, data integrity, rollout, backup and rollback | Derive; separate approval for risky writes |
+| skill eval | Matched behavioral and token evaluation, honest missing metrics | VERIFY_ONLY; no paid or unauthorized model runs |
 | rating | Whole product/website, weighted score out of 100 with coverage and confidence | REVIEW_ONLY |
 | stress | Bounded synthetic users, real UI/API checks, concurrency and recovery in isolated targets | VERIFY_ONLY; remote load requires explicit scoped approval |
 | security fix / security backend | Explicit scoped remediation / read-only backend security assessment | IMPLEMENT / REVIEW_ONLY |
@@ -22,7 +26,7 @@ The first command is the user's intent, not an independent permission grant. Eve
 | docs / handoff / tracker | Accurate documents, continuation record and atomic issue tracking | Derive; external tracker writes only if authorized |
 | release | Prepare or verify exact-head release scope and rollback | Derive; explicit separate approval for consequential merge/publication/deployment |
 
-Native adapters include `/sadskill-security`, `/sadskill-rating`, `/sadskill-stress`, `/sadskill-advice-design`, and `/sadskill-planning-execute`. All 34 command names have adapters for supported hosts (Codex prompt syntax may be `/prompts:sadskill-security`). Portable `$sadskill rating` and `/sadskill rating` remain equivalent. Legacy plan, analyze, sec and the five sad-* commands retain their original semantics. Use planning when you want a hard stop before implementation. The longer phrase advice design must not collapse into design (which can be authorized to write); planning execute must not collapse into planning.
+Native adapters include `/sadskill-security`, `/sadskill-rating`, `/sadskill-stress`, `/sadskill-advice-design`, and `/sadskill-planning-execute`. All 38 command names have adapters for supported hosts (Codex prompt syntax may be `/prompts:sadskill-security`). Portable `$sadskill rating` and `/sadskill rating` remain equivalent. Legacy plan, analyze, sec and the five sad-* commands retain their original semantics. Use planning when you want a hard stop before implementation. The longer phrase advice design must not collapse into design (which can be authorized to write); planning execute must not collapse into planning.
 
 ## Routing
 1. Apply [workflow](../protocols/workflow.md) and [context](../protocols/context.md). Read the current issue/branch, actual baseline, pending work, project instructions, and relevant memory. Don't duplicate verified changes or overwrite uncommitted work.

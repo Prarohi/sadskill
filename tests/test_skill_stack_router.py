@@ -54,6 +54,10 @@ class RouterTests(unittest.TestCase):
             ("/sadskill security fix access control", "security fix", "SCOPED_IMPLEMENTATION_IF_TASK_AND_HOST_ALLOW"),
             ("/sadskill-rating website", "rating", "NO_WRITES"),
             ("/sadskill stress local", "stress", "NO_SOURCE_EDITS; APPROVED_TEST_ARTIFACTS_ONLY"),
+            ("/sadskill-compare old and new", "compare", "NO_WRITES"),
+            ("/sadskill-observe application", "observe", "NO_WRITES"),
+            ("/sadskill-skill-eval local fixtures", "skill eval", "NO_SOURCE_EDITS; APPROVED_TEST_ARTIFACTS_ONLY"),
+            ("/sadskill migrate database", "migrate", "INTERPRET_USER_INTENT_FIRST"),
         ]:
             result = router.select_command(raw, self.commands)
             self.assertEqual((result["command"], result["write_policy"]), (command, policy))

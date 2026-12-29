@@ -15,11 +15,20 @@ Sadskill's root, modes and neutralized local references are sufficient for the e
 | Calm developer tools or dense product UI | [Linear product and interface](../vendor/linear/product-and-interface.ref.md) | Linear-inspired references, not mandatory skin |
 | Accessibility | [Accessibility debugging](../vendor/modern-web/a11y-debugging.ref.md) | WCAG 2.2 and installed Impeccable if relevant |
 | Security/backend | [Defensive assessment](../vendor/strix/security-assessment.ref.md), [API security](../vendor/owasp/api-security.ref.md), [RLS and migrations](../vendor/supabase/rls-and-migrations.ref.md) | Strix and Trail of Bits as optional authorized sources, OWASP ASVS, provider docs and real-role tests |
+| Compare versions or quality | [Matched comparison](../vendor/sadskill/baseline-comparison.ref.md) | Same workload and rubric, regression gates |
+| Observe/diagnose telemetry | [Observability](../vendor/sadskill/observability-and-diagnosis.ref.md) | Addy Osmani, Sentry, OpenTelemetry |
+| Safe migration/deprecation | [Migration](../vendor/sadskill/migration-and-deprecation.ref.md) | Expand, verify, contract, rollback |
+| Skill behavior evaluation | [Skill evaluation](../vendor/sadskill/skill-evaluation.ref.md) | Superpowers, OpenAI/Sentry skill creation, existing benchmark harness |
+| React/Next.js optimize or refactor | [React performance](../vendor/sadskill/react-perf-composition.ref.md) | Vercel, version-aware and measured |
+| Postgres/Supabase optimize or backend | [Postgres diagnostics](../vendor/sadskill/postgres-diagnostics.ref.md) | Supabase official guidance, real-role verification |
+| Cloudflare/edge runtime | [Edge performance](../vendor/sadskill/edge-runtime-performance.ref.md) | Cloudflare official guidance and actual runtime quotas |
+| Browser QA / responsive | [Browser QA evidence](../vendor/sadskill/browser-qa-evidence.ref.md) | Playwright and semantic snapshots, no sandbox bypass |
+| Animation/polish | [Motion craft](../vendor/sadskill/motion-craft-and-interruption.ref.md) | Emil Kowalski and Vercel, intentional and interruptible motion |
 | Whole-site rating /100 | [Rating rubric](../vendor/sadskill/website-rating.ref.md) | WCAG, Web Vitals, ASVS; evidence and confidence |
 | Stress, synthetic users and resilience | [Bounded stress workflow](../vendor/sadskill/synthetic-user-stress.ref.md) | Playwright and local k6; explicit load boundaries |
 | Issues, acceptance & milestones | [Linear issue workflow](../vendor/linear/linear-issue-workflow.ref.md) | Existing GitHub/Linear/local tracker, never assume a subscription |
 
-Read one relevant reference initially; add a second only if a specific gap requires it. No hard dependency on another skill. Preserve previously approved branding, stack and tool choices. For narrow tasks skip the catalog. For cross-domain phases pass only outcome, paths, tests, constraints and remaining risk.
+When a broad command (optimize, backend, refactor, design, animation, QA, responsive) encounters a verified stack or symptom, select the matching specialist route above instead of blindly loading generic and specialist references together. The helper accepts --route react-performance, postgres-performance, edge-runtime, browser-verification or motion-review. Read one relevant reference initially; add a second only if a specific gap requires it. No hard dependency on another skill. Preserve previously approved branding, stack and tool choices. For narrow tasks skip the catalog. For cross-domain phases pass only outcome, paths, tests, constraints and remaining risk.
 
 ## Research and maintenance
 

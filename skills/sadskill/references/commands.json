@@ -293,6 +293,38 @@
       "route": "stress",
       "description": "Bounded, isolated synthetic-user UI/API/concurrency, recovery and load testing; never unapproved live traffic.",
       "native_command": "sadskill-stress"
+    },
+    {
+      "command": "compare",
+      "aliases": [],
+      "contract": "review_only",
+      "route": "compare",
+      "description": "Compare two revisions or options using matched evidence; no edits.",
+      "native_command": "sadskill-compare"
+    },
+    {
+      "command": "observe",
+      "aliases": [],
+      "contract": "review_only",
+      "route": "observe",
+      "description": "Diagnose using scoped existing logs, metrics and traces; no instrumentation changes.",
+      "native_command": "sadskill-observe"
+    },
+    {
+      "command": "migrate",
+      "aliases": [],
+      "contract": "derive",
+      "route": "migrate",
+      "description": "Plan or execute an explicitly authorized migration using safe compatibility and rollback gates.",
+      "native_command": "sadskill-migrate"
+    },
+    {
+      "command": "skill eval",
+      "aliases": [],
+      "contract": "verify_only",
+      "route": "skill-eval",
+      "description": "Evaluate a skill against matched baselines and behavioral checks; no paid or unauthorized trials.",
+      "native_command": "sadskill-skill-eval"
     }
   ]
 }
