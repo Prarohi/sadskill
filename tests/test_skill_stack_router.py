@@ -109,4 +109,3 @@ class RouterTests(unittest.TestCase):
             removal = subprocess.run(["bash", str(clone / "uninstall.sh")], env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
             self.assertNotEqual(removal.returncode, 0)
             self.assertEqual(user_prompt.read_text(), "not owned")
-
