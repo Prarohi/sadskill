@@ -325,6 +325,22 @@
       "route": "skill-eval",
       "description": "Evaluate a skill against matched baselines and behavioral checks; no paid or unauthorized trials.",
       "native_command": "sadskill-skill-eval"
+    },
+    {
+      "command": "update",
+      "aliases": [],
+      "contract": "review_only",
+      "route": "update",
+      "description": "Check current official docs, stack/skill versions, security advisories and compatible updates; read-only plan.",
+      "native_command": "sadskill-update"
+    },
+    {
+      "command": "update execute",
+      "aliases": [],
+      "contract": "implement",
+      "route": "update",
+      "description": "Research and implement only the expressly scoped compatible updates; run tests, verify rollback and report blockers.",
+      "native_command": "sadskill-update-execute"
     }
   ]
 }

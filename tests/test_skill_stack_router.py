@@ -58,6 +58,8 @@ class RouterTests(unittest.TestCase):
             ("/sadskill-observe application", "observe", "NO_WRITES"),
             ("/sadskill-skill-eval local fixtures", "skill eval", "NO_SOURCE_EDITS; APPROVED_TEST_ARTIFACTS_ONLY"),
             ("/sadskill migrate database", "migrate", "INTERPRET_USER_INTENT_FIRST"),
+            ("/sadskill-update stack", "update", "NO_WRITES"),
+            ("/sadskill update execute scoped upgrade", "update execute", "SCOPED_IMPLEMENTATION_IF_TASK_AND_HOST_ALLOW"),
         ]:
             result = router.select_command(raw, self.commands)
             self.assertEqual((result["command"], result["write_policy"]), (command, policy))

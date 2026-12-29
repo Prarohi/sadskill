@@ -15,6 +15,7 @@ Sadskill's root, modes and neutralized local references are sufficient for the e
 | Calm developer tools or dense product UI | [Linear product and interface](../vendor/linear/product-and-interface.ref.md) | Linear-inspired references, not mandatory skin |
 | Accessibility | [Accessibility debugging](../vendor/modern-web/a11y-debugging.ref.md) | WCAG 2.2 and installed Impeccable if relevant |
 | Security/backend | [Defensive assessment](../vendor/strix/security-assessment.ref.md), [API security](../vendor/owasp/api-security.ref.md), [RLS and migrations](../vendor/supabase/rls-and-migrations.ref.md) | Strix and Trail of Bits as optional authorized sources, OWASP ASVS, provider docs and real-role tests |
+| Current docs or dependency/Sadskill update | [Safe stack update](../vendor/sadskill/current-stack-update.ref.md) | Official release docs and advisories; verify latest compatibility and test |
 | Compare versions or quality | [Matched comparison](../vendor/sadskill/baseline-comparison.ref.md) | Same workload and rubric, regression gates |
 | Observe/diagnose telemetry | [Observability](../vendor/sadskill/observability-and-diagnosis.ref.md) | Addy Osmani, Sentry, OpenTelemetry |
 | Safe migration/deprecation | [Migration](../vendor/sadskill/migration-and-deprecation.ref.md) | Expand, verify, contract, rollback |

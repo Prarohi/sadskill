@@ -75,6 +75,8 @@ COMMAND_NAMES = frozenset({
     "sadskill-stress.md",
     "sadskill-test.md",
     "sadskill-tracker.md",
+    "sadskill-update.md",
+    "sadskill-update-execute.md",
     "sadskill-verify.md",
     "sadskill.md",
 })
