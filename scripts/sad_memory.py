@@ -16,6 +16,7 @@ import re
 import stat
 import subprocess
 import sys
+import time
 import uuid
 
 try:
@@ -389,6 +390,29 @@ def _recover_pending_event_links(events_fd: int) -> None:
         _fsync_directory_fd(events_fd)
 
 
+def _open_memory_lock_at(sad_fd: int) -> int:
+    """Open one persistent lock inode without a contested nonexclusive create.
+
+    Native macOS concurrent writers have returned ENOENT from open(O_CREAT)
+    while the initial .lock was being created. Open existing first, create
+    exclusively only when absent, and retry only a creation race. Retain the
+    anchored directory fd, O_NOFOLLOW and regular/single-link checks.
+    """
+    attempts = 6
+    for attempt in range(attempts):
+        try:
+            return _open_regular_at(sad_fd, ".lock", os.O_RDWR)
+        except FileNotFoundError:
+            try:
+                return _open_regular_at(sad_fd, ".lock", os.O_RDWR | os.O_CREAT | os.O_EXCL, 0o600)
+            except (FileExistsError, FileNotFoundError):
+                if attempt + 1 == attempts:
+                    raise
+                # Bounded retry for an initial creator or a delayed directory
+                # entry, never retry unsafe files, permission errors, or links.
+                time.sleep(min(0.001 * (2 ** attempt), 0.016))
+
+
 class MemoryLock:
     def __init__(self, sad_directory_fd: int):
         self.sad_directory_fd = sad_directory_fd
@@ -397,12 +421,7 @@ class MemoryLock:
     def __enter__(self):
         if fcntl is None:
             raise OSError("safe project-memory locking is unavailable on this platform")
-        self.fd = _open_regular_at(
-            self.sad_directory_fd,
-            ".lock",
-            os.O_RDWR | os.O_CREAT,
-            0o600,
-        )
+        self.fd = _open_memory_lock_at(self.sad_directory_fd)
         try:
             fcntl.flock(self.fd, fcntl.LOCK_EX)
         except Exception:
