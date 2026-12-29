@@ -44,3 +44,13 @@ Use this index to look up targeted engineering and design patterns. Only load th
 | **Agent discipline & verification proof** | Verification | [octopus/discipline-mode.ref.md](octopus/discipline-mode.ref.md) | Zero-trust terminal execution proof before declaring fix. |
 | **Core Web Vitals & real performance** | Frontend Performance | [addyosmani/web-vitals.ref.md](addyosmani/web-vitals.ref.md) | LCP < 2.5s, CLS < 0.1, INP < 200ms, preloads & yield. |
 | **Systems design & fault tolerance** | Distributed Systems | [integralist/systems-design.ref.md](integralist/systems-design.ref.md) | Decoupled domain boundaries, circuit breakers, jitter retries. |
+| **Review & QA** | Review & QA | [gstack/engineering-review-and-delivery.ref.md](gstack/engineering-review-and-delivery.ref.md) | Scoped guidance and verification gates; resolve exact task from the command router. |
+| **Engineering** | Engineering | [pstack/root-cause-and-verification.ref.md](pstack/root-cause-and-verification.ref.md) | Scoped guidance and verification gates; resolve exact task from the command router. |
+| **Cleanup & Performance** | Cleanup & Performance | [pstack/cleanup-and-performance.ref.md](pstack/cleanup-and-performance.ref.md) | Scoped guidance and verification gates; resolve exact task from the command router. |
+| **Planning & Diagnosis** | Planning & Diagnosis | [mattpocock/spec-and-diagnosis.ref.md](mattpocock/spec-and-diagnosis.ref.md) | Scoped guidance and verification gates; resolve exact task from the command router. |
+| **UI/UX** | UI/UX | [ui-ux-pro-max/design-system-and-selection.ref.md](ui-ux-pro-max/design-system-and-selection.ref.md) | Scoped guidance and verification gates; resolve exact task from the command router. |
+| **Interaction & Motion** | Interaction & Motion | [impeccable/interaction-and-motion.ref.md](impeccable/interaction-and-motion.ref.md) | Scoped guidance and verification gates; resolve exact task from the command router. |
+| **Product UI** | Product UI | [linear/product-and-interface.ref.md](linear/product-and-interface.ref.md) | Scoped guidance and verification gates; resolve exact task from the command router. |
+| **Scoped defensive security assessment** | Security | [strix/security-assessment.ref.md](strix/security-assessment.ref.md) | Threat boundaries, isolated evidence and separately authorized fixes. |
+| **Product Rating** | Product Rating | [sadskill/website-rating.ref.md](sadskill/website-rating.ref.md) | Evidence-based weighted score out of 100, coverage and blockers. |
+| **Resilience QA** | Resilience QA | [sadskill/synthetic-user-stress.ref.md](sadskill/synthetic-user-stress.ref.md) | Bounded synthetic users, concurrency, UI, load and recovery. |

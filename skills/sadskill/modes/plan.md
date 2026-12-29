@@ -22,7 +22,7 @@ Plan mode conducts **proportional, risk-aware upfront specification** and create
    - When consequential design decisions arise (e.g., SQLite vs Postgres, optimistic UI vs server-authoritative, polling vs WebSockets), present 2 distinct alternatives with trade-offs rather than assuming a single path.
 5. **Progressive Disclosure**:
    - Load the router first, select the mode, and load only the targeted protocol required.
-   - Extensive architectural plans are saved to `.sad/plans/` rather than flooding the conversation context. Chat receives a 5-10 line executive summary and relative file link.
+   - Extensive architectural plans may be saved to `.sad/plans/` only when that artifact is authorized; otherwise keep the plan inline. Chat receives a 5-10 line executive summary and relative file link.
 
 ---
 
@@ -49,7 +49,7 @@ Evaluate the task against the Risk Matrix:
 |---|---|---|---|
 | **T0: Trivial** | Single-line typo, CSS color/padding tweak, logging addition, documentation edit. Reversible, zero data risk. | **Bypass planning ceremony**. Execute directly if implementation is authorized; verify with standard test/lint. | No plan file written. Inline chat confirmation only. |
 | **Tier 1: Surgical Plan** | Localized bugfix, small UI component adjustment, internal helper refactor (<= 2 files). Low blast radius, known test command. | **Lean Surgical Plan**. Skips Mermaid diagrams and heavy AST formalisms for lean tokens. 1-2 sentence goal, file-symbol mutation table, exact verification command. | Inline in chat (optional `.sad/plans/` record only if requested). |
-| **Tier 2: Deep Architectural Spec** | New full-stack feature, database schema migration, multi-tenant auth, breaking API change, major refactor across >= 3 modules. | **Deep Architectural Change Contract**. Full Contract-First AST signatures, Mermaid architecture and data flow, boundary analysis, rollback plan. | Saved to `.sad/plans/<YYYY-MM-DD>-<slug>.md` following [templates/change-contract.template.md](../templates/change-contract.template.md). |
+| **Tier 2: Deep Architectural Spec** | New full-stack feature, database schema migration, multi-tenant auth, breaking API change, major refactor across >= 3 modules. | **Deep Architectural Change Contract**. Full Contract-First AST signatures, Mermaid architecture and data flow, boundary analysis, rollback plan. | Inline, or saved when authorized to `.sad/plans/<YYYY-MM-DD>-<slug>.md` following [templates/change-contract.template.md](../templates/change-contract.template.md). |
 
 ### Phase 3: Architectural Alternative Analysis (T2 Only)
 When an architectural fork exists, present a concise trade-off comparison:
@@ -64,7 +64,7 @@ Recommended default: Alternative A.
 ```
 
 ### Phase 4: Constructing the Change Contract (T2 Architectural)
-For T2 tasks, write the formal specification to `.sad/plans/<YYYY-MM-DD>-<feature-slug>.md` using [templates/change-contract.template.md](../templates/change-contract.template.md):
+For T2 tasks, prepare the formal specification inline, or if an artifact is authorized write it to `.sad/plans/<YYYY-MM-DD>-<feature-slug>.md` using [templates/change-contract.template.md](../templates/change-contract.template.md):
 1. **Intent & Concrete Outcome**: Clear statement of developer objective and acceptance criteria.
 2. **Architecture & Data Flow**: Compact Mermaid diagram showing affected components and data boundaries.
 3. **Contract-First AST Signatures**: Explicit TypeScript/Python/Rust type definitions and interfaces for all touched entities.
@@ -74,7 +74,7 @@ For T2 tasks, write the formal specification to `.sad/plans/<YYYY-MM-DD>-<featur
 7. **Rollback & Recovery Plan**: Explicit reversal strategy (`git checkout`, `down.sql`, or feature flag rollback).
 
 ### Phase 5: Autonomous Execution or Approval Gate
-1. For T2 plans, output a **compact executive summary** (5-10 lines max) in chat with relative file link: `[Read Full Plan (.sad/plans/<filename>.md)]`.
+1. For T2 plans, output a **compact executive summary** (5-10 lines max) and provide the full plan inline or, if a plan artifact was authorized and actually written, link: `[Read Full Plan (.sad/plans/<filename>.md)]`.
 2. **Execution Mode Hand-off**:
    - If `execution_mode == PLAN_ONLY`: Halt and present plan to the user.
    - If `execution_mode == IMPLEMENT` or `CONTINUE_UNTIL_DONE`: Proceed immediately with safe implementation and test verification without pausing for routine confirmation.

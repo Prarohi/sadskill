@@ -4,7 +4,7 @@ All vendored reference documents in `skills/sadskill/vendor/` are curated adapta
 
 | Vendor / Project | Upstream URL | Author / Organization | License | Vendored Reference File |
 |---|---|---|---|---|
-| **Matt Pocock Skills** | https://github.com/mattpocock | Matt Pocock | MIT | `mattpocock/*.ref.md` |
+| **Matt Pocock Skills** | https://github.com/mattpocock/skills | Matt Pocock | MIT | `mattpocock/*.ref.md` |
 | **Superpowers** | https://github.com/obra/superpowers | Jesse Vincent (@obra) | MIT | `superpowers/*.ref.md` |
 | **Karpathy Skills** | https://github.com/multica-ai/andrej-karpathy-skills | multica-ai / Andrej Karpathy | MIT | `karpathy/guidelines.ref.md` |
 | **Humanizer** | https://github.com/blader/humanizer | blader | MIT | `humanizer/humanizer-core.ref.md` |
@@ -27,3 +27,17 @@ All vendored reference documents in `skills/sadskill/vendor/` are curated adapta
 | **Claude-Octopus** | https://github.com/nyldn/claude-octopus | nyldn | MIT | `octopus/*.ref.md` |
 | **Addy Osmani Skills** | https://github.com/addyosmani/agent-skills | Addy Osmani | Apache-2.0 | `addyosmani/*.ref.md` |
 | **Integralist Skills** | https://github.com/Integralist/agent-skills | Integralist | Apache-2.0 | `integralist/*.ref.md` |
+| **gstack** | https://github.com/garrytan/gstack | Garry Tan | MIT upstream; original Sadskill guidance | gstack/*.ref.md |
+| **pstack** | https://github.com/backnotprop/pstack | Poteto | MIT upstream; original Sadskill guidance | pstack/*.ref.md |
+| **UI/UX Pro Max** | https://github.com/nextlevelbuilder/ui-ux-pro-max-skill | Next Level Builder | MIT upstream; original Sadskill guidance | ui-ux-pro-max/*.ref.md |
+| **Linear-inspired principles** | https://github.com/tylergibbs1/linearprincipals | Independent community | MIT upstream; original Sadskill guidance | linear/product-and-interface.ref.md |
+
+## Pinned skill catalog (2026-12-29)
+
+See [the source inventory](../references/skill-stack-catalog.json) for exact repository snapshots, observed paths and licenses. New local reference notes are independently authored under Sadskill's MIT license, not copied upstream source. The current Impeccable upstream snapshot is Apache-2.0; the older MIT entry describes an unpinned historical reference and is not a statement of the current license. The separate ui-layouts Linear skill and upstream sets without verified repo-level licenses are link-only; no code, assets or full skill text is redistributed from those sources. The catalog does not authorize installation or tool execution.
+
+- **Strix**: https://github.com/usestrix/strix (Apache-2.0 upstream); **Trail of Bits**: https://github.com/trailofbits/skills (CC-BY-SA-4.0, link-only). The local strix note is original MIT-licensed defensive guidance, not a copy of external attack playbooks.
+
+### Original Sadskill rating and stress guidance
+
+The two local references under sadskill/ are MIT-licensed original guidance, informed by the linked official WCAG, Web Vitals, OWASP ASVS, Playwright and Grafana k6 documentation, not redistributed source files.

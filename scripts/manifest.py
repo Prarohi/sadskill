@@ -269,6 +269,65 @@ def _now_iso():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+COMMAND_NAMES = frozenset({
+    "sad-analyze.md",
+    "sad-backend.md",
+    "sad-design.md",
+    "sad-plan.md",
+    "sad-sec.md",
+    "sadskill-accessibility.md",
+    "sadskill-advice-animation.md",
+    "sadskill-advice-design.md",
+    "sadskill-advice.md",
+    "sadskill-analyze.md",
+    "sadskill-animation.md",
+    "sadskill-audit.md",
+    "sadskill-auto.md",
+    "sadskill-backend.md",
+    "sadskill-cleanup.md",
+    "sadskill-debug.md",
+    "sadskill-design.md",
+    "sadskill-docs.md",
+    "sadskill-handoff.md",
+    "sadskill-idk.md",
+    "sadskill-optimize.md",
+    "sadskill-plan.md",
+    "sadskill-planning-execute.md",
+    "sadskill-planning.md",
+    "sadskill-polish.md",
+    "sadskill-qa.md",
+    "sadskill-rating.md",
+    "sadskill-refactor.md",
+    "sadskill-release.md",
+    "sadskill-responsive.md",
+    "sadskill-review.md",
+    "sadskill-sec.md",
+    "sadskill-security-backend.md",
+    "sadskill-security-fix.md",
+    "sadskill-security.md",
+    "sadskill-stress.md",
+    "sadskill-test.md",
+    "sadskill-tracker.md",
+    "sadskill-verify.md",
+    "sadskill.md",
+})
+
+
+def validate_command_sources():
+    """Fail before installation if a packaged command is not an exact owned artifact."""
+    base = Path(__file__).resolve().parents[1] / "commands"
+    if base.is_symlink() or not base.is_dir():
+        raise ManifestError("Unsafe packaged commands directory")
+    for host in ("codex", "claude"):
+        directory = base / host
+        if directory.is_symlink() or not directory.is_dir():
+            raise ManifestError(f"Unsafe packaged command directory for {host}")
+        files = list(directory.glob("*.md"))
+        if {p.name for p in files} != COMMAND_NAMES or any(
+                p.is_symlink() or not p.is_file() or p.stat().st_nlink != 1 for p in files):
+            raise ManifestError(f"Unexpected or unsafe packaged command files for {host}")
+
+
 def validate_owned_destinations(data, target_dir=""):
     """A manifest may name only the artifacts this installer actually owns."""
     home = Path.home().resolve()
@@ -279,7 +338,6 @@ def validate_owned_destinations(data, target_dir=""):
         "antigravity": home / ".gemini/antigravity/skills/sadskill",
         "claude_hook": home / ".claude/hooks/git-guardrail.sh",
     }
-    command_names = {f"sad-{mode}.md" for mode in ("plan", "design", "backend", "sec", "analyze")}
     for entry in data["entries"]:
         agent = entry["agent"]
         dest = Path(entry["destination"])
@@ -287,7 +345,7 @@ def validate_owned_destinations(data, target_dir=""):
             expected = fixed[agent]
         elif agent in {"claude_command", "codex_prompt"}:
             parent = home / (".claude/commands" if agent == "claude_command" else ".codex/prompts")
-            if dest.name not in command_names:
+            if dest.name not in COMMAND_NAMES:
                 raise ManifestError(f"not a Sadskill command destination: {dest}")
             expected = parent / dest.name
         elif agent in {"cursor_skill", "cursor_rule"}:
@@ -709,8 +767,7 @@ def adopt_orphans(manifest_path: Path, target_dir: str = "", dry_run: bool = Fal
             if not original_name:
                 print(f"   [WARN] Cannot derive original name for backup artifact, skipping: {child}")
                 continue
-            if original_name != "sadskill" and original_name != "git-guardrail.sh" and not re.fullmatch(
-                    r"sad-(?:plan|design|backend|sec|analyze)\.md|sadskill\.mdc", original_name):
+            if original_name not in {"sadskill", "git-guardrail.sh", "sadskill.mdc"} | COMMAND_NAMES:
                 continue
             if child.is_symlink() or not is_path_contained_in_roots(child, get_allowed_roots(target_dir)):
                 continue
@@ -793,6 +850,7 @@ def main():
     try:
         rc = 0
         if args.action == "install":
+            validate_command_sources()
             with LockFile(manifest_p) as lock:
                 validate_owned_destinations(load_manifest(manifest_p), args.target)
                 environment = dict(os.environ)
@@ -805,6 +863,7 @@ def main():
                     env=environment, pass_fds=(lock.fd,), check=False,
                 ).returncode
         elif args.action == "validate":
+            validate_command_sources()
             if args.dry_run:
                 validate_owned_destinations(load_manifest(manifest_p), args.target)
             else:

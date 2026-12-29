@@ -14,6 +14,15 @@ class CIWorkflowContractTests(unittest.TestCase):
     def setUpClass(cls):
         cls.workflow = WORKFLOW.read_text(encoding="utf-8")
 
+    def test_preview_and_main_share_required_workflows(self):
+        for name in ("ci.yml", "codeql.yml", "sandbox-integration.yml"):
+            workflow = (WORKFLOW.parent / name).read_text(encoding="utf-8")
+            with self.subTest(name=name):
+                trigger = workflow.split("permissions:", 1)[0]
+                for event in ("push", "pull_request"):
+                    section = trigger.split(event + ":", 1)[1].split("branches:", 1)[1].splitlines()[0]
+                    self.assertIn("main, main-preview", section)
+
     def test_required_jobs_retained(self):
         for name in ("Verify sadskill (Node", "Native PostgreSQL RLS"):
             self.assertIn(name, self.workflow)
