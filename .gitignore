@@ -28,7 +28,9 @@ node_modules/
 .sad/events/
 .sad/evidence/
 .sad/benchmark-*.jsonl
+.sad/benchmark-*.jsonl.summary.md
 .sad/benchmarks/*.jsonl
+.sad/benchmarks/*.jsonl.summary.md
 .sad/benchmarks/*.tmp
 
 # Sensitive / Private files & user configuration

@@ -7,6 +7,7 @@ shipped source, never by name or substring.
 import os
 import shutil
 import unittest
+from pathlib import Path
 
 from tests.helpers import SandboxCase, REPO_ROOT
 
@@ -49,6 +50,42 @@ class LegacyUninstallTests(SandboxCase):
             os.path.exists(target),
             "legacy uninstall failed to remove an exactly-owned file",
         )
+
+    def test_native_command_exact_artifact_and_cross_name_preservation(self):
+        self._no_manifest()
+        source = Path(REPO_ROOT) / "commands/codex/sadskill-rating.md"
+        owned = Path(self.write_file(self.home, ".codex/prompts/sadskill-rating.md", source.read_text()))
+        unrelated = Path(self.write_file(self.home, ".codex/prompts/sadskill-stress.md", source.read_text()))
+        result = self.run_uninstall()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(owned.exists())
+        self.assertTrue(unrelated.is_file())
+
+    def test_symlinked_prompt_ancestor_preserves_external_file(self):
+        self._no_manifest()
+        source = Path(REPO_ROOT) / "commands/codex/sadskill-rating.md"
+        outside = Path(self.base) / "outside-prompts"
+        outside.mkdir()
+        target = outside / source.name
+        target.write_bytes(source.read_bytes())
+        parent = Path(self.home) / ".codex"
+        parent.mkdir(exist_ok=True)
+        (parent / "prompts").symlink_to(outside, target_is_directory=True)
+        result = self.run_uninstall()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(target.read_bytes(), source.read_bytes())
+
+    def test_broken_symlink_manifest_refused_without_removal(self):
+        self._no_manifest()
+        source = Path(REPO_ROOT) / "commands/codex/sadskill-rating.md"
+        target = Path(self.write_file(self.home, ".codex/prompts/sadskill-rating.md", source.read_text()))
+        manifest = Path(self.manifest_path())
+        manifest.parent.mkdir()
+        manifest.symlink_to(manifest.parent / "missing.json")
+        result = self.run_uninstall()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertTrue(target.is_file())
+        self.assertTrue(manifest.is_symlink())
 
     def test_gemini_cli_pristine_skill_removed_without_manifest(self):
         self._no_manifest()

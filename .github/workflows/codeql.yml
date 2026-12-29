@@ -2,9 +2,11 @@ name: CodeQL security analysis
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, main-preview ]
   pull_request:
-    branches: [ main, 'luna/integration-candidate-*' ]
+    branches: [ main, main-preview, 'luna/integration-candidate-*' ]
+  schedule:
+    - cron: '17 3 * * 1'
 
 permissions:
   contents: read

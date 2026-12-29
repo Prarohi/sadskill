@@ -106,12 +106,18 @@ class VerificationSuite:
             "sad-backend.md",
             "sad-sec.md",
             "sad-analyze.md",
+            "sadskill.md",
         ]
 
+        command_catalog = json.loads((SKILL_DIR / "references/commands.json").read_text())
+        expected_commands += [c["native_command"] + ".md" for c in command_catalog["commands"]]
+        for host in ("codex", "claude"):
+            actual = {p.name for p in (REPO_ROOT / "commands" / host).glob("*.md")}
+            self.assert_true(actual == set(expected_commands), f"{host} exact command file set")
         for cmd in expected_commands:
             mode = cmd.removeprefix("sad-").removesuffix(".md")
             mode = "security" if mode == "sec" else mode
-            mode_reference = f"modes/{mode}.md"
+            mode_reference = "references/command-router.md" if cmd.startswith("sadskill") else f"modes/{mode}.md"
             codex_cmd = REPO_ROOT / "commands" / "codex" / cmd
             claude_cmd = REPO_ROOT / "commands" / "claude" / cmd
             self.assert_true(codex_cmd.exists(), f"Codex command exists: commands/codex/{cmd}")
@@ -216,7 +222,16 @@ class VerificationSuite:
 
         if vendor_manifest.exists():
             vdata = json.loads(vendor_manifest.read_text(encoding="utf-8"))
-            self.assert_true(len(vdata.get("references", [])) == 40, "Vendor manifest tracks all 40 reference files")
+            refs = vdata.get("references", [])
+            manifest_paths = {entry["path"] for entry in refs}
+            disk_paths = {str(path.relative_to(REPO_ROOT)) for path in vendor_dir.rglob("*.ref.md")}
+            index_paths = {str((vendor_dir / ref).resolve().relative_to(REPO_ROOT)) for _, ref in links}
+            self.assert_true(len(refs) == len(manifest_paths) == vdata.get("total_references")
+                             and manifest_paths == disk_paths == index_paths and len(refs) >= 40,
+                             f"Vendor manifest, index and disk enumerate the same {len(refs)} references")
+        command_router = SKILL_DIR / "tools" / "skill-router.py"
+        check = subprocess.run([sys.executable, str(command_router), "--check"], capture_output=True, text=True)
+        self.assert_true(check.returncode == 0, f"Packaged offline command and skill catalog validates: {check.stderr.strip()}")
 
     def test_community_and_metadata(self):
         print("\n--- Testing Community Health, CI & Agent Metadata ---")

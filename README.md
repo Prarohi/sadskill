@@ -2,13 +2,15 @@
 
 > **One engineering workflow. Any coding agent.**  
 > *A portable engineering workflow for coding agents that plans proportionally, remembers decisions, verifies outcomes, and reports uncertainty.*  
-> Version: `v0.5.0` (release candidate) · License: `MIT` · Multi-Agent Compatible (Claude Code, OpenAI Codex, Cursor, Antigravity, Gemini CLI)
+> Version: `v0.5.0` (release candidate; not a published release) · License: `MIT` · Multi-Agent Compatible (Claude Code, OpenAI Codex, Cursor, Antigravity, Gemini CLI)
 
 > *"Understand the real engineering task, make the smallest appropriate change, preserve the reasoning, and prove what actually works—across coding agents."*
 
-[![CI](https://github.com/Prarohi/sadskill/actions/workflows/ci.yml/badge.svg)](https://github.com/Prarohi/sadskill/actions/workflows/ci.yml)
+[![CI](https://github.com/sadafbabu/sadskill/actions/workflows/ci.yml/badge.svg)](https://github.com/sadafbabu/sadskill/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![skills.sh](https://img.shields.io/badge/skills.sh-sadskill-success.svg)](https://skills.sh)
+
+> **Version policy:** `VERSION` describes this source checkout, not the latest published release. See [Release Process](docs/release-process.md) for tag, checksum, review and draft-publishing gates.
 
 `sadskill` is an open-source **Engineering Confidence Layer** for AI coding agents. Instead of juggling conflicting prompt fragments or enduring repetitive trial-and-error cycles, `sadskill` provides **conversation-aware context interpretation, whole-codebase discovery with coverage ledgers, risk-proportional planning, persistent project memory, defense-in-depth safety guardrails, and proof-grounded verification** across coding agents.
 
@@ -21,8 +23,10 @@ Install `sadskill` into any supported agent using the universal standard:
 The current upstream `skills` CLI requires Node.js 22.20 or newer. The companion installer below uses Bash/Python instead.
 
 ```bash
-npx skills add Prarohi/sadskill
+npx skills add sadafbabu/sadskill
 ```
+
+**Repository transfer:** the canonical repository is now `sadafbabu/sadskill` (same GitHub repository, transferred from `Prarohi/sadskill`). Existing installations that still pin the former release URL may reject updates; use the verified installation procedure to migrate after the new release is available. Do not weaken release identity checks or install from the retired namespace.
 
 ---
 
@@ -57,6 +61,17 @@ Current deterministic checks and prebuilt fixtures are documented in the [benchm
 
 ---
 
+## Unified Sadskill commands
+
+One skill, with task-specific subcommands. Use the host's skill invocation (for example, `$sadskill advice design` or `/sadskill advice design` where supported); companion Codex prompts also expose `/prompts:sadskill`. Native adapters include `/sadskill-security`, `/sadskill-rating`, `/sadskill-stress`, `/sadskill-advice-design` and `/sadskill-rumble` and `/sadskill-execute` (Codex may use `/prompts:` names). The five older commands remain compatible. Existing companion installs should rerun the verified installer to add new prompt files; skill-only installs use the portable commands. The former preview planning aliases are deprecated inputs only, no longer shipped as native adapters. Existing ledger-owned copies remain safely removable.
+
+- **Start:** idk, auto, advice, advice design, advice animation, rumble, execute, writing.
+- **Engineering:** debug, cleanup, refactor, optimize, test, review, audit, security, security fix, security backend, backend.
+- **Design:** design, animation, polish, responsive, accessibility.
+- **Delivery:** qa, playwright, verify, rating, compare, stress, observe, migrate, skill eval, update, update execute, docs, handoff, tracker, release.
+
+Writing interviews for voice and scope, improves copy and microcopy only where authorized, and validates actual UI states and locale. Rating is an evidence-based weighted /100 assessment; stress uses bounded isolated synthetic users and resilience checks, never unapproved live load. Advice/review/audit/rating/security are read-only, rumble is interactive plan-only, execute authorizes scoped implementation and verification but never implies publication or deployment. Auto/IDK respect actual user intent and host permissions. Review the [command contract](skills/sadskill/references/command-router.md) and [task-based skill routing](skills/sadskill/references/skill-routing.md). Original local fallbacks cover gstack, pstack, Matt Pocock, Impeccable, UI/UX Pro Max, Linear-inspired product UX and additional curated design guidance without requiring separate installations. Run the read-only local router with python3 skills/sadskill/tools/skill-router.py --check.
+
 ## 🧭 The Five Core Workflows
 
 | Command | Workflow | Description & Core Value |
@@ -81,7 +96,7 @@ flowchart TD
     Modes --> Memory[".sad/ Project Memory (history.md, decisions.md, design-memory.md)"]
     Modes --> CoverageLedger[".sad/reports/ & Coverage Ledgers (Explicit Exclusion Accounting)"]
     Modes --> Evidence[".sad/evidence/ (Execution proof logs with exit code 0)"]
-    Modes --> VendorIndex["Vendor Index (40 Curated Reference Patterns)"]
+    Modes --> VendorIndex["Vendor Index (62 Curated Reference Patterns)"]
     Protocols --> Guardrails["Defense-in-Depth Guardrail (git-guardrail.sh)"]
     Protocols --> LocalProfile["Optional Local User Profile (~/.sadskill/profile.md)"]
 ```
@@ -93,7 +108,7 @@ flowchart TD
 For deep local host integrations (Claude Code commands, Cursor `.mdc` rules, non-destructive backups):
 
 ```bash
-git clone https://github.com/Prarohi/sadskill.git
+git clone https://github.com/sadafbabu/sadskill.git
 cd sadskill
 ./install.sh
 ```
@@ -216,3 +231,7 @@ python3 scripts/verify.py
 
 - Distributed under the [MIT License](LICENSE).
 - Vendored reference guides and community standards are credited in [`THIRD_PARTY.md`](THIRD_PARTY.md) and [`skills/sadskill/vendor/SOURCES.md`](skills/sadskill/vendor/SOURCES.md). Full provenance metadata is tracked in `skills/sadskill/vendor/manifest.json`.
+
+### Preview-first development
+
+Contribute focused PRs into `main-preview`; promote a verified preview to protected `main` through a separate PR. See [the branch workflow](docs/compatibility.md#preview-first-contribution-and-promotion). A branch merge does not publish a new release.

@@ -205,7 +205,9 @@ def cmd_bench(args, extra_args) -> int:
     ret = subprocess.run(cmd).returncode
 
     if ret == 0 and output_file.exists():
-        summary_md = REPO_ROOT / ".sad" / "benchmarks" / "c1-summary.md"
+        # Generated report belongs beside its specific raw run, never on top
+        # of the versioned historical evidence/limitations document.
+        summary_md = output_file.with_name(output_file.name + ".summary.md")
         viz_cmd = [
             sys.executable,
             str(visualize_script),

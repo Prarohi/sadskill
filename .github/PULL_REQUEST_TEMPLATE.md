@@ -16,6 +16,11 @@ For a behavioral fix, include a meaningful regression case. For documentation, c
 
 - [ ] Scope matches the task; unrelated changes and local/private artifacts are excluded.
 - [ ] Secrets, service access and new dependencies have been reviewed where affected.
-- [ ] Request an independent reviewer; address findings and recheck CI after the final push.
+- [ ] Review the diff and seek independent feedback when available; address findings and recheck CI after the final push.
 
-State material risks and recovery steps. Required GitHub review and current CI must complete before merge; ticking this template does not replace them.
+State material risks and recovery steps. Independent approval is optional in this repository; required protection rules, exact-head CI and resolved threads must complete before merge. Do not claim an approval that did not occur.
+
+## Release and version impact
+
+- [ ] If version metadata changes, verify `VERSION`, skill, README, plugin, CLI, CHANGELOG and security status are consistent.
+- [ ] This PR does not create tags, publish releases, bypass protected status checks or silently alter existing release assets.
