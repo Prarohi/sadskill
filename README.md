@@ -34,7 +34,7 @@ Sadskill supplies task-routing instructions, engineering checklists and optional
 
 - 📖 **[Product Model & Strategy](docs/product/product-model.md)**: The 7 core questions, smallest valuable workflows, and bypass criteria.
 - 🔬 **[10 Real-World Engineering Scenarios](docs/product/examples.md)**: Concrete walkthroughs from T0 bugfixes to multi-tenant billing.
-- 🔄 **[Auto-Update & Lifecycle Concept](docs/product/auto-update-concept.md)**: Opt-in upgrades, pinning, and instant rollback.
+- 🔄 **[Auto-Update & Lifecycle](docs/product/auto-update-concept.md)**: Opt-in compatible attested stable updates, pinning, and journaled rollback.
 - 📋 **[Product Audit & Ledger](docs/product/audit.md)**: Grounded inspection ledger and architectural findings.
 - 🖥️ **[Host Compatibility & Degradation Matrix](docs/compatibility.md)**: Native, Companion, and Prompt-only capability tiers.
 
