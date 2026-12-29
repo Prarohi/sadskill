@@ -183,11 +183,22 @@ install_codex() {
 
   backup_and_install_skill "codex" "${skills_dir}/sadskill"
 
+  local unchanged=""
+  if [[ "$DRY_RUN" != "true" ]]; then
+    unchanged="$(python3 "${SCRIPT_DIR}/scripts/manifest.py" unchanged-commands --manifest "$MANIFEST_FILE" --agent codex_prompt --target "$TARGET_DIR")"
+  fi
+
   for cmd in "${SCRIPT_DIR}/commands/codex/"*.md; do
     if [[ -f "$cmd" ]]; then
-      local target_cmd="${prompts_dir}/$(basename "$cmd")"
+      local command_name
+      command_name="$(basename "$cmd")"
+      local target_cmd="${prompts_dir}/$command_name"
       local cmd_backup=""
       assert_no_symlink_chain "$target_cmd" "$HOME"
+      if [[ "$DRY_RUN" != "true" && $'\n'"${unchanged}"$'\n' == *$'\n'"$command_name"$'\n'* ]] && cmp -s "$cmd" "$target_cmd"; then
+        echo "   [UNCHANGED] Preserved verified prompt and ledger: $target_cmd"
+        continue
+      fi
       if [[ -f "$target_cmd" && "$NO_BACKUP" != "true" ]] && ! cmp -s "$cmd" "$target_cmd"; then
         cmd_backup="$(make_backup_path "$target_cmd")"
         if [[ "$DRY_RUN" != "true" ]]; then
@@ -221,11 +232,22 @@ install_claude() {
 
   backup_and_install_skill "claude" "${skills_dir}/sadskill"
 
+  local unchanged=""
+  if [[ "$DRY_RUN" != "true" ]]; then
+    unchanged="$(python3 "${SCRIPT_DIR}/scripts/manifest.py" unchanged-commands --manifest "$MANIFEST_FILE" --agent claude_command --target "$TARGET_DIR")"
+  fi
+
   for cmd in "${SCRIPT_DIR}/commands/claude/"*.md; do
     if [[ -f "$cmd" ]]; then
-      local target_cmd="${commands_dir}/$(basename "$cmd")"
+      local command_name
+      command_name="$(basename "$cmd")"
+      local target_cmd="${commands_dir}/$command_name"
       local cmd_backup=""
       assert_no_symlink_chain "$target_cmd" "$HOME"
+      if [[ "$DRY_RUN" != "true" && $'\n'"${unchanged}"$'\n' == *$'\n'"$command_name"$'\n'* ]] && cmp -s "$cmd" "$target_cmd"; then
+        echo "   [UNCHANGED] Preserved verified prompt and ledger: $target_cmd"
+        continue
+      fi
       if [[ -f "$target_cmd" && "$NO_BACKUP" != "true" ]] && ! cmp -s "$cmd" "$target_cmd"; then
         cmd_backup="$(make_backup_path "$target_cmd")"
         if [[ "$DRY_RUN" != "true" ]]; then

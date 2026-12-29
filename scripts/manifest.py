@@ -324,6 +324,33 @@ def validate_owned_destinations(data, target_dir=""):
                 raise ManifestError(f"backup is not a canonical sibling of its destination: {backup}")
 
 
+def unchanged_commands(manifest_path: Path, agent: str, target_dir=""):
+    """Names of installed, ledger-owned command files already byte-identical.
+
+    Called under the installer lock. No ledger writes: existing identity and
+    original backup provenance remain unchanged. The caller rechecks bytes
+    before skipping a file; any modified/unowned file follows normal backup.
+    """
+    host = {"codex_prompt": "codex", "claude_command": "claude"}.get(agent)
+    if host is None:
+        raise ManifestError("unchanged command query requires a command agent")
+    validate_command_sources()
+    data = load_manifest(manifest_path)
+    validate_owned_destinations(data, target_dir)
+    shipped = Path(__file__).resolve().parents[1] / "commands" / host
+    for entry in data["entries"]:
+        if entry.get("agent") != agent or entry.get("restored") is not False:
+            continue
+        dest = Path(entry["destination"])
+        if dest.name not in COMMAND_NAMES or not dest.is_file() or dest.is_symlink():
+            continue
+        if entry.get("content_hash_type") != "file" or dest.stat().st_nlink != 1:
+            continue
+        digest = compute_sha256(dest)
+        if digest and digest == entry.get("content_hash") == compute_sha256(shipped / dest.name):
+            print(dest.name)
+
+
 def _remove_path(path: Path):
     try:
         if path.is_dir() and not path.is_symlink():
@@ -762,6 +789,11 @@ def main():
     ins.add_argument("--target", default="")
     ins.add_argument("installer_args", nargs=argparse.REMAINDER)
 
+    unchanged = subparsers.add_parser("unchanged-commands", help="List exact unchanged ledger-owned commands")
+    unchanged.add_argument("--manifest", required=True)
+    unchanged.add_argument("--agent", required=True, choices=["codex_prompt", "claude_command"])
+    unchanged.add_argument("--target", default="")
+
     # record
     rec = subparsers.add_parser("record")
     rec.add_argument("--manifest", required=True, help="Path to manifest JSON")
@@ -829,6 +861,9 @@ def main():
             else:
                 with LockFile(manifest_p):
                     validate_owned_destinations(load_manifest(manifest_p), args.target)
+        elif args.action == "unchanged-commands":
+            with LockFile(manifest_p):
+                unchanged_commands(manifest_p, args.agent, args.target)
         elif args.action == "record":
             with LockFile(manifest_p):
                 rc = record_entry(

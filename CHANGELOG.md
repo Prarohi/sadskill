@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Current official documentation and compatible dependency/Sadskill update workflows, with read-only recognized-stack inventory and source-freshness checks.
 - Evidence-first candid reporting for every command; no inflated ratings, fabricated tests, or concealed blockers.
 - Preview-first branch workflow with the same CI and security gates as main.
+- Optional credential-free native Codex discovery smoke; incremental companion reinstall skips only byte-identical, ledger-owned prompts while preserving backup provenance.
 
 ## [0.5.0] - 2026-10-29
 
