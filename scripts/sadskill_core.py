@@ -59,8 +59,8 @@ COMMAND_NAMES = frozenset({
     "sadskill-idk.md",
     "sadskill-optimize.md",
     "sadskill-plan.md",
-    "sadskill-planning-execute.md",
-    "sadskill-planning.md",
+    "sadskill-execute.md",
+    "sadskill-rumble.md",
     "sadskill-polish.md",
     "sadskill-qa.md",
     "sadskill-rating.md",
@@ -80,6 +80,10 @@ COMMAND_NAMES = frozenset({
     "sadskill-verify.md",
     "sadskill.md",
 })
+
+# Retired preview aliases are not shipped or advertised; ledger-owned copies remain safely uninstallable.
+RETIRED_COMMAND_NAMES = frozenset({"sadskill-planning.md", "sadskill-planning-execute.md"})
+OWNED_COMMAND_NAMES = COMMAND_NAMES | RETIRED_COMMAND_NAMES
 
 _LOCK_WAIT_SECONDS = 10.0
 _LOCK_POLL_SECONDS = 0.05

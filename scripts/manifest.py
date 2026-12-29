@@ -305,7 +305,7 @@ def validate_owned_destinations(data, target_dir=""):
             expected = fixed[agent]
         elif agent in {"claude_command", "codex_prompt"}:
             parent = home / (".claude/commands" if agent == "claude_command" else ".codex/prompts")
-            if dest.name not in COMMAND_NAMES:
+            if dest.name not in core.OWNED_COMMAND_NAMES:
                 raise ManifestError(f"not a Sadskill command destination: {dest}")
             expected = parent / dest.name
         elif agent in {"cursor_skill", "cursor_rule"}:
@@ -727,7 +727,7 @@ def adopt_orphans(manifest_path: Path, target_dir: str = "", dry_run: bool = Fal
             if not original_name:
                 print(f"   [WARN] Cannot derive original name for backup artifact, skipping: {child}")
                 continue
-            if original_name not in {"sadskill", "git-guardrail.sh", "sadskill.mdc"} | COMMAND_NAMES:
+            if original_name not in {"sadskill", "git-guardrail.sh", "sadskill.mdc"} | core.OWNED_COMMAND_NAMES:
                 continue
             if child.is_symlink() or not is_path_contained_in_roots(child, get_allowed_roots(target_dir)):
                 continue

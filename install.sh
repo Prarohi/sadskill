@@ -325,9 +325,9 @@ alwaysApply: false
 > *"Don't just generate code. Engineer it, verify it, and remember why."*
 
 ## Workflow
-Read the installed workspace skill at .cursor/skills/sadskill/SKILL.md and its references/command-router.md for the unified command (idk, auto, advice, planning execute, debug, cleanup, optimize, design, animation, verify, release and more). The five legacy sad-* commands remain supported as intent labels where the host permits. Resolve resources relative to that installed skill. Use its bundled guidance; optional external skills are not required.
+Read the installed workspace skill at .cursor/skills/sadskill/SKILL.md and its references/command-router.md for the unified command (idk, auto, advice, rumble, execute, debug, cleanup, optimize, design, animation, verify, release and more). The five legacy sad-* commands remain supported as intent labels where the host permits. Resolve resources relative to that installed skill. Use its bundled guidance; optional external skills are not required.
 
-Current user intent, host permissions and project decisions control scope. Advice/review/audit are read-only; planning stops before edits; planning execute implements only what was authorized. Never convert a review into a fix or merge/deploy without permission. Record verification and update memory only when writes are authorized. Report unavailable tests honestly.
+Current user intent, host permissions and project decisions control scope. Advice/review/audit are read-only; rumble stops after a clarified plan; execute implements only what was authorized. Never convert a review into a fix or merge/deploy without permission. Record verification and update memory only when writes are authorized. Report unavailable tests honestly.
 EOF
   else
     echo "   [DRY-RUN] Would write Cursor rule to ${rule_file}"

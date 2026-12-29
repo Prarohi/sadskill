@@ -28,7 +28,7 @@ class UpdaterCommandBoundaryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, mock.patch("pathlib.Path.home", return_value=Path(tmp).resolve()):
             home = Path(tmp).resolve()
             for agent, directory in (("codex_prompt", ".codex/prompts"), ("claude_command", ".claude/commands")):
-                for name in manifest.COMMAND_NAMES:
+                for name in manifest.core.OWNED_COMMAND_NAMES:
                     path = home / directory / name
                     with self.subTest(agent=agent, name=name):
                         entry = {"agent": agent, "destination": str(path)}

@@ -47,22 +47,27 @@
       "native_command": "sadskill-advice"
     },
     {
-      "command": "planning execute",
+      "command": "execute",
       "aliases": [
+        "planning execute",
         "plan execute"
       ],
       "contract": "implement",
-      "route": "plan",
-      "description": "Plan proportionately, implement the scoped task and verify; do not infer merge or deploy.",
-      "native_command": "sadskill-planning-execute"
+      "route": "implement",
+      "description": "Execute the agreed Rumble plan or explicit bounded task, revalidate baseline and test; do not infer merge or deploy.",
+      "native_command": "sadskill-execute",
+      "workflow": "modes/rumble.md"
     },
     {
-      "command": "planning",
-      "aliases": [],
+      "command": "rumble",
+      "aliases": [
+        "planning"
+      ],
       "contract": "plan_only",
       "route": "plan",
-      "description": "Produce a plan, not code; write a plan artifact only if authorized.",
-      "native_command": "sadskill-planning"
+      "description": "Understand messy brainstorming, ask consequential questions, resolve ambiguity and return a scoped plan; no implementation.",
+      "native_command": "sadskill-rumble",
+      "workflow": "modes/rumble.md"
     },
     {
       "command": "debug",
@@ -342,5 +347,9 @@
       "description": "Research and implement only the expressly scoped compatible updates; run tests, verify rollback and report blockers.",
       "native_command": "sadskill-update-execute"
     }
-  ]
+  ],
+  "retired_native_aliases": {
+    "sadskill-planning": "rumble",
+    "sadskill-planning-execute": "execute"
+  }
 }

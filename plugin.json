@@ -4,7 +4,7 @@
   "name_for_human": "sadskill",
   "name_for_model": "sadskill",
   "description_for_human": "One engineering workflow. Any coding agent. Turn AI-generated code into verified, maintainable software.",
-  "description_for_model": "Engineering Confidence Layer for AI coding agents. Unified command router for advice, planning, engineering, UI craft, QA and delivery, plus five core domain workflows: /sad-plan (adaptive planning & spec), /sad-design (UI/UX & polish), /sad-backend (schema & RLS), /sad-sec (security & OWASP audit), and /sad-analyze (architecture & code health). Always verify changes with executable evidence.",
+  "description_for_model": "Engineering Confidence Layer for AI coding agents. Unified command router for advice, rumble and execute, engineering, UI craft, QA and delivery, plus five core domain workflows: /sad-plan (adaptive planning & spec), /sad-design (UI/UX & polish), /sad-backend (schema & RLS), /sad-sec (security & OWASP audit), and /sad-analyze (architecture & code health). Always verify changes with executable evidence.",
   "version": "0.5.0",
   "auth": {
     "type": "none"

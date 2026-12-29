@@ -1471,7 +1471,7 @@ def _validate_owned_destination(dest, entry):
     elif agent in {"claude_command", "codex_prompt"}:
         home = Path.home().resolve()
         parent = home / (".claude/commands" if agent == "claude_command" else ".codex/prompts")
-        if root.name not in core.COMMAND_NAMES or root != parent / root.name or dest != root:
+        if root.name not in core.OWNED_COMMAND_NAMES or root != parent / root.name or dest != root:
             raise core.IntegrityError("command manifest destination is not an exact Sadskill artifact")
     elif dest != root:
         raise core.IntegrityError("non-skill update target differs from its manifest path")

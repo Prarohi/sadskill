@@ -77,12 +77,23 @@ def validate(commands, catalog):
         if command.get("native_command") != expected or expected in native or not re.fullmatch(r"sadskill-[a-z0-9-]+", expected):
             raise ValueError(f"Invalid native command: {expected}")
         native.add(expected)
+        workflow = command.get("workflow")
+        if workflow is not None:
+            if not safe_relative(workflow) or not workflow.startswith("modes/") or not workflow.endswith(".md"):
+                raise ValueError(f"Invalid workflow reference: {expected}")
+            ref = ROOT / workflow
+            if not ref.is_file() or ref.is_symlink() or not ref.resolve().is_relative_to(ROOT):
+                raise ValueError(f"Unavailable workflow reference: {expected}")
         for alias in [command["command"], *command["aliases"]]:
             if alias in seen or alias.lower() != alias or not alias.strip():
                 raise ValueError(f"Duplicate/invalid command token: {alias}")
             seen.add(alias)
-    if not {"idk", "auto", "advice", "advice design", "advice animation", "planning", "planning execute"}.issubset(seen):
+    if not {"idk", "auto", "advice", "advice design", "advice animation", "rumble", "execute"}.issubset(seen):
         raise ValueError("Missing required command")
+    retired = commands.get("retired_native_aliases", {})
+    if not isinstance(retired, dict) or any(name in native or not re.fullmatch(r"sadskill-[a-z0-9-]+", name) or
+            target not in {c["command"] for c in commands["commands"]} for name, target in retired.items()):
+        raise ValueError("Invalid retired native command mapping")
     return sources
 
 
@@ -90,11 +101,14 @@ def select_command(raw, commands):
     text = raw.strip()
     native = re.match(r"^/(?:prompts:)?(sadskill-[a-z0-9-]+)(?=\s|$)", text, flags=re.I)
     if native:
-        entry = next((c for c in commands["commands"] if c["native_command"] == native.group(1).lower()), None)
+        native_name = native.group(1).lower()
+        retired_target = commands.get("retired_native_aliases", {}).get(native_name)
+        entry = next((c for c in commands["commands"] if c["native_command"] == native_name or c["command"] == retired_target), None)
         if entry is not None:
             task = text[native.end():].strip()
             return {**entry, "task": task, "explicit_match": True,
-                    "needs_task": not bool(task), "write_policy": WRITE_POLICY[entry["contract"]]}
+                    "needs_task": not bool(task), "write_policy": WRITE_POLICY[entry["contract"]],
+                    "retired_native_alias": native_name if retired_target else None}
         # Unknown native names remain unknown even if followed by a valid word.
         entry = next(c for c in commands["commands"] if c["command"] == "idk")
         return {**entry, "task": text, "explicit_match": False,
@@ -162,7 +176,7 @@ def main():
                       for c in commands["commands"]]
         if args.compact:
             if args.invocation is not None:
-                result = {k: result[k] for k in ("command", "contract", "route", "task", "needs_task", "explicit_match", "write_policy")}
+                result = {k: result[k] for k in ("command", "contract", "route", "task", "needs_task", "explicit_match", "write_policy", "workflow") if k in result}
                 if result["route"] != "auto":
                     r = catalog["routes"][result["route"]]
                     result.update(mode=r["mode"], local_fallback=r["reference"])

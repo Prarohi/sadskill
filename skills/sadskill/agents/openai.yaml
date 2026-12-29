@@ -1,4 +1,4 @@
 interface:
   display_name: "sadskill"
   short_description: "Engineering confidence layer for autonomous coding agents"
-  default_prompt: "Use sadskill idk or auto to route a task, advice for read-only recommendations, planning execute for scoped tested changes, or a specialist engineering/design/delivery command."
+  default_prompt: "Use sadskill idk or auto to route a task, advice for read-only recommendations, rumble to brainstorm and clarify a plan, execute for scoped tested changes, or a specialist engineering/design/delivery command."

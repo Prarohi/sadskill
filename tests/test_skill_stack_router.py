@@ -42,14 +42,20 @@ class RouterTests(unittest.TestCase):
                 self.assertIn("$ARGUMENTS", text)
                 self.assertIn("never hide failures", text)
         self.assertEqual(expected, manifest.COMMAND_NAMES)
+        self.assertNotIn("sadskill-planning.md", expected)
+        self.assertNotIn("sadskill-planning-execute.md", expected)
+        self.assertIn("sadskill-planning.md", manifest.core.OWNED_COMMAND_NAMES)
         manifest.validate_command_sources()
 
     def test_longest_match_and_explicit_contract(self):
         for raw, command, policy in [
             ("/sadskill advice design fix button", "advice design", "NO_WRITES"),
             ("/sadskill advice animation improve", "advice animation", "NO_WRITES"),
-            ("/sadskill-planning-execute fix", "planning execute", "SCOPED_IMPLEMENTATION_IF_TASK_AND_HOST_ALLOW"),
-            ("/sadskill planning fix", "planning", "NO_IMPLEMENTATION; PLAN_ARTIFACT_ONLY_IF_AUTHORIZED"),
+            ("/sadskill-execute fix", "execute", "SCOPED_IMPLEMENTATION_IF_TASK_AND_HOST_ALLOW"),
+            ("/sadskill-rumble fix", "rumble", "NO_IMPLEMENTATION; PLAN_ARTIFACT_ONLY_IF_AUTHORIZED"),
+            ("/sadskill planning fix", "rumble", "NO_IMPLEMENTATION; PLAN_ARTIFACT_ONLY_IF_AUTHORIZED"),
+            ("/sadskill planning execute fix", "execute", "SCOPED_IMPLEMENTATION_IF_TASK_AND_HOST_ALLOW"),
+            ("/sadskill-planning-execute fix", "execute", "SCOPED_IMPLEMENTATION_IF_TASK_AND_HOST_ALLOW"),
             ("/sadskill-security fix it", "security", "NO_WRITES"),
             ("/sadskill security fix access control", "security fix", "SCOPED_IMPLEMENTATION_IF_TASK_AND_HOST_ALLOW"),
             ("/sadskill-rating website", "rating", "NO_WRITES"),
@@ -63,6 +69,19 @@ class RouterTests(unittest.TestCase):
         ]:
             result = router.select_command(raw, self.commands)
             self.assertEqual((result["command"], result["write_policy"]), (command, policy))
+
+    def test_rumble_execute_are_distinct_and_use_interview_workflow(self):
+        rumble = router.select_command("/sadskill-rumble I want something different; fix all now", self.commands)
+        execute = router.select_command("/sadskill-execute use agreed plan", self.commands)
+        self.assertEqual(rumble["contract"], "plan_only")
+        self.assertEqual(execute["contract"], "implement")
+        self.assertEqual(rumble["workflow"], "modes/rumble.md")
+        self.assertEqual(execute["workflow"], "modes/rumble.md")
+        mode = (SKILL / "modes/rumble.md").read_text()
+        for requirement in ("small batch of one to three", "Stop after the plan", "agreed Rumble plan", "If no task or usable plan is present"):
+            self.assertIn(requirement, mode)
+        old = router.select_command("/sadskill-planning-execute fix", self.commands)
+        self.assertEqual(old["retired_native_alias"], "sadskill-planning-execute")
 
     def test_unknown_or_missing_task(self):
         for raw in ("adviceful", "/sadskill-nope advice design", "/sadskill-securityish", "/sadskill-advice-design-unknown"):
