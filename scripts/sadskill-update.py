@@ -13,6 +13,7 @@ Commands:
     check      query latest release; never modifies the installation
     plan       exact transition preview; zero filesystem writes
     apply      opt-in transaction: stage → verify → backup → atomic apply
+    auto       explicitly scheduled compatible attested stable updates
     rollback   recover the last update (also works after an interrupted apply)
     history    truthful transition log
 
@@ -57,6 +58,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sadskill_core as core  # noqa: E402
+import sadskill_auto as auto_policy  # noqa: E402
 
 REPO = "sadafbabu/sadskill"
 REPO_OWNER, REPO_NAME = REPO.split("/", 1)
@@ -1040,9 +1042,37 @@ def cmd_apply(args):
         return _cmd_apply_locked(args)
 
 
-def _cmd_apply_locked(args):
+def _require_auto_channel():
+    _assert_no_symlink_components(INSTALL_STATE_FILE)
+    if INSTALL_STATE_FILE.exists():
+        if not INSTALL_STATE_FILE.is_file():
+            raise UsageError("auto requires a regular install-state file")
+        state = _read_json(INSTALL_STATE_FILE)
+        if not isinstance(state, dict) or state.get("channel", "stable") != "stable":
+            raise UsageError("auto requires a valid stable-channel install state")
+
+
+def cmd_auto(args):
+    if args.force or args.adopt or args.version or args.channel is not None or getattr(args, "expected_sha256", None) is not None:
+        raise UsageError("auto cannot override ownership, channel, version, or artifact trust")
+    if args.dry_run:
+        _require_auto_channel()
+        result, rc = cmd_check(args)
+        return {**result, "command": "auto", "dry_run": True,
+                "applied": False, "note": "discovery only; provenance not verified"}, rc
+    if not args.gh_path or not Path(args.gh_path).is_absolute():
+        raise UsageError("auto requires --gh-path with an absolute trusted GitHub CLI executable")
+    with core.LockFile(MANIFEST_FILE):
+        _require_auto_channel()
+        result, rc = _cmd_apply_locked(args, automatic=True)
+    return {**result, "command": "auto"}, rc
+
+
+def _cmd_apply_locked(args, automatic=False):
     validate_history_path()
     channel = args.channel or read_channel() or "stable"
+    if automatic and channel != "stable":
+        raise UsageError("auto never overrides a pinned or beta channel")
     if channel == "pinned" and not args.version:
         raise UsageError("pinned channel requires --version for apply")
     hosts, manifest, by_agent = detect_hosts()
@@ -1098,6 +1128,8 @@ def _cmd_apply_locked(args):
             raise NetworkError("release has no tarball_url")
 
     current = installed_version(manifest)
+    if automatic and (len(versions) != 1 or release.get("draft") is not False or release.get("prerelease") is not False):
+        raise core.IntegrityError("auto requires one observed skill version and a published stable release")
     if current is not None and channel != "pinned":
         if core.parse_version(current) >= release_version(release):
             return {
@@ -1106,9 +1138,34 @@ def _cmd_apply_locked(args):
                 "message": f"installation already at {current}; nothing to do",
             }, EXIT_OK
 
+    if automatic:
+        auto_policy.check_compatibility(current, to_version, release)
+        expected_name = f"sadskill-{to_version}.tar.gz"
+        if not any(a.get("name") == expected_name for a in release.get("assets", [])):
+            raise core.IntegrityError("auto requires an explicitly published named archive")
     tar_bytes, artifact_trust = _download_verified(release, tarball_url)
+    authenticated = False
+    source_sha = None
+    if automatic:
+        if artifact_trust != "SOURCE_CHECKSUM_MATCHED":
+            raise core.IntegrityError("auto refuses an archive without verified release SHA-256")
+        source_assets = [a for a in release.get("assets", []) if a.get("name") == "SOURCE_COMMIT.txt"]
+        if len(source_assets) != 1:
+            raise core.IntegrityError("auto requires exactly one SOURCE_COMMIT.txt release asset")
+        source_url = source_assets[0].get("browser_download_url")
+        if not isinstance(source_url, str):
+            raise core.IntegrityError("auto source commit asset lacks a valid URL")
+        _validate_release_asset_url(source_url, release["tag_name"])
+        if os.path.basename(urllib.parse.urlsplit(source_url).path) != "SOURCE_COMMIT.txt":
+            raise core.IntegrityError("auto source commit asset URL has wrong name")
+        source_record, _ = _open(urllib.request.Request(source_url), 128)
+        source_sha = auto_policy.verify_provenance(tar_bytes, source_record, args.gh_path, REPO)
+        authenticated = True
+        artifact_trust = "SOURCE_CHECKSUM_AND_PUBLISHER_ATTESTATION_VERIFIED"
     stage, rel_files = stage_archive(tar_bytes)
     try:
+        if automatic:
+            auto_policy.check_layout(stage, rel_files, by_agent, to_version, _SKILL_AGENTS)
         actions = build_transition(manifest, by_agent, rel_files)
         if not actions:
             return {
@@ -1330,6 +1387,7 @@ def _cmd_apply_locked(args):
                 "action": "update", "from": current, "to": to_version,
                 "channel": channel, "conflicts_forced": bool(conflicts),
                 "artifact_trust": artifact_trust,
+                "publisher_authenticated": authenticated, "source_commit": source_sha,
             })
             journal.finish("done")
             return {
@@ -1337,7 +1395,7 @@ def _cmd_apply_locked(args):
                 "from_version": current, "to_version": to_version,
                 "backups_dir": str(backups_dir), "conflicts_forced": bool(conflicts),
                 "artifact_trust": artifact_trust,
-                "publisher_authenticated": False,
+                "publisher_authenticated": authenticated, "source_commit": source_sha,
             }, EXIT_OK
         except Exception as exc:
             try:
@@ -2062,7 +2120,9 @@ def _print_human(result):
             print(f"  conflict: {c['destination']} ({c['reason']})")
         for s in result.get("manual_steps", []):
             print(f"  manual: {s}")
-    elif cmd == "apply":
+    elif cmd == "auto" and result.get("dry_run"):
+        print(f"automatic discovery only: {result.get('current')} -> {result.get('latest')}; no changes")
+    elif cmd in ("apply", "auto"):
         if result.get("already_up_to_date"):
             print(result.get("message", "already up to date"))
         elif result.get("refused"):
@@ -2114,15 +2174,22 @@ def main(argv=None):
     sub.add_parser("check", parents=[common], help="query latest release; no writes")
     sub.add_parser("plan", parents=[common], help="preview exact transition; zero writes")
     sub.add_parser("apply", parents=[common], help="opt-in transactional update")
+    auto = sub.add_parser("auto", parents=[common], help="opt-in compatible attested stable updates; schedule explicitly")
+    auto.add_argument("--gh-path", help="absolute path to a user-trusted GitHub CLI executable")
     sub.add_parser("rollback", parents=[common], help="recover the last update")
     sub.add_parser("history", parents=[common], help="transition log")
-    args = parser.parse_args(argv)
+    raw = list(sys.argv[1:] if argv is None else argv)
+    args = parser.parse_args(raw)
+    # Do not permit a global dry-run/channel/etc flag to be shadowed by subparser defaults.
+    if args.command == "auto" and (not raw or raw[0] != "auto"):
+        parser.error("put auto first, followed by its options")
 
     commands = {
         "status": cmd_status,
         "check": cmd_check,
         "plan": cmd_plan,
         "apply": cmd_apply,
+        "auto": cmd_auto,
         "rollback": cmd_rollback,
         "history": cmd_history,
     }
