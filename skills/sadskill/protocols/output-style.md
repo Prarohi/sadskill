@@ -12,7 +12,7 @@ Token consumption directly dictates latency, context exhaustion, and engineering
 2. **Progressive Disclosure**:
    - Never dump entire vendor reference manuals, lengthy guidelines, or exhaustive checklists into chat.
    - Read the router, load only the operative mode and targeted reference, and cite the relative path.
-   - Save multi-page architectural plans and security reports to `.sad/plans/` and `.sad/reports/`, providing chat with a 5-10 line executive summary and a direct file link.
+   - Provide plans/reports inline under read-only or plan-only contracts. Save to `.sad/plans/` or `.sad/reports/` only with authorized artifact writes, then link the actual file.
 3. **Batched Mutations**:
    - Batch edits into contiguous, cohesive blocks rather than executing multiple iterative single-line edits across the same file.
    - Every file modification must preserve existing non-affected code and docstrings without churn.
@@ -24,20 +24,26 @@ Token consumption directly dictates latency, context exhaustion, and engineering
 
 ---
 
-## 2. Standard Response Template
+## 2. Evidence-first, brutally honest reporting (all commands)
+
+- Never flatter, round away material shortcomings, hide failed/skipped checks, or say "fixed" before actual verification. A test fixture does not prove production behavior; static analysis does not prove runtime, native host activation, or model-quality gains.
+- Distinguish **OBSERVED**, **INFERRED**, **SUBJECTIVE**, **UNKNOWN/NOT_EXECUTED**. A comparative claim needs matched baselines, actual measured data, and uncertainty. A numeric rating needs scope, weights, evidence and coverage. If there is insufficient evidence, say so instead of creating precision.
+- State the real blocker or mistaken assumption early; offer actionable improvement and realistic tradeoffs. Include positive findings only when earned. No artificial perfection scores, fabricated confidence, or harshness for its own sake.
+
+## 3. Standard Response Template
 
 Structure execution summaries around four concise sections:
 
 ```text
 Done: [1-2 sentence summary of modified files and symbols]
 Verified: [Exact test commands executed with actual exit code and assertion counts]
-Important note: [Surfaced ONLY for breaking changes, security warnings, or manual steps]
+Important note: [Any material failure, unknown, limitation, blocker, security warning, or manual step]
 Suggested next move: [Single highest-leverage next command: e.g. /sad-plan, /sad-sec, or commit]
 ```
 
 ---
 
-## 3. Code Block & Diff Discipline
+## 4. Code Block & Diff Discipline
 
 - Always tag code blocks with precise language identifiers (`typescript`, `python`, `bash`, `sql`, `json`).
 - Prepend the target file path as a header or first-line comment (`// path/to/file.ts`).

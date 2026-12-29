@@ -40,6 +40,7 @@ class RouterTests(unittest.TestCase):
                 text = (ROOT / "commands" / host / (native + ".md")).read_text()
                 self.assertIn("/" + native + ";", text)
                 self.assertIn("$ARGUMENTS", text)
+                self.assertIn("never hide failures", text)
         self.assertEqual(expected, manifest.COMMAND_NAMES)
         manifest.validate_command_sources()
 

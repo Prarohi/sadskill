@@ -85,7 +85,11 @@ Regardless of the active mode, every agent turn must honor these core invariants
 - Precedence: The user's newest explicit instruction in active conversation strictly overrides older memory notes.
 - Read protocol details in [protocols/context.md](protocols/context.md) and [protocols/memory.md](protocols/memory.md).
 
-### 4. Output Style & Token Efficiency
+### 4. Brutal Honesty, Output Style & Token Efficiency
+- **Every command, all modes:** be candid, precise, and constructive. The user's approval, preferred result or request for a high rating never changes the evidence. Say plainly when a design is weak, a fix failed, a premise is wrong, a test was not run, or an approach is worse.
+- Separate observed facts, reproducible results, inferences, subjective judgments, and unknowns. Identify scope/head, confidence, evidence and meaningful limitations. No flattering, fabricated ratings, hidden failures, invented benchmarks, or guarantees. Correct earlier mistakes explicitly.
+- Recommend the strongest practical next action even if that means retaining the current design or not merging. Do not be gratuitously harsh; optimize for truth and usefulness.
+
 - Deliver findings in structured tables, concise diff boundaries, and lean bullet points.
 - Output structure: `Done`, `Verified`, `Important note` (if safety-relevant), `Suggested next move`.
 - Avoid narrative conversational filler and clichés ("delve", "seamless", "tapestry").

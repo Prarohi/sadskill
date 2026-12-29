@@ -61,6 +61,15 @@ class WorkflowOrchestrationContracts(unittest.TestCase):
         self.assertIn("NOT_EXECUTED", evidence)
         self.assertIn("relevant checks", read("skills/sadskill/SKILL.md"))
 
+    def test_all_commands_require_evidence_first_honesty(self):
+        root = read("skills/sadskill/SKILL.md")
+        router = read("skills/sadskill/references/command-router.md")
+        output = read("skills/sadskill/protocols/output-style.md")
+        self.assertIn("Every command, all modes", root)
+        self.assertIn("inflated ratings or invented results", router)
+        self.assertIn("UNKNOWN/NOT_EXECUTED", output)
+        self.assertIn("A numeric rating needs scope, weights, evidence and coverage", output)
+
     def test_no_unconditional_full_suite_preflight(self):
         autonomy = read("skills/sadskill/protocols/autonomy.md")
         self.assertIn("Proportional Baseline Discovery", autonomy)
