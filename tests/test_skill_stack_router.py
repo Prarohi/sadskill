@@ -95,9 +95,18 @@ class RouterTests(unittest.TestCase):
             shutil.copytree(ROOT / "commands", clone / "commands")
             shutil.copytree(ROOT / "scripts", clone / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
             shutil.copyfile(ROOT / "install.sh", clone / "install.sh")
+            shutil.copyfile(ROOT / "uninstall.sh", clone / "uninstall.sh")
+            shutil.copyfile(ROOT / "VERSION", clone / "VERSION")
             (clone / "commands/codex/sadskill-not-owned.md").write_text("not owned")
             home = base / "home"
             home.mkdir()
             proc = subprocess.run(["bash", str(clone / "install.sh"), "--agent", "codex"], env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
             self.assertNotEqual(proc.returncode, 0)
             self.assertFalse((home / ".codex").exists(), proc.stdout + proc.stderr)
+            user_prompt = home / ".codex/prompts/sadskill-not-owned.md"
+            user_prompt.parent.mkdir(parents=True)
+            user_prompt.write_text("not owned")
+            removal = subprocess.run(["bash", str(clone / "uninstall.sh")], env={**os.environ, "HOME": str(home)}, capture_output=True, text=True)
+            self.assertNotEqual(removal.returncode, 0)
+            self.assertEqual(user_prompt.read_text(), "not owned")
+

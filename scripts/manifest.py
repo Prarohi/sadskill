@@ -316,8 +316,13 @@ COMMAND_NAMES = frozenset({
 def validate_command_sources():
     """Fail before installation if a packaged command is not an exact owned artifact."""
     base = Path(__file__).resolve().parents[1] / "commands"
+    if base.is_symlink() or not base.is_dir():
+        raise ManifestError("Unsafe packaged commands directory")
     for host in ("codex", "claude"):
-        files = list((base / host).glob("*.md"))
+        directory = base / host
+        if directory.is_symlink() or not directory.is_dir():
+            raise ManifestError(f"Unsafe packaged command directory for {host}")
+        files = list(directory.glob("*.md"))
         if {p.name for p in files} != COMMAND_NAMES or any(
                 p.is_symlink() or not p.is_file() or p.stat().st_nlink != 1 for p in files):
             raise ManifestError(f"Unexpected or unsafe packaged command files for {host}")
