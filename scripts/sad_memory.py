@@ -908,7 +908,11 @@ def main():
             except Exception as exc:
                 parser.error(f"invalid JSON payload: {exc}")
             out_file = append_event(root, args.type, payload, actor=args.actor, task_id=args.task)
-            print(f"Event recorded: {out_file.relative_to(root)}")
+            # append_event has already validated and opened the real root;
+            # its result uses the canonical parent (e.g. /private/var on macOS).
+            # Reporting the committed event must not compare it with an alias
+            # or resolve an unchecked project-root symlink after the write.
+            print(f"Event recorded: {Path('.sad') / 'events' / out_file.name}")
 
         elif args.subcommand == "list-events":
             events = list_events(root)

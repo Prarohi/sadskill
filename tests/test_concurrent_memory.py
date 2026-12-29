@@ -59,6 +59,30 @@ class ConcurrentMemoryTests(unittest.TestCase):
             self.assertIn("symlinked or non-directory project root", result.stderr)
             self.assertFalse((self.root / ".sad" / "events").exists())
 
+    def test_cli_append_via_symlinked_parent_reports_committed_event(self):
+        # Model /var -> /private/var on macOS without changing platform paths.
+        with tempfile.TemporaryDirectory() as temp:
+            real_parent = Path(temp) / "real"
+            real_parent.mkdir()
+            alias_parent = Path(temp) / "alias"
+            alias_parent.symlink_to(real_parent, target_is_directory=True)
+            project = real_parent / "project"
+            project.mkdir()
+            (project / ".sad").mkdir()
+            program = Path(__file__).resolve().parents[1] / "scripts/sad_memory.py"
+            result = subprocess.run(
+                [sys.executable, str(program), "append-event", "--type", "custom",
+                 "--payload", '{"title":"committed once"}',
+                 "--project-root", str(alias_parent / "project")],
+                capture_output=True, text=True, timeout=10,
+            )
+            events = list_events(project)
+            self.assertEqual(len(events), 1)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            files = list((project / ".sad" / "events").glob("*.json"))
+            self.assertEqual(len(files), 1)
+            self.assertEqual(result.stdout.strip(), f"Event recorded: .sad/events/{files[0].name}")
+
     def test_single_event_recording(self):
         out = append_event(
             self.root,
