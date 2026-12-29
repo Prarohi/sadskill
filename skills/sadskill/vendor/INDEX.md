@@ -65,3 +65,4 @@ Use this index to look up targeted engineering and design patterns. Only load th
 | **Motion craft** | Motion craft | [sadskill/motion-craft-and-interruption.ref.md](sadskill/motion-craft-and-interruption.ref.md) | Motion craft and interruption. |
 | **Current documentation and stack update** | Stack maintenance | [sadskill/current-stack-update.ref.md](sadskill/current-stack-update.ref.md) | Verified current official docs, compatibility, update scope and rollback. |
 | **Playwright CLI QA** | Browser QA | [sadskill/playwright-cli-qa.ref.md](sadskill/playwright-cli-qa.ref.md) | Actual isolated browser interaction, visual and functional verification, regression. |
+| **Writing and microcopy** | Product copy | [sadskill/writing-and-microcopy.ref.md](sadskill/writing-and-microcopy.ref.md) | Voice interview, plain language, scoped rewrite and rendered text QA. |

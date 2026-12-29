@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "total_references": 61,
+  "total_references": 62,
   "references": [
     {
       "path": "skills/sadskill/vendor/mattpocock/codebase-design.ref.md",
@@ -549,6 +549,15 @@
       "license": "MIT",
       "adaptation_type": "original_sadskill_guidance",
       "sha256": "d4b063aa546490c5b3a93ebe5c43f4a8ae90ff36da08c36ea94103c466bc52d4",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/sadskill/writing-and-microcopy.ref.md",
+      "category": "Writing and microcopy",
+      "organization": "sadskill",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "6a236133161e87b74235731f1a9f1c1c0852fcb9ecfd51cfb145e2694063d3df",
       "verified_at": "2026-12-29"
     }
   ]

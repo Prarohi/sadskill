@@ -823,6 +823,83 @@
         ".claude/skills/dev/SKILL.md",
         "skills/playwright-cli/SKILL.md"
       ]
+    },
+    {
+      "id": "marketing-skills",
+      "repo": "coreyhaines31/marketingskills",
+      "branch": "main",
+      "sha": "47035bbd89c1b472dc54c011189d234d68e9c234",
+      "license": "MIT",
+      "truncated": false,
+      "policy": "optional-upstream; local original fallback",
+      "skills": [
+        "skills/ab-testing/SKILL.md",
+        "skills/ad-creative/SKILL.md",
+        "skills/ads/SKILL.md",
+        "skills/ai-seo/SKILL.md",
+        "skills/analytics/SKILL.md",
+        "skills/aso/SKILL.md",
+        "skills/attribution/SKILL.md",
+        "skills/churn-prevention/SKILL.md",
+        "skills/co-marketing/SKILL.md",
+        "skills/cold-email/SKILL.md",
+        "skills/community-marketing/SKILL.md",
+        "skills/competitor-profiling/SKILL.md",
+        "skills/competitors/SKILL.md",
+        "skills/content-strategy/SKILL.md",
+        "skills/conversion-tracking/SKILL.md",
+        "skills/copy-editing/SKILL.md",
+        "skills/copywriting/SKILL.md",
+        "skills/cro/SKILL.md",
+        "skills/customer-research/SKILL.md",
+        "skills/directory-submissions/SKILL.md",
+        "skills/emails/SKILL.md",
+        "skills/events/SKILL.md",
+        "skills/free-tools/SKILL.md",
+        "skills/image/SKILL.md",
+        "skills/influencer-marketing/SKILL.md",
+        "skills/launch/SKILL.md",
+        "skills/lead-magnets/SKILL.md",
+        "skills/link-building/SKILL.md",
+        "skills/marketing-council/SKILL.md",
+        "skills/marketing-ideas/SKILL.md",
+        "skills/marketing-loops/SKILL.md",
+        "skills/marketing-plan/SKILL.md",
+        "skills/marketing-psychology/SKILL.md",
+        "skills/offers/SKILL.md",
+        "skills/onboarding/SKILL.md",
+        "skills/paywalls/SKILL.md",
+        "skills/popups/SKILL.md",
+        "skills/pricing/SKILL.md",
+        "skills/product-marketing/SKILL.md",
+        "skills/programmatic-seo/SKILL.md",
+        "skills/prospecting/SKILL.md",
+        "skills/public-relations/SKILL.md",
+        "skills/referrals/SKILL.md",
+        "skills/reverse-engineer-marketing/SKILL.md",
+        "skills/revops/SKILL.md",
+        "skills/sales-enablement/SKILL.md",
+        "skills/schema/SKILL.md",
+        "skills/seo-audit/SKILL.md",
+        "skills/signup/SKILL.md",
+        "skills/site-architecture/SKILL.md",
+        "skills/sms/SKILL.md",
+        "skills/social/SKILL.md",
+        "skills/video/SKILL.md"
+      ]
+    },
+    {
+      "id": "humanizer",
+      "repo": "blader/humanizer",
+      "branch": "main",
+      "sha": "897c4c2d4ba6af94e842382c0a1df9fea419e121",
+      "license": "MIT",
+      "truncated": false,
+      "policy": "optional-upstream; local original fallback",
+      "skills": [
+        "SKILL.md",
+        "skills/humanizer/SKILL.md"
+      ]
     }
   ],
   "routes": {
@@ -1396,6 +1473,25 @@
         }
       ],
       "goal": "Actual local browser interaction, visual and functional evidence, scoped regression testing; verify installed CLI and clean up sessions."
+    },
+    "writing": {
+      "mode": "design",
+      "reference": "vendor/sadskill/writing-and-microcopy.ref.md",
+      "upstream": [
+        {
+          "source": "matt-pocock",
+          "path": "skills/productivity/grill-me/SKILL.md"
+        },
+        {
+          "source": "marketing-skills",
+          "path": "skills/copywriting/SKILL.md"
+        },
+        {
+          "source": "humanizer",
+          "path": "SKILL.md"
+        }
+      ],
+      "goal": "Clarify audience and voice, edit factual scoped copy, cover UI states and verify rendered text without AI slop."
     }
   }
 }

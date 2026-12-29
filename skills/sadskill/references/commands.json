@@ -356,6 +356,18 @@
       "route": "playwright",
       "description": "Run scoped Playwright CLI/browser and existing runner tests, visual/functional evidence and isolated session cleanup.",
       "native_command": "sadskill-playwright"
+    },
+    {
+      "command": "writing",
+      "aliases": [
+        "copywriting",
+        "ux writing",
+        "microcopy"
+      ],
+      "contract": "derive",
+      "route": "writing",
+      "description": "Interview for audience, voice and style; draft or polish scoped website copy and microcopy, verify claims and actual UI.",
+      "native_command": "sadskill-writing"
     }
   ],
   "retired_native_aliases": {

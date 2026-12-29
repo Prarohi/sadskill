@@ -65,6 +65,9 @@ class RouterTests(unittest.TestCase):
             ("/sadskill-skill-eval local fixtures", "skill eval", "NO_SOURCE_EDITS; APPROVED_TEST_ARTIFACTS_ONLY"),
             ("/sadskill migrate database", "migrate", "INTERPRET_USER_INTENT_FIRST"),
             ("/sadskill-playwright local browser", "playwright", "NO_SOURCE_EDITS; APPROVED_TEST_ARTIFACTS_ONLY"),
+            ("/sadskill-writing audit website copy", "writing", "INTERPRET_USER_INTENT_FIRST"),
+            ("/sadskill ux writing Bengali labels", "writing", "INTERPRET_USER_INTENT_FIRST"),
+            ("/sadskill microcopy fix button", "writing", "INTERPRET_USER_INTENT_FIRST"),
             ("/sadskill playwright cli visual", "playwright", "NO_SOURCE_EDITS; APPROVED_TEST_ARTIFACTS_ONLY"),
             ("/sadskill-update stack", "update", "NO_WRITES"),
             ("/sadskill update execute scoped upgrade", "update execute", "SCOPED_IMPLEMENTATION_IF_TASK_AND_HOST_ALLOW"),
@@ -84,6 +87,21 @@ class RouterTests(unittest.TestCase):
             self.assertIn(requirement, mode)
         old = router.select_command("/sadskill-planning-execute fix", self.commands)
         self.assertEqual(old["retired_native_alias"], "sadskill-planning-execute")
+
+    def test_writing_route_preserves_voice_and_authorization_contract(self):
+        result = router.select_command("/sadskill-writing", self.commands)
+        self.assertEqual(result["contract"], "derive")
+        self.assertTrue(result["needs_task"])
+        route = router.get_route("writing", self.catalog, self.sources)
+        self.assertFalse(route["requires_external_skill"])
+        guide = (SKILL / route["local_fallback"]).read_text()
+        for requirement in (
+            "one to three questions", "compact voice card", "pause before broad edits",
+            "No invented testimonials", "interpolation placeholders", "localized strings",
+            "return a compact voice card", "without editing", "Never publish or deploy",
+        ):
+            self.assertIn(requirement, guide)
+        self.assertTrue(any("grill-me" in i["path"] for i in self.catalog["routes"]["writing"]["upstream"]))
 
     def test_unknown_or_missing_task(self):
         for raw in ("adviceful", "/sadskill-nope advice design", "/sadskill-securityish", "/sadskill-advice-design-unknown"):

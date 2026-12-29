@@ -62,6 +62,7 @@ COMMAND_NAMES = frozenset({
     "sadskill-execute.md",
     "sadskill-rumble.md",
     "sadskill-playwright.md",
+    "sadskill-writing.md",
     "sadskill-polish.md",
     "sadskill-qa.md",
     "sadskill-rating.md",

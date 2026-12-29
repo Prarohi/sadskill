@@ -63,12 +63,12 @@ Current deterministic checks and prebuilt fixtures are documented in the [benchm
 
 One skill, with task-specific subcommands. Use the host's skill invocation (for example, `$sadskill advice design` or `/sadskill advice design` where supported); companion Codex prompts also expose `/prompts:sadskill`. Native adapters include `/sadskill-security`, `/sadskill-rating`, `/sadskill-stress`, `/sadskill-advice-design` and `/sadskill-rumble` and `/sadskill-execute` (Codex may use `/prompts:` names). The five older commands remain compatible. Existing companion installs should rerun the verified installer to add new prompt files; skill-only installs use the portable commands. The former preview planning aliases are deprecated inputs only, no longer shipped as native adapters. Existing ledger-owned copies remain safely removable.
 
-- **Start:** idk, auto, advice, advice design, advice animation, rumble, execute.
+- **Start:** idk, auto, advice, advice design, advice animation, rumble, execute, writing.
 - **Engineering:** debug, cleanup, refactor, optimize, test, review, audit, security, security fix, security backend, backend.
 - **Design:** design, animation, polish, responsive, accessibility.
 - **Delivery:** qa, playwright, verify, rating, compare, stress, observe, migrate, skill eval, update, update execute, docs, handoff, tracker, release.
 
-Rating is an evidence-based weighted /100 assessment; stress uses bounded isolated synthetic users and resilience checks, never unapproved live load. Advice/review/audit/rating/security are read-only, rumble is interactive plan-only, execute authorizes scoped implementation and verification but never implies publication or deployment. Auto/IDK respect actual user intent and host permissions. Review the [command contract](skills/sadskill/references/command-router.md) and [task-based skill routing](skills/sadskill/references/skill-routing.md). Original local fallbacks cover gstack, pstack, Matt Pocock, Impeccable, UI/UX Pro Max, Linear-inspired product UX and additional curated design guidance without requiring separate installations. Run the read-only local router with python3 skills/sadskill/tools/skill-router.py --check.
+Writing interviews for voice and scope, improves copy and microcopy only where authorized, and validates actual UI states and locale. Rating is an evidence-based weighted /100 assessment; stress uses bounded isolated synthetic users and resilience checks, never unapproved live load. Advice/review/audit/rating/security are read-only, rumble is interactive plan-only, execute authorizes scoped implementation and verification but never implies publication or deployment. Auto/IDK respect actual user intent and host permissions. Review the [command contract](skills/sadskill/references/command-router.md) and [task-based skill routing](skills/sadskill/references/skill-routing.md). Original local fallbacks cover gstack, pstack, Matt Pocock, Impeccable, UI/UX Pro Max, Linear-inspired product UX and additional curated design guidance without requiring separate installations. Run the read-only local router with python3 skills/sadskill/tools/skill-router.py --check.
 
 ## 🧭 The Five Core Workflows
 
@@ -94,7 +94,7 @@ flowchart TD
     Modes --> Memory[".sad/ Project Memory (history.md, decisions.md, design-memory.md)"]
     Modes --> CoverageLedger[".sad/reports/ & Coverage Ledgers (Explicit Exclusion Accounting)"]
     Modes --> Evidence[".sad/evidence/ (Execution proof logs with exit code 0)"]
-    Modes --> VendorIndex["Vendor Index (61 Curated Reference Patterns)"]
+    Modes --> VendorIndex["Vendor Index (62 Curated Reference Patterns)"]
     Protocols --> Guardrails["Defense-in-Depth Guardrail (git-guardrail.sh)"]
     Protocols --> LocalProfile["Optional Local User Profile (~/.sadskill/profile.md)"]
 ```
