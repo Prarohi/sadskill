@@ -69,14 +69,48 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  draft:
-    name: Create a draft GitHub release (not published)
+  attest:
+    name: Sign reviewed artifact provenance
     needs: validate
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download independently validated assets (no source checkout)
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: sadskill-reviewed-release
+          path: dist
+
+      - name: Recheck exact source commit and artifact digests
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          test "$(cat dist/SOURCE_COMMIT.txt)" = "$GITHUB_SHA"
+
+      - name: Attest exact reviewed bytes
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            dist/sadskill-*.tar.gz
+            dist/sadskill-*.zip
+            dist/SHA256SUMS.txt
+            dist/SOURCE_COMMIT.txt
+            dist/RELEASE_NOTES.md
+
+  draft:
+    name: Create a draft GitHub release (not published)
+    needs: [validate, attest]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
       contents: write
+      attestations: read
     steps:
       - name: Download reviewed assets (no source checkout)
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
@@ -92,6 +126,14 @@ jobs:
           set -euo pipefail
           (cd dist && sha256sum -c SHA256SUMS.txt)
           test "$(cat dist/SOURCE_COMMIT.txt)" = "$GITHUB_SHA"
+          # Fail closed unless the signed provenance is from this exact main
+          # commit and reviewed release workflow on a GitHub-hosted runner.
+          for artifact in "dist/sadskill-${RELEASE_TAG#v}.tar.gz" "dist/sadskill-${RELEASE_TAG#v}.zip" \
+              dist/SHA256SUMS.txt dist/SOURCE_COMMIT.txt dist/RELEASE_NOTES.md; do
+            gh attestation verify "$artifact" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+              --source-ref refs/heads/main --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
+          done
           if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Existing release or draft: refusing overwrite" >&2
             exit 1

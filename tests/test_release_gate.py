@@ -175,6 +175,28 @@ class ReleaseGateTests(unittest.TestCase):
         with zipfile.ZipFile(first / "sadskill-0.5.0.zip") as archive:
             self.assertIn("sadskill-0.5.0/VERSION", archive.namelist())
 
+    def test_provenance_permission_and_verification_order(self):
+        flow = (Path(__file__).resolve().parents[1] / ".github/workflows/release.yml").read_text()
+        validate, remainder = flow.split("\n  attest:\n", 1)
+        attest, draft = remainder.split("\n  draft:\n", 1)
+        self.assertNotIn("id-token: write", validate)
+        self.assertNotIn("attestations: write", validate)
+        self.assertIn("id-token: write", attest)
+        self.assertIn("attestations: write", attest)
+        self.assertNotIn("actions/checkout@", attest)
+        self.assertIn("needs: validate", attest)
+        self.assertRegex(attest, r"actions/attest@[0-9a-f]{40}")
+        for name in ("dist/sadskill-*.tar.gz", "dist/sadskill-*.zip", "dist/SHA256SUMS.txt",
+                     "dist/SOURCE_COMMIT.txt", "dist/RELEASE_NOTES.md"):
+            self.assertIn(name, attest)
+        self.assertIn("needs: [validate, attest]", draft)
+        self.assertNotIn("id-token: write", draft)
+        self.assertNotIn("actions/checkout@", draft)
+        self.assertIn("--signer-workflow", draft)
+        self.assertIn("--source-ref refs/heads/main --source-digest", draft)
+        self.assertIn("--deny-self-hosted-runners", draft)
+        self.assertLess(draft.index("gh attestation verify"), draft.index("gh release create"))
+
     def test_release_workflow_never_auto_publishes(self):
         flow = (Path(__file__).resolve().parents[1] / ".github/workflows/release.yml").read_text()
         for expected in ("workflow_dispatch:", "--draft --verify-tag", "release_gate.py checks",

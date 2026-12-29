@@ -61,9 +61,9 @@ is evidence for that analysis only; it does not certify an independent review.
    the tag does not equal main HEAD, any protected-main check or release-only
    macOS/Windows/CodeQL-analysis check is missing or non-green at that SHA,
    local tests fail, or reproducible archive comparison fails.
-6. A separate job with `contents: write` downloads reviewed artifacts
+6. A separate no-checkout attestation job receives only the validated artifacts, rechecks full source SHA and digests, then signs them with GitHub artifact attestations on the protected main workflow. Only that job gets OIDC/attestation write permission; tests do not. A separate job with `contents: write` downloads reviewed artifacts
    (without checking out PR code), re-verifies SHA-256 and source commit,
-   refuses an existing release/draft, and creates **a draft only**.
+   cryptographically verifies all five artifact attestations against the exact source commit, main ref, release signer workflow and a GitHub-hosted runner, refuses an existing release/draft, and creates **a draft only**. Missing or invalid attestation fails closed.
 7. A maintainer reviews release notes, source identity, archives,
    checksums, compatibility boundaries and security evidence before
    **manually publishing** the draft. This workflow never publishes
@@ -100,3 +100,24 @@ No deploy, registry publication, automatic push, Git ref update, paid
 AI-agent trial or release publication is authorized by this automation.
 A green CI job is evidence for its own tested commit, not a blanket
 security certification or proof of model-performance improvement.
+
+## Consumer provenance verification (future reviewed artifacts)
+
+After the manually approved release workflow actually signs and publishes an
+artifact, use a recent GitHub CLI supporting `gh attestation verify`, with the
+independently reviewed exact source commit SHA (not an untrusted file alone):
+
+```bash
+gh attestation verify sadskill-<version>.tar.gz \
+  --repo Prarohi/sadskill \
+  --signer-workflow Prarohi/sadskill/.github/workflows/release.yml \
+  --source-ref refs/heads/main --source-digest <reviewed-commit-sha> \
+  --deny-self-hosted-runners
+```
+
+A matching SHA256SUMS without a verified attestation does not authenticate
+the publisher. Do not claim existing historical releases are signed. The
+attestation workflow requires a real authorized main release run and a
+compatible CLI; local static tests validate only the contract, not a live
+signature. No actual signing, publishing or release trigger is initiated by
+this source change. See [GitHub artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations).
