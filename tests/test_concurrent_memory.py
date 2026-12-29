@@ -200,6 +200,61 @@ class ConcurrentMemoryTests(unittest.TestCase):
         }
         self.assertLessEqual(expected_directories, synced_directories)
 
+    def test_transient_lock_creation_enoent_is_recovered(self):
+        """Simulate the native macOS failure opening a newly contended .lock."""
+        original = sad_memory._open_regular_at
+        create_attempts = []
+
+        def transient(parent_fd, name, flags, mode=0o600):
+            if name == ".lock" and flags & os.O_CREAT:
+                create_attempts.append(flags)
+                if len(create_attempts) == 1:
+                    raise FileNotFoundError(2, "transient lock creation", name)
+            return original(parent_fd, name, flags, mode)
+
+        with mock.patch.object(sad_memory, "_open_regular_at", side_effect=transient):
+            append_event(self.root, "custom", {"title": "recovered contention"})
+        self.assertEqual(len(list_events(self.root)), 1)
+        self.assertEqual(len(create_attempts), 2)
+
+    def test_competing_lock_creator_preserves_one_inode(self):
+        original = sad_memory._open_regular_at
+        raced = False
+
+        def competing(parent_fd, name, flags, mode=0o600):
+            nonlocal raced
+            if name == ".lock" and flags & os.O_EXCL and not raced:
+                raced = True
+                fd = original(parent_fd, name, flags, mode)
+                os.close(fd)
+                raise FileExistsError(17, "another writer created lock", name)
+            return original(parent_fd, name, flags, mode)
+
+        with mock.patch.object(sad_memory, "_open_regular_at", side_effect=competing):
+            append_event(self.root, "custom", {"title": "first"})
+        self.assertTrue(raced)
+        lock = self.root / ".sad" / ".lock"
+        inode = lock.stat().st_ino
+        append_event(self.root, "custom", {"title": "second"})
+        self.assertEqual(lock.stat().st_ino, inode)
+        self.assertEqual(len(list_events(self.root)), 2)
+
+    def test_persistent_missing_lock_fails_bounded_without_event_writes(self):
+        original = sad_memory._open_regular_at
+        attempts = []
+
+        def missing(parent_fd, name, flags, mode=0o600):
+            if name == ".lock":
+                attempts.append(flags)
+                raise FileNotFoundError(2, "persistent missing lock", name)
+            return original(parent_fd, name, flags, mode)
+
+        with mock.patch.object(sad_memory, "_open_regular_at", side_effect=missing):
+            with self.assertRaises(FileNotFoundError):
+                append_event(self.root, "custom", {"title": "must not record"})
+        self.assertLessEqual(len(attempts), 12)
+        self.assertFalse((self.root / ".sad" / "events").exists())
+
     def test_concurrent_multi_agent_writes_no_loss(self):
         total_writers = 20
         rounds = 5
@@ -235,6 +290,29 @@ class ConcurrentMemoryTests(unittest.TestCase):
         for round_index in range(rounds):
             for i in range(total_writers):
                 self.assertIn(f"Milestone from agent {round_index}-{i}", history_content)
+
+    def test_independent_cli_process_writers_no_loss(self):
+        program = Path(__file__).resolve().parents[1] / "scripts/sad_memory.py"
+        all_titles = {f"process-writer-{idx}" for idx in range(12)}
+        processes = []
+        try:
+            for title in sorted(all_titles):
+                processes.append(subprocess.Popen(
+                    [sys.executable, str(program), "append-event", "--type", "custom",
+                     "--payload", json.dumps({"title": title}), "--project-root", str(self.root)],
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                ))
+            for proc in processes:
+                stdout, stderr = proc.communicate(timeout=30)
+                self.assertEqual(proc.returncode, 0, stdout + stderr)
+        finally:
+            for proc in processes:
+                if proc.poll() is None:
+                    proc.kill()
+                    proc.communicate()
+        events = list_events(self.root)
+        self.assertEqual(len(events), len(all_titles))
+        self.assertEqual({event["payload"]["title"] for event in events}, all_titles)
 
     def test_memory_redacts_common_secret_fields_and_patterns(self):
         payload = {
