@@ -12,7 +12,7 @@ not that a model agent is better or that production behavior is guaranteed.
 It offers `sad doctor`, `sad verify`, `sad guard`, `sad memory`,
 `sad bench`, `sad init` and `sad sandbox`.
 
-## Required checks on protected main
+## Required checks on protected main and main-preview
 
 - `Verify sadskill (Node 20)`: Python regression tests (including CLI, workflow
   and safety checks), separately discovered skill-contract tests, evidence /
@@ -21,6 +21,14 @@ It offers `sad doctor`, `sad verify`, `sad guard`, `sad memory`,
   including `skills` package single-skill discovery.
 - `Native PostgreSQL RLS`: real PostgreSQL policy tests and negative control
   proving disabled RLS fails.
+- `Native Linux Bubblewrap containment`: actual Linux filesystem, credential
+  and network isolation negative controls.
+- `CodeQL`: required Python security analysis; green upload is not a guarantee
+  that all findings are resolved.
+
+The owner also requires relevant native macOS install/memory, Windows
+compatibility and CLI initialization checks to pass on the exact integration
+head; unavailable runners or skipped tests are not evidence of a pass.
 
 The workflow grants only `contents: read`, pins GitHub Actions to immutable
 commits, bounds the main verification job to 30 minutes and the RLS job to 10
