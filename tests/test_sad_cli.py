@@ -72,6 +72,8 @@ class SadCLITests(unittest.TestCase):
         self.assertIn("BLOCKED", res.stdout)
 
     def test_bench_mock_is_explicitly_synthetic(self):
+        historical = ROOT / ".sad/benchmarks/c1-summary.md"
+        prior = historical.read_bytes()
         with tempfile.TemporaryDirectory() as tmp_dir:
             output = Path(tmp_dir) / "mock.jsonl"
             res = subprocess.run(
@@ -83,6 +85,10 @@ class SadCLITests(unittest.TestCase):
             self.assertIn("MOCK fixture checks completed", res.stdout)
             self.assertNotIn("Benchmark run completed successfully!", res.stdout)
             self.assertTrue(output.exists())
+            self.assertEqual(historical.read_bytes(), prior, "mock benchmark overwrote versioned evidence summary")
+            report = output.with_name(output.name + ".summary.md")
+            self.assertTrue(report.is_file())
+            self.assertIn("NOT_EXECUTED", report.read_text())
 
     def test_bench_real_provider_fails_closed_without_adapter(self):
         with tempfile.TemporaryDirectory() as tmp_dir:

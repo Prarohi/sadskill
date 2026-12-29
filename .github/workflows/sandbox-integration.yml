@@ -2,9 +2,9 @@ name: Native Linux Bubblewrap containment
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, main-preview ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, main-preview ]
 
 permissions:
   contents: read

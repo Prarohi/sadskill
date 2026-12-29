@@ -25,7 +25,7 @@ Options:
   -h, --help             Show this help message and exit
 
 Primary Recommended Installation (Universal):
-  npx skills add Prarohi/sadskill
+  npx skills add sadafbabu/sadskill
 EOF
   exit "$exit_code"
 }
@@ -183,11 +183,22 @@ install_codex() {
 
   backup_and_install_skill "codex" "${skills_dir}/sadskill"
 
+  local unchanged=""
+  if [[ "$DRY_RUN" != "true" ]]; then
+    unchanged="$(python3 "${SCRIPT_DIR}/scripts/manifest.py" unchanged-commands --manifest "$MANIFEST_FILE" --agent codex_prompt --target "$TARGET_DIR")"
+  fi
+
   for cmd in "${SCRIPT_DIR}/commands/codex/"*.md; do
     if [[ -f "$cmd" ]]; then
-      local target_cmd="${prompts_dir}/$(basename "$cmd")"
+      local command_name
+      command_name="$(basename "$cmd")"
+      local target_cmd="${prompts_dir}/$command_name"
       local cmd_backup=""
       assert_no_symlink_chain "$target_cmd" "$HOME"
+      if [[ "$DRY_RUN" != "true" && $'\n'"${unchanged}"$'\n' == *$'\n'"$command_name"$'\n'* ]] && cmp -s "$cmd" "$target_cmd"; then
+        echo "   [UNCHANGED] Preserved verified prompt and ledger: $target_cmd"
+        continue
+      fi
       if [[ -f "$target_cmd" && "$NO_BACKUP" != "true" ]] && ! cmp -s "$cmd" "$target_cmd"; then
         cmd_backup="$(make_backup_path "$target_cmd")"
         if [[ "$DRY_RUN" != "true" ]]; then
@@ -221,11 +232,22 @@ install_claude() {
 
   backup_and_install_skill "claude" "${skills_dir}/sadskill"
 
+  local unchanged=""
+  if [[ "$DRY_RUN" != "true" ]]; then
+    unchanged="$(python3 "${SCRIPT_DIR}/scripts/manifest.py" unchanged-commands --manifest "$MANIFEST_FILE" --agent claude_command --target "$TARGET_DIR")"
+  fi
+
   for cmd in "${SCRIPT_DIR}/commands/claude/"*.md; do
     if [[ -f "$cmd" ]]; then
-      local target_cmd="${commands_dir}/$(basename "$cmd")"
+      local command_name
+      command_name="$(basename "$cmd")"
+      local target_cmd="${commands_dir}/$command_name"
       local cmd_backup=""
       assert_no_symlink_chain "$target_cmd" "$HOME"
+      if [[ "$DRY_RUN" != "true" && $'\n'"${unchanged}"$'\n' == *$'\n'"$command_name"$'\n'* ]] && cmp -s "$cmd" "$target_cmd"; then
+        echo "   [UNCHANGED] Preserved verified prompt and ledger: $target_cmd"
+        continue
+      fi
       if [[ -f "$target_cmd" && "$NO_BACKUP" != "true" ]] && ! cmp -s "$cmd" "$target_cmd"; then
         cmd_backup="$(make_backup_path "$target_cmd")"
         if [[ "$DRY_RUN" != "true" ]]; then
@@ -324,20 +346,10 @@ alwaysApply: false
 > *"One engineering workflow. Any coding agent. Turn AI-generated code into verified, maintainable software."*
 > *"Don't just generate code. Engineer it, verify it, and remember why."*
 
-## 🧭 Workflow Commands
-- `/sad-plan`: Adaptive 2-tier planning.
-  - **Tier 1 (Surgical)**: <= 2 files/bugfix/CSS. Single-turn, concise diff table, test assertion.
-  - **Tier 2 (Architectural)**: Multi-file features/migrations. Pre-declared AST contracts, Mermaid graph, boundary failure analysis. Output to `.sad/plans/`.
-- `/sad-design`: Craft floor UI/UX, Zero-Lift hover rule (card float `translateY` banned, `scale(0.97)` click compression; drawers/tooltips permitted), natural image aspect ratios, 20 UI polish tips. Record choices in `.sad/design-memory.md`.
-- `/sad-backend`: Schema-first migrations (`up.sql`/`down.sql`), zero-trust Row Level Security, safe query performance (`EXPLAIN (BUFFERS)`).
-- `/sad-sec`: Strictly read-only OWASP Top 10 web & API audit, secrets scanning, offline-resilient dependency check, 15-point launch legal compliance. Output to `.sad/reports/security-<date>-<time>.md`.
-- `/sad-analyze`: Scoped (`/sad-analyze <path>`) or full repo scan, John Ousterhout deep module analysis, coupling, dead code. Output to `.sad/reports/analysis-<date>-<time>.md`.
+## Workflow
+Read the installed workspace skill at .cursor/skills/sadskill/SKILL.md and its references/command-router.md for the unified command (idk, auto, advice, rumble, execute, debug, cleanup, optimize, design, animation, verify, release and more). The five legacy sad-* commands remain supported as intent labels where the host permits. Resolve resources relative to that installed skill. Use its bundled guidance; optional external skills are not required.
 
-## 🛡️ Global Protocols
-1. **Project Memory (`.sad/`)**: Inspect `.sad/` at project root before changes. Update `.sad/history.md`, `.sad/decisions.md`, and `.sad/design-memory.md`.
-2. **Verification Evidence**: Never claim completion without executing test or build commands with exit code 0. Record structured log in `.sad/evidence/` and output a 3-line terminal proof in chat.
-3. **Safety Guardrails**: Never execute destructive operations (`git reset --hard`, `git push -f`, `git clean -fd`, `DROP TABLE`) without explicit user authorization.
-4. **Human Voice**: Lead with answers, strip AI buzzwords ("delve", "seamless"), maintain technical density.
+Current user intent, host permissions and project decisions control scope. Advice/review/audit are read-only; rumble stops after a clarified plan; execute implements only what was authorized. Never convert a review into a fix or merge/deploy without permission. Record verification and update memory only when writes are authorized. Report unavailable tests honestly.
 EOF
   else
     echo "   [DRY-RUN] Would write Cursor rule to ${rule_file}"

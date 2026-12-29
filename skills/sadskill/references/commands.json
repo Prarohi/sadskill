@@ -1,0 +1,377 @@
+{
+  "schema_version": 1,
+  "commands": [
+    {
+      "command": "idk",
+      "aliases": [
+        "i don't know",
+        "i dont know"
+      ],
+      "contract": "derive",
+      "route": "auto",
+      "description": "Choose the smallest adequate route after inspecting the actual task; clarify only consequential uncertainty.",
+      "native_command": "sadskill-idk"
+    },
+    {
+      "command": "auto",
+      "aliases": [],
+      "contract": "derive",
+      "route": "auto",
+      "description": "Select domain and depth automatically; continue only authorized work.",
+      "native_command": "sadskill-auto"
+    },
+    {
+      "command": "advice design",
+      "aliases": [],
+      "contract": "review_only",
+      "route": "ui-design",
+      "description": "Read-only design critique and prioritized recommendations.",
+      "native_command": "sadskill-advice-design"
+    },
+    {
+      "command": "advice animation",
+      "aliases": [
+        "advice motion"
+      ],
+      "contract": "review_only",
+      "route": "motion",
+      "description": "Read-only critique of motion and timing; suggest reduced-motion and verification.",
+      "native_command": "sadskill-advice-animation"
+    },
+    {
+      "command": "advice",
+      "aliases": [],
+      "contract": "review_only",
+      "route": "auto",
+      "description": "Read-only evidence-backed recommendation, options and tradeoffs.",
+      "native_command": "sadskill-advice"
+    },
+    {
+      "command": "execute",
+      "aliases": [
+        "planning execute",
+        "plan execute"
+      ],
+      "contract": "implement",
+      "route": "implement",
+      "description": "Execute the agreed Rumble plan or explicit bounded task, revalidate baseline and test; do not infer merge or deploy.",
+      "native_command": "sadskill-execute",
+      "workflow": "modes/rumble.md"
+    },
+    {
+      "command": "rumble",
+      "aliases": [
+        "planning"
+      ],
+      "contract": "plan_only",
+      "route": "plan",
+      "description": "Understand messy brainstorming, ask consequential questions, resolve ambiguity and return a scoped plan; no implementation.",
+      "native_command": "sadskill-rumble",
+      "workflow": "modes/rumble.md"
+    },
+    {
+      "command": "debug",
+      "aliases": [],
+      "contract": "derive",
+      "route": "diagnose",
+      "description": "Reproduce and isolate the bug; fix and test if requested.",
+      "native_command": "sadskill-debug"
+    },
+    {
+      "command": "cleanup",
+      "aliases": [
+        "clean up",
+        "codebase cleanup",
+        "code base cleanup"
+      ],
+      "contract": "derive",
+      "route": "cleanup",
+      "description": "Remove proven unused code, duplication and clutter; protect user files and public contracts.",
+      "native_command": "sadskill-cleanup"
+    },
+    {
+      "command": "refactor",
+      "aliases": [],
+      "contract": "derive",
+      "route": "refactor",
+      "description": "Improve structure, preserve behavior, migrate callers before removal.",
+      "native_command": "sadskill-refactor"
+    },
+    {
+      "command": "optimize",
+      "aliases": [
+        "optimise",
+        "performance"
+      ],
+      "contract": "derive",
+      "route": "optimize",
+      "description": "Profile and measure before/after in comparable conditions.",
+      "native_command": "sadskill-optimize"
+    },
+    {
+      "command": "test",
+      "aliases": [],
+      "contract": "derive",
+      "route": "test",
+      "description": "Add or run scoped behavioral and regression tests as authorized.",
+      "native_command": "sadskill-test"
+    },
+    {
+      "command": "review",
+      "aliases": [],
+      "contract": "review_only",
+      "route": "review",
+      "description": "Review code/diff, report findings without editing.",
+      "native_command": "sadskill-review"
+    },
+    {
+      "command": "audit",
+      "aliases": [],
+      "contract": "review_only",
+      "route": "audit",
+      "description": "A-to-Z evidence-led inventory and severity report, no automatic writes.",
+      "native_command": "sadskill-audit"
+    },
+    {
+      "command": "security",
+      "aliases": [],
+      "contract": "review_only",
+      "route": "security",
+      "description": "Read-only security audit; separate explicit fix phase only.",
+      "native_command": "sadskill-security"
+    },
+    {
+      "command": "backend",
+      "aliases": [],
+      "contract": "derive",
+      "route": "backend",
+      "description": "Schema/API/DB work with role tests and separate risky-operation approval.",
+      "native_command": "sadskill-backend"
+    },
+    {
+      "command": "design",
+      "aliases": [
+        "ui design",
+        "ui ux"
+      ],
+      "contract": "derive",
+      "route": "ui-design",
+      "description": "Design UI for its actual purpose; implement only if authorized.",
+      "native_command": "sadskill-design"
+    },
+    {
+      "command": "animation",
+      "aliases": [],
+      "contract": "derive",
+      "route": "motion",
+      "description": "Purposeful motion, no interaction delay, respect reduced motion.",
+      "native_command": "sadskill-animation"
+    },
+    {
+      "command": "polish",
+      "aliases": [],
+      "contract": "derive",
+      "route": "ui-polish",
+      "description": "Refine existing identity, layout, components and interaction.",
+      "native_command": "sadskill-polish"
+    },
+    {
+      "command": "responsive",
+      "aliases": [],
+      "contract": "derive",
+      "route": "responsive",
+      "description": "Phone/tablet/desktop and breakpoint testing, no clipped controls.",
+      "native_command": "sadskill-responsive"
+    },
+    {
+      "command": "accessibility",
+      "aliases": [
+        "a11y"
+      ],
+      "contract": "derive",
+      "route": "accessibility",
+      "description": "Audit and remediate when authorized, keyboard contrast and meaningful states.",
+      "native_command": "sadskill-accessibility"
+    },
+    {
+      "command": "qa",
+      "aliases": [],
+      "contract": "verify_only",
+      "route": "qa",
+      "description": "Run approved tests in a disposable context, no source changes by default.",
+      "native_command": "sadskill-qa"
+    },
+    {
+      "command": "verify",
+      "aliases": [],
+      "contract": "verify_only",
+      "route": "verify",
+      "description": "Verify exact evidence; do not alter source or fake results.",
+      "native_command": "sadskill-verify"
+    },
+    {
+      "command": "docs",
+      "aliases": [],
+      "contract": "derive",
+      "route": "docs",
+      "description": "Improve relevant documentation, no unrelated rewrites.",
+      "native_command": "sadskill-docs"
+    },
+    {
+      "command": "handoff",
+      "aliases": [
+        "hand off"
+      ],
+      "contract": "derive",
+      "route": "handoff",
+      "description": "Record truthful continuation evidence; write only when authorized.",
+      "native_command": "sadskill-handoff"
+    },
+    {
+      "command": "release",
+      "aliases": [],
+      "contract": "derive",
+      "route": "release",
+      "description": "Prepare/check release; explicit user authorization required for merge/publication/deployment.",
+      "native_command": "sadskill-release"
+    },
+    {
+      "command": "tracker",
+      "aliases": [],
+      "contract": "derive",
+      "route": "tracker",
+      "description": "Plan and organize atomic issues; only externally write as authorized.",
+      "native_command": "sadskill-tracker"
+    },
+    {
+      "command": "plan",
+      "aliases": [],
+      "contract": "derive",
+      "route": "plan",
+      "description": "Legacy sad-plan mode preserves conversation execution contract.",
+      "native_command": "sadskill-plan"
+    },
+    {
+      "command": "analyze",
+      "aliases": [],
+      "contract": "review_only",
+      "route": "audit",
+      "description": "Legacy analysis mode is read-only by default.",
+      "native_command": "sadskill-analyze"
+    },
+    {
+      "command": "sec",
+      "aliases": [],
+      "contract": "review_only",
+      "route": "security",
+      "description": "Legacy security mode is read-only by default.",
+      "native_command": "sadskill-sec"
+    },
+    {
+      "command": "security backend",
+      "aliases": [],
+      "contract": "review_only",
+      "route": "backend-security",
+      "description": "Read-only backend and API security assessment; auth/RLS/tenant access controls and logs.",
+      "native_command": "sadskill-security-backend"
+    },
+    {
+      "command": "security fix",
+      "aliases": [],
+      "contract": "implement",
+      "route": "security",
+      "description": "Remediate an explicitly scoped security finding and run isolated regression tests; no live probes or release.",
+      "native_command": "sadskill-security-fix"
+    },
+    {
+      "command": "rating",
+      "aliases": [],
+      "contract": "review_only",
+      "route": "rating",
+      "description": "Evidence-based, weighted website or product score out of 100; no implementation or fabricated coverage.",
+      "native_command": "sadskill-rating"
+    },
+    {
+      "command": "stress",
+      "aliases": [],
+      "contract": "verify_only",
+      "route": "stress",
+      "description": "Bounded, isolated synthetic-user UI/API/concurrency, recovery and load testing; never unapproved live traffic.",
+      "native_command": "sadskill-stress"
+    },
+    {
+      "command": "compare",
+      "aliases": [],
+      "contract": "review_only",
+      "route": "compare",
+      "description": "Compare two revisions or options using matched evidence; no edits.",
+      "native_command": "sadskill-compare"
+    },
+    {
+      "command": "observe",
+      "aliases": [],
+      "contract": "review_only",
+      "route": "observe",
+      "description": "Diagnose using scoped existing logs, metrics and traces; no instrumentation changes.",
+      "native_command": "sadskill-observe"
+    },
+    {
+      "command": "migrate",
+      "aliases": [],
+      "contract": "derive",
+      "route": "migrate",
+      "description": "Plan or execute an explicitly authorized migration using safe compatibility and rollback gates.",
+      "native_command": "sadskill-migrate"
+    },
+    {
+      "command": "skill eval",
+      "aliases": [],
+      "contract": "verify_only",
+      "route": "skill-eval",
+      "description": "Evaluate a skill against matched baselines and behavioral checks; no paid or unauthorized trials.",
+      "native_command": "sadskill-skill-eval"
+    },
+    {
+      "command": "update",
+      "aliases": [],
+      "contract": "review_only",
+      "route": "update",
+      "description": "Check current official docs, stack/skill versions, security advisories and compatible updates; read-only plan.",
+      "native_command": "sadskill-update"
+    },
+    {
+      "command": "update execute",
+      "aliases": [],
+      "contract": "implement",
+      "route": "update",
+      "description": "Research and implement only the expressly scoped compatible updates; run tests, verify rollback and report blockers.",
+      "native_command": "sadskill-update-execute"
+    },
+    {
+      "command": "playwright",
+      "aliases": [
+        "playwright cli"
+      ],
+      "contract": "verify_only",
+      "route": "playwright",
+      "description": "Run scoped Playwright CLI/browser and existing runner tests, visual/functional evidence and isolated session cleanup.",
+      "native_command": "sadskill-playwright"
+    },
+    {
+      "command": "writing",
+      "aliases": [
+        "copywriting",
+        "ux writing",
+        "microcopy"
+      ],
+      "contract": "derive",
+      "route": "writing",
+      "description": "Interview for audience, voice and style; draft or polish scoped website copy and microcopy, verify claims and actual UI.",
+      "native_command": "sadskill-writing"
+    }
+  ],
+  "retired_native_aliases": {
+    "sadskill-planning": "rumble",
+    "sadskill-planning-execute": "execute"
+  }
+}

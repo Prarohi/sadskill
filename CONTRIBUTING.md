@@ -43,9 +43,9 @@ The benchmark runner reports static checks, prebuilt fixtures and task-catalog v
 1. Start with an agreed issue containing the problem, allowed scope, acceptance examples and verification needed. Use the **Contributor task** issue form. Keep unrelated improvements in separate issues.
 2. Create a short-lived branch from the issue's stated base. If you have no repository write access, use a fork. Do not push directly to `main` or rewrite another contributor's branch.
 3. Reproduce a bug before fixing it. Add a meaningful regression test for changed behavior; documentation-only changes need link/content checks, not artificial tests.
-4. Open a small PR using the template. Link the task, show evidence, name limitations and request a reviewer who did not author the change. Do not include secrets, local audit files, downloaded environment files or personal agent profiles.
+4. Open a small PR using the template. Link the task, show evidence, name limitations, and seek a reviewer who did not author the change when available. Do not include secrets, local audit files, downloaded environment files or personal agent profiles.
 5. Address findings with clear follow-up commits. New commits can invalidate approval; verify checks for the latest PR head, not an older green commit.
-6. Merge only after required checks, independent GitHub approval and resolved review threads. Auto-merge may wait for these gates; it does not replace them. Do not bypass rules to finish a task.
+6. Merge only after exact-current-head required CI, resolved review threads, documented scope review and satisfied protection rules. Independent reviewer approval is recommended, not mandatory for this owner-maintained repository (owner policy effective 2026-12-29). Never misrepresent an AI review as independent GitHub approval. Auto-merge may wait for the gates; it does not replace them. Do not bypass branch protection or directly push protected branches.
 
 For an integration stack, follow the issue's explicit PR base and merge order. Do not merge both a combined integration PR and its superseded component PRs. A green CI run on a stacked PR does not prove that the eventual updated integration head is green.
 

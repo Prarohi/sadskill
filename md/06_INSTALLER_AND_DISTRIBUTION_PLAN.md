@@ -18,7 +18,7 @@ Registry         Marketplace         Plugin         One-Liner CLI
 ### 1. `skills.sh` Registry Listing
 - Canonical install command:
   ```bash
-  npx skills add Prarohi/sadskill
+  npx skills add sadafbabu/sadskill
   ```
 - Validation criteria:
   - Exactly 1 skill discovered (`skills/sadskill/SKILL.md`).
@@ -34,11 +34,8 @@ Registry         Marketplace         Plugin         One-Liner CLI
 - Root `plugin.json` conforming to the OpenAPI/ChatGPT Agent standard.
 - Allows team enterprise deployments where agents auto-discover Sadskill capabilities from the repo root.
 
-### 4. Signed One-Liner Web Installer
-Provide a curl-pipe-bash installer with cryptographic checksum pre-verification:
-```bash
-curl -fsSL https://raw.githubusercontent.com/Prarohi/sadskill/main/install.sh | bash
-```
+### 4. Verified Web Installer
+The previous moving-main curl-pipe-bash proposal is superseded. Use the reviewed `scripts/web-install.sh` with an independently verified exact commit and SHA-256; see [current verification instructions](../docs/ci-and-cli.md). Do not execute a moving branch archive.
 Features:
 - Detects installed agent hosts (Claude Code, OpenAI Codex, Cursor, Gemini CLI, Antigravity).
 - Installs atomic backups of pre-existing configs.

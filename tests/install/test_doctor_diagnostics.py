@@ -8,7 +8,7 @@ import unittest
 from tests.helpers import REPO_ROOT, SandboxCase
 
 
-COMMANDS = ("sad-plan", "sad-design", "sad-backend", "sad-sec", "sad-analyze")
+COMMANDS = tuple(sorted(p.stem for p in (Path(REPO_ROOT) / "commands/codex").glob("*.md")))
 SKILL = "---\nname: sadskill\ndescription: Test skill\n---\n# sadskill\n"
 
 
@@ -71,7 +71,7 @@ class DoctorDiagnosticsTests(SandboxCase):
         for name in COMMANDS[:-1]:
             self.write_file(self.home, f".codex/prompts/{name}.md", f"# {name}\n")
         self.assertEqual(self.report()["codex"]["status"], "PARTIAL")
-        self.write_file(self.home, ".codex/prompts/sad-analyze.md", "# sad-analyze\n")
+        self.write_file(self.home, f".codex/prompts/{COMMANDS[-1]}.md", "# adapter\n")
         self.write_file(self.project, ".cursor/skills/sadskill/SKILL.md", SKILL)
         self.write_file(self.project, ".cursor/rules/sadskill.mdc", "# Rule\n")
         self.write_file(self.home, ".gemini/skills/sadskill/SKILL.md", SKILL)

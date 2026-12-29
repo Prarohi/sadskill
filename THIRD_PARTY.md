@@ -4,7 +4,7 @@
 
 | Component / Skill | Upstream Repository / Author | License | Integration Method |
 |---|---|---|---|
-| **Codebase Design & TDD** | [Matt Pocock](https://github.com/mattpocock) | MIT | Neutralized reference (`*.ref.md`) |
+| **Codebase Design & TDD** | [Matt Pocock](https://github.com/mattpocock/skills) | MIT | Neutralized reference (`*.ref.md`) |
 | **Superpowers** | [obra/superpowers](https://github.com/obra/superpowers) | MIT | Neutralized reference (`*.ref.md`) |
 | **Karpathy Guidelines** | [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) | MIT | Neutralized reference (`*.ref.md`) |
 | **Humanizer** | [blader/humanizer](https://github.com/blader/humanizer) | MIT | Core protocol & reference |
@@ -37,3 +37,21 @@ The task guides in `skills/sadskill/references/` are original Sadskill guidance 
 ### Frontmatter Neutralization Notice
 
 In accordance with agent discovery standards, all vendored reference files within `skills/sadskill/vendor/` have their top-level frontmatter neutralised (by utilizing `.ref.md` suffixes or removing primary `name:` headers). This ensures that agent tools (such as `skills` CLI, Codex, Claude Code, Cursor) discover and register exactly one primary root skill: `sadskill`.
+
+### Curated workflow sources — 2026-12-29
+
+The new workflow notes are independently authored under Sadskill's MIT license. The upstream repositories are linked and indexed by exact commit in the [skill-stack catalog](skills/sadskill/references/skill-stack-catalog.json); they are not copied or installed by Sadskill.
+
+- [gstack](https://github.com/garrytan/gstack) — MIT.
+- [pstack](https://github.com/backnotprop/pstack) — MIT.
+- [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) — MIT.
+- [Linear design principles](https://github.com/tylergibbs1/linearprincipals) — community MIT; no affiliation or endorsement is claimed.
+- [ui-layouts/ui-skill](https://github.com/ui-layouts/ui-skill) — link-only; repository license not verified.
+- Impeccable's currently pinned upstream is Apache-2.0. The historical reference notice is not proof of the current upstream license.
+- Upstream sets with missing or mixed repository-level license metadata are link-only. If separately installing external components, check their specific license and notices.
+
+No third-party executable, full upstream skill contents, design assets or external dataset is acquired by the router. Optional installed helpers are never required to use Sadskill's bundled guidance.
+
+- [Strix](https://github.com/usestrix/strix), Apache-2.0; [Trail of Bits](https://github.com/trailofbits/skills), CC-BY-SA-4.0 (link-only). The new local defensive reference is independently authored MIT guidance; no external pentesting content/tools are copied.
+
+Additional research: [Superpowers](https://github.com/obra/superpowers), [Vercel Agent Skills](https://github.com/vercel-labs/agent-skills), [Addy Osmani](https://github.com/addyosmani/agent-skills), [OpenAI Skills](https://github.com/openai/skills), [Cloudflare](https://github.com/cloudflare/skills), [Supabase](https://github.com/supabase/agent-skills), [Sentry](https://github.com/getsentry/skills), [Emil Kowalski](https://github.com/emilkowalski/skills), [Agent Browser](https://github.com/vercel-labs/agent-browser), [Caveman](https://github.com/JuliusBrussee/caveman). Original MIT Sadskill guidance only; pinned source metadata and link-only restrictions are recorded in the catalog.

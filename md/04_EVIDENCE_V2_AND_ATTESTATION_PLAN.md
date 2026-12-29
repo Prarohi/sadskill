@@ -83,9 +83,10 @@ In the GitHub Actions CI pipeline (`.github/workflows/ci.yml`), use the official
 ```
 
 ### Public Verification Command
+Historical example provenance above retains its original repository identity. The current repository is `sadafbabu/sadskill`; verification below is illustrative until an actual attested release exists.
 Anyone in the world can independently verify that the release or benchmark artifact was generated directly by the audited GitHub Actions workflow without tampering:
 
 ```bash
 gh attestation verify dist/sadskill-0.5.0.tar.gz \
-  --repo Prarohi/sadskill
+  --repo sadafbabu/sadskill
 ```
