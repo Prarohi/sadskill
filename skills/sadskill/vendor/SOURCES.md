@@ -41,3 +41,11 @@ See [the source inventory](../references/skill-stack-catalog.json) for exact rep
 ### Original Sadskill rating and stress guidance
 
 The two local references under sadskill/ are MIT-licensed original guidance, informed by the linked official WCAG, Web Vitals, OWASP ASVS, Playwright and Grafana k6 documentation, not redistributed source files.
+
+## Additional verified upstream research (2026-12-29)
+
+The new original references under sadskill/ are informed by the pinned Superpowers, Vercel Agent Skills, Addy Osmani, OpenAI Skills, Cloudflare, Supabase, Sentry, Emil Kowalski, Agent Browser and Caveman inventories. Exact commit and repo-level license evidence are in the [catalog](../references/skill-stack-catalog.json). OpenAI Skills and Vercel Agent Skills have no verified repo-level license in the snapshot and are link-only. Addy Osmani current snapshot reports MIT; historical references may cite an older license. No external code, full prompt text, paid tool or sandbox-bypass instruction is bundled or executed.
+
+- [Microsoft Playwright CLI](https://github.com/microsoft/playwright-cli), Apache-2.0 upstream, exact 030f1f2d2e9462631507ec8a4957d79d5f9ae5c5. Original local notes only; tool installation is optional and requires authorized scope.
+
+- [Marketing Skills](https://github.com/coreyhaines31/marketingskills) and [Humanizer](https://github.com/blader/humanizer), MIT upstream, exact catalog snapshots. Original writing and microcopy guidance also informed by Matt Pocock grill-me, GOV.UK and Microsoft content design; no full upstream text redistributed.

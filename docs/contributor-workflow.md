@@ -15,7 +15,7 @@ Contributors can review each other's changes, but must not approve their own PRs
 ## Access setup
 
 - External contributors can submit fork PRs without becoming organization members. For trusted branch-based collaboration, start with repository **Write** access; keep organization ownership, repository Admin and rule bypass with the owner.
-- Retain protected `main`: independent approval, stale approval dismissal, latest-push approval, required current CI, resolved conversations, and no direct/force pushes. Do not temporarily relax these rules to merge an owner-authored PR.
+- Retain protected `main-preview` and `main`: required current CI, resolved conversations, PR-only merges and no force pushes. Independent approval is recommended, not mandatory under the owner policy effective 2026-12-29; actual GitHub rules always take precedence. Do not temporarily relax protection to merge any PR.
 - Use auto-merge only after review of the intended change. It waits for GitHub's required gates. Recheck the latest head and integration state after rebasing or merging a prerequisite.
 - Public source cannot be made download-proof. Keep live credentials and production/private systems separately controlled. Untrusted PR jobs must not receive production secrets, a privileged repository token, Docker host credentials or personal AI authentication files. Docker-based fixture CI runs in its disposable CI runner; never mount the host socket into contributor-controlled containers.
 - Review branch protection and environment permissions when a contributor joins or leaves. Remove access that is no longer needed; public copies of source cannot be revoked.

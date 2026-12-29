@@ -269,48 +269,8 @@ def _now_iso():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-COMMAND_NAMES = frozenset({
-    "sad-analyze.md",
-    "sad-backend.md",
-    "sad-design.md",
-    "sad-plan.md",
-    "sad-sec.md",
-    "sadskill-accessibility.md",
-    "sadskill-advice-animation.md",
-    "sadskill-advice-design.md",
-    "sadskill-advice.md",
-    "sadskill-analyze.md",
-    "sadskill-animation.md",
-    "sadskill-audit.md",
-    "sadskill-auto.md",
-    "sadskill-backend.md",
-    "sadskill-cleanup.md",
-    "sadskill-debug.md",
-    "sadskill-design.md",
-    "sadskill-docs.md",
-    "sadskill-handoff.md",
-    "sadskill-idk.md",
-    "sadskill-optimize.md",
-    "sadskill-plan.md",
-    "sadskill-planning-execute.md",
-    "sadskill-planning.md",
-    "sadskill-polish.md",
-    "sadskill-qa.md",
-    "sadskill-rating.md",
-    "sadskill-refactor.md",
-    "sadskill-release.md",
-    "sadskill-responsive.md",
-    "sadskill-review.md",
-    "sadskill-sec.md",
-    "sadskill-security-backend.md",
-    "sadskill-security-fix.md",
-    "sadskill-security.md",
-    "sadskill-stress.md",
-    "sadskill-test.md",
-    "sadskill-tracker.md",
-    "sadskill-verify.md",
-    "sadskill.md",
-})
+# Shared with the updater; never infer ownership from a filename prefix.
+COMMAND_NAMES = core.COMMAND_NAMES
 
 
 def validate_command_sources():
@@ -345,7 +305,7 @@ def validate_owned_destinations(data, target_dir=""):
             expected = fixed[agent]
         elif agent in {"claude_command", "codex_prompt"}:
             parent = home / (".claude/commands" if agent == "claude_command" else ".codex/prompts")
-            if dest.name not in COMMAND_NAMES:
+            if dest.name not in core.OWNED_COMMAND_NAMES:
                 raise ManifestError(f"not a Sadskill command destination: {dest}")
             expected = parent / dest.name
         elif agent in {"cursor_skill", "cursor_rule"}:
@@ -362,6 +322,33 @@ def validate_owned_destinations(data, target_dir=""):
                     or backup.name == dest.name + ".bak."
                     or backup.resolve() != backup or backup.is_symlink()):
                 raise ManifestError(f"backup is not a canonical sibling of its destination: {backup}")
+
+
+def unchanged_commands(manifest_path: Path, agent: str, target_dir=""):
+    """Names of installed, ledger-owned command files already byte-identical.
+
+    Called under the installer lock. No ledger writes: existing identity and
+    original backup provenance remain unchanged. The caller rechecks bytes
+    before skipping a file; any modified/unowned file follows normal backup.
+    """
+    host = {"codex_prompt": "codex", "claude_command": "claude"}.get(agent)
+    if host is None:
+        raise ManifestError("unchanged command query requires a command agent")
+    validate_command_sources()
+    data = load_manifest(manifest_path)
+    validate_owned_destinations(data, target_dir)
+    shipped = Path(__file__).resolve().parents[1] / "commands" / host
+    for entry in data["entries"]:
+        if entry.get("agent") != agent or entry.get("restored") is not False:
+            continue
+        dest = Path(entry["destination"])
+        if dest.name not in COMMAND_NAMES or not dest.is_file() or dest.is_symlink():
+            continue
+        if entry.get("content_hash_type") != "file" or dest.stat().st_nlink != 1:
+            continue
+        digest = compute_sha256(dest)
+        if digest and digest == entry.get("content_hash") == compute_sha256(shipped / dest.name):
+            print(dest.name)
 
 
 def _remove_path(path: Path):
@@ -767,7 +754,7 @@ def adopt_orphans(manifest_path: Path, target_dir: str = "", dry_run: bool = Fal
             if not original_name:
                 print(f"   [WARN] Cannot derive original name for backup artifact, skipping: {child}")
                 continue
-            if original_name not in {"sadskill", "git-guardrail.sh", "sadskill.mdc"} | COMMAND_NAMES:
+            if original_name not in {"sadskill", "git-guardrail.sh", "sadskill.mdc"} | core.OWNED_COMMAND_NAMES:
                 continue
             if child.is_symlink() or not is_path_contained_in_roots(child, get_allowed_roots(target_dir)):
                 continue
@@ -801,6 +788,11 @@ def main():
     ins.add_argument("--manifest", required=True)
     ins.add_argument("--target", default="")
     ins.add_argument("installer_args", nargs=argparse.REMAINDER)
+
+    unchanged = subparsers.add_parser("unchanged-commands", help="List exact unchanged ledger-owned commands")
+    unchanged.add_argument("--manifest", required=True)
+    unchanged.add_argument("--agent", required=True, choices=["codex_prompt", "claude_command"])
+    unchanged.add_argument("--target", default="")
 
     # record
     rec = subparsers.add_parser("record")
@@ -869,6 +861,9 @@ def main():
             else:
                 with LockFile(manifest_p):
                     validate_owned_destinations(load_manifest(manifest_p), args.target)
+        elif args.action == "unchanged-commands":
+            with LockFile(manifest_p):
+                unchanged_commands(manifest_p, args.agent, args.target)
         elif args.action == "record":
             with LockFile(manifest_p):
                 rc = record_entry(

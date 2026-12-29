@@ -25,7 +25,7 @@ Options:
   -h, --help             Show this help message and exit
 
 Primary Recommended Installation (Universal):
-  npx skills add Prarohi/sadskill
+  npx skills add sadafbabu/sadskill
 EOF
   exit "$exit_code"
 }
@@ -183,11 +183,22 @@ install_codex() {
 
   backup_and_install_skill "codex" "${skills_dir}/sadskill"
 
+  local unchanged=""
+  if [[ "$DRY_RUN" != "true" ]]; then
+    unchanged="$(python3 "${SCRIPT_DIR}/scripts/manifest.py" unchanged-commands --manifest "$MANIFEST_FILE" --agent codex_prompt --target "$TARGET_DIR")"
+  fi
+
   for cmd in "${SCRIPT_DIR}/commands/codex/"*.md; do
     if [[ -f "$cmd" ]]; then
-      local target_cmd="${prompts_dir}/$(basename "$cmd")"
+      local command_name
+      command_name="$(basename "$cmd")"
+      local target_cmd="${prompts_dir}/$command_name"
       local cmd_backup=""
       assert_no_symlink_chain "$target_cmd" "$HOME"
+      if [[ "$DRY_RUN" != "true" && $'\n'"${unchanged}"$'\n' == *$'\n'"$command_name"$'\n'* ]] && cmp -s "$cmd" "$target_cmd"; then
+        echo "   [UNCHANGED] Preserved verified prompt and ledger: $target_cmd"
+        continue
+      fi
       if [[ -f "$target_cmd" && "$NO_BACKUP" != "true" ]] && ! cmp -s "$cmd" "$target_cmd"; then
         cmd_backup="$(make_backup_path "$target_cmd")"
         if [[ "$DRY_RUN" != "true" ]]; then
@@ -221,11 +232,22 @@ install_claude() {
 
   backup_and_install_skill "claude" "${skills_dir}/sadskill"
 
+  local unchanged=""
+  if [[ "$DRY_RUN" != "true" ]]; then
+    unchanged="$(python3 "${SCRIPT_DIR}/scripts/manifest.py" unchanged-commands --manifest "$MANIFEST_FILE" --agent claude_command --target "$TARGET_DIR")"
+  fi
+
   for cmd in "${SCRIPT_DIR}/commands/claude/"*.md; do
     if [[ -f "$cmd" ]]; then
-      local target_cmd="${commands_dir}/$(basename "$cmd")"
+      local command_name
+      command_name="$(basename "$cmd")"
+      local target_cmd="${commands_dir}/$command_name"
       local cmd_backup=""
       assert_no_symlink_chain "$target_cmd" "$HOME"
+      if [[ "$DRY_RUN" != "true" && $'\n'"${unchanged}"$'\n' == *$'\n'"$command_name"$'\n'* ]] && cmp -s "$cmd" "$target_cmd"; then
+        echo "   [UNCHANGED] Preserved verified prompt and ledger: $target_cmd"
+        continue
+      fi
       if [[ -f "$target_cmd" && "$NO_BACKUP" != "true" ]] && ! cmp -s "$cmd" "$target_cmd"; then
         cmd_backup="$(make_backup_path "$target_cmd")"
         if [[ "$DRY_RUN" != "true" ]]; then
@@ -325,9 +347,9 @@ alwaysApply: false
 > *"Don't just generate code. Engineer it, verify it, and remember why."*
 
 ## Workflow
-Read the installed workspace skill at .cursor/skills/sadskill/SKILL.md and its references/command-router.md for the unified command (idk, auto, advice, planning execute, debug, cleanup, optimize, design, animation, verify, release and more). The five legacy sad-* commands remain supported as intent labels where the host permits. Resolve resources relative to that installed skill. Use its bundled guidance; optional external skills are not required.
+Read the installed workspace skill at .cursor/skills/sadskill/SKILL.md and its references/command-router.md for the unified command (idk, auto, advice, rumble, execute, debug, cleanup, optimize, design, animation, verify, release and more). The five legacy sad-* commands remain supported as intent labels where the host permits. Resolve resources relative to that installed skill. Use its bundled guidance; optional external skills are not required.
 
-Current user intent, host permissions and project decisions control scope. Advice/review/audit are read-only; planning stops before edits; planning execute implements only what was authorized. Never convert a review into a fix or merge/deploy without permission. Record verification and update memory only when writes are authorized. Report unavailable tests honestly.
+Current user intent, host permissions and project decisions control scope. Advice/review/audit are read-only; rumble stops after a clarified plan; execute implements only what was authorized. Never convert a review into a fix or merge/deploy without permission. Record verification and update memory only when writes are authorized. Report unavailable tests honestly.
 EOF
   else
     echo "   [DRY-RUN] Would write Cursor rule to ${rule_file}"

@@ -1,6 +1,6 @@
 ---
 name: sadskill
-description: "One engineering workflow. Any coding agent. Turn AI-generated code into verified, maintainable software. Provides a unified command router (idk, auto, advice, planning, implementation, debug, cleanup, optimize, UI craft, rating, stress testing, verification and release) alongside five core domains: /sad-plan (adaptive planning & spec), /sad-design (UI/UX & polish), /sad-backend (schema & RLS), /sad-sec (security & OWASP audit), and /sad-analyze (architecture & code health)."
+description: "One engineering workflow. Any coding agent. Turn AI-generated code into verified, maintainable software. Provides a unified command router (idk, auto, advice, rumble, execute, debug, cleanup, optimize, UI craft, writing, rating, stress testing, verification and release) alongside five core domains: /sad-plan (adaptive planning & spec), /sad-design (UI/UX & polish), /sad-backend (schema & RLS), /sad-sec (security & OWASP audit), and /sad-analyze (architecture & code health)."
 metadata:
   version: 0.5.0
   author: sadafbabu
@@ -17,7 +17,7 @@ metadata:
 
 ## 🧭 Step 1: Command & Intent Router
 
-For unified invocations (sadskill idk/auto/advice/planning execute/debug/cleanup/optimize/design/rating/stress/verify/release and related commands, including /sadskill-<command> native aliases), read [command router](references/command-router.md) before choosing the domain. Prefer the longest explicit command prefix, and preserve its execution contract. Sadskill works from bundled local workflows without installing other stacks.
+For unified invocations (sadskill idk/auto/advice/rumble/execute/debug/cleanup/optimize/design/writing/rating/stress/verify/release and related commands, including /sadskill-<command> native aliases), read [command router](references/command-router.md) before choosing the domain. Prefer the longest explicit command prefix, and preserve its execution contract. Sadskill works from bundled local workflows without installing other stacks.
 
 Determine the user's **execution contract and permissions first**, then route to the primary mode. For multi-domain tasks, run bounded phases under [protocols/workflow.md](protocols/workflow.md); a slash command chooses a domain, not extra write authority:
 
@@ -35,7 +35,7 @@ Determine the user's **execution contract and permissions first**, then route to
 - A requested read-only audit never writes to disk, including `.sad/`, even when a vulnerability is discovered. A later authorized fix is a separate implementation phase.
 
 ### Invocation Architecture:
-- **Standard (`skills.sh`)**: When installed via `npx skills add Prarohi/sadskill`, invoke via `$sadskill <mode>` or natural language prompts.
+- **Standard (`skills.sh`)**: When installed via `npx skills add sadafbabu/sadskill`, invoke via `$sadskill <mode>` or natural language prompts.
 - **Companion (`install.sh`)**: When installed via `./install.sh`, native command files (`/sad-*` and `/sadskill-*`) are installed for Claude Code (`~/.claude/commands/`) and Codex prompts (`~/.codex/prompts/`, host-dependent `/prompts:` prefix); Cursor rules point to the workspace skill. Host discovery is separate.
 
 ---

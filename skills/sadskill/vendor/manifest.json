@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "total_references": 50,
+  "total_references": 62,
   "references": [
     {
       "path": "skills/sadskill/vendor/mattpocock/codebase-design.ref.md",
@@ -440,7 +440,7 @@
       "organization": "sadskill",
       "license": "MIT",
       "adaptation_type": "original_sadskill_guidance",
-      "sha256": "3b61c55f654edc0961e848f58deb0e3df5de68e7783633ce52e88391d6933611",
+      "sha256": "1a1e03656020b61b76cd861d720cc8e88ca768f2db47d0b9c7ac31e6d62991eb",
       "verified_at": "2026-12-29"
     },
     {
@@ -450,6 +450,114 @@
       "license": "MIT",
       "adaptation_type": "original_sadskill_guidance",
       "sha256": "a926f48f6cb4385b5b12aff2fbba6269d5a14325f110560ae02a349d48ca33e3",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/sadskill/baseline-comparison.ref.md",
+      "category": "Matched comparison",
+      "organization": "sadskill",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "4cced7ea94a496694a2344d4d5182db7a16130abffae8a6b582d8a50ec7abbea",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/sadskill/observability-and-diagnosis.ref.md",
+      "category": "Observability",
+      "organization": "sadskill",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "ae278731aa8e90e10fd0f48aaee704d2f225b23e09e524f54a012944802fb54c",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/sadskill/migration-and-deprecation.ref.md",
+      "category": "Safe migrations",
+      "organization": "sadskill",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "a36c8ea94c08bbd47d84bd375b403c41efa13f02a62c3f88fd944e694b152b91",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/sadskill/skill-evaluation.ref.md",
+      "category": "Skill evaluation",
+      "organization": "sadskill",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "6810410fc731f9aaea8759acfd47bfcc9c43fd864a7e2d5b213b2a9effc4b482",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/sadskill/react-perf-composition.ref.md",
+      "category": "React performance",
+      "organization": "sadskill",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "194252caa435bb59a2f0a8900db57cd00f636ccfdd2d8823370169d80aa91c80",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/sadskill/postgres-diagnostics.ref.md",
+      "category": "Postgres performance",
+      "organization": "sadskill",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "8b253fc1e0be031c8ed3a7ca02fa276310acd392695c4c31a17d0a9b59ed9a46",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/sadskill/edge-runtime-performance.ref.md",
+      "category": "Edge runtime",
+      "organization": "sadskill",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "41c0c7b3f4b7d78df3c113e69d1583075bd89926b824780f7db553b9703a9803",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/sadskill/browser-qa-evidence.ref.md",
+      "category": "Browser verification",
+      "organization": "sadskill",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "aea5f9da3708dc20741198fd265031ff3bfcd609b396af29e2794385b6e94545",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/sadskill/motion-craft-and-interruption.ref.md",
+      "category": "Motion craft",
+      "organization": "sadskill",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "54747870694a0df9d0500c601d7e4f5ad7f7869b9da24235c4429a6449e4851e",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/sadskill/current-stack-update.ref.md",
+      "category": "Stack maintenance",
+      "organization": "sadskill",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "3a75a233d2d707ac3378516acf7a9c7c0d86cfd7504acea47514d17c9f1107c9",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/sadskill/playwright-cli-qa.ref.md",
+      "category": "Playwright CLI QA",
+      "organization": "sadskill",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "d4b063aa546490c5b3a93ebe5c43f4a8ae90ff36da08c36ea94103c466bc52d4",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/sadskill/writing-and-microcopy.ref.md",
+      "category": "Writing and microcopy",
+      "organization": "sadskill",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "2d8b227a533e33818b064e474f11913aea9ce91c377f54b2236cd6261b40b495",
       "verified_at": "2026-12-29"
     }
   ]

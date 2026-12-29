@@ -47,22 +47,27 @@
       "native_command": "sadskill-advice"
     },
     {
-      "command": "planning execute",
+      "command": "execute",
       "aliases": [
+        "planning execute",
         "plan execute"
       ],
       "contract": "implement",
-      "route": "plan",
-      "description": "Plan proportionately, implement the scoped task and verify; do not infer merge or deploy.",
-      "native_command": "sadskill-planning-execute"
+      "route": "implement",
+      "description": "Execute the agreed Rumble plan or explicit bounded task, revalidate baseline and test; do not infer merge or deploy.",
+      "native_command": "sadskill-execute",
+      "workflow": "modes/rumble.md"
     },
     {
-      "command": "planning",
-      "aliases": [],
+      "command": "rumble",
+      "aliases": [
+        "planning"
+      ],
       "contract": "plan_only",
       "route": "plan",
-      "description": "Produce a plan, not code; write a plan artifact only if authorized.",
-      "native_command": "sadskill-planning"
+      "description": "Understand messy brainstorming, ask consequential questions, resolve ambiguity and return a scoped plan; no implementation.",
+      "native_command": "sadskill-rumble",
+      "workflow": "modes/rumble.md"
     },
     {
       "command": "debug",
@@ -293,6 +298,80 @@
       "route": "stress",
       "description": "Bounded, isolated synthetic-user UI/API/concurrency, recovery and load testing; never unapproved live traffic.",
       "native_command": "sadskill-stress"
+    },
+    {
+      "command": "compare",
+      "aliases": [],
+      "contract": "review_only",
+      "route": "compare",
+      "description": "Compare two revisions or options using matched evidence; no edits.",
+      "native_command": "sadskill-compare"
+    },
+    {
+      "command": "observe",
+      "aliases": [],
+      "contract": "review_only",
+      "route": "observe",
+      "description": "Diagnose using scoped existing logs, metrics and traces; no instrumentation changes.",
+      "native_command": "sadskill-observe"
+    },
+    {
+      "command": "migrate",
+      "aliases": [],
+      "contract": "derive",
+      "route": "migrate",
+      "description": "Plan or execute an explicitly authorized migration using safe compatibility and rollback gates.",
+      "native_command": "sadskill-migrate"
+    },
+    {
+      "command": "skill eval",
+      "aliases": [],
+      "contract": "verify_only",
+      "route": "skill-eval",
+      "description": "Evaluate a skill against matched baselines and behavioral checks; no paid or unauthorized trials.",
+      "native_command": "sadskill-skill-eval"
+    },
+    {
+      "command": "update",
+      "aliases": [],
+      "contract": "review_only",
+      "route": "update",
+      "description": "Check current official docs, stack/skill versions, security advisories and compatible updates; read-only plan.",
+      "native_command": "sadskill-update"
+    },
+    {
+      "command": "update execute",
+      "aliases": [],
+      "contract": "implement",
+      "route": "update",
+      "description": "Research and implement only the expressly scoped compatible updates; run tests, verify rollback and report blockers.",
+      "native_command": "sadskill-update-execute"
+    },
+    {
+      "command": "playwright",
+      "aliases": [
+        "playwright cli"
+      ],
+      "contract": "verify_only",
+      "route": "playwright",
+      "description": "Run scoped Playwright CLI/browser and existing runner tests, visual/functional evidence and isolated session cleanup.",
+      "native_command": "sadskill-playwright"
+    },
+    {
+      "command": "writing",
+      "aliases": [
+        "copywriting",
+        "ux writing",
+        "microcopy"
+      ],
+      "contract": "derive",
+      "route": "writing",
+      "description": "Interview for audience, voice and style; draft or polish scoped website copy and microcopy, verify claims and actual UI.",
+      "native_command": "sadskill-writing"
     }
-  ]
+  ],
+  "retired_native_aliases": {
+    "sadskill-planning": "rumble",
+    "sadskill-planning-execute": "execute"
+  }
 }

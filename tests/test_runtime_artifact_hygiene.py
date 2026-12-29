@@ -24,6 +24,8 @@ class RuntimeArtifactHygieneTests(unittest.TestCase):
             ".sad/evidence/local-execution.json",
             ".sad/benchmark-codex.jsonl",
             ".sad/benchmarks/private-trial.jsonl",
+            ".sad/benchmark-latest.jsonl.summary.md",
+            ".sad/benchmarks/private-trial.jsonl.summary.md",
         ):
             with self.subTest(path=path):
                 self.assertTrue(self.check_ignored(path), path)

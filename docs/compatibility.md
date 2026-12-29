@@ -25,7 +25,7 @@ The unified command and local route catalog are portable content; slash/prompt i
 | Bubblewrap sandbox | Linux only; requires `bwrap`. Missing `bwrap` fails closed. | Not supported; Bubblewrap needs Linux namespaces. | Not supported. | Not verified; requires a working Linux `bwrap` inside WSL. |
 | Native PostgreSQL RLS fixture | CI runs on Ubuntu; this is fixture evidence only. | Not run. | Not run. | Not run. |
 
-CI retains comprehensive Ubuntu checks and adds native macOS **Codex-only install/restore smoke** and memory filesystem/search regressions, plus Windows **skill-content smoke** and a project-memory CLI fail-closed check. These checks do not establish full installer or host-agent compatibility. End-to-end native agent-host behavior, WSL and broader macOS lifecycle coverage remain open in [issue #12](https://github.com/Prarohi/sadskill/issues/12).
+CI retains comprehensive Ubuntu checks and adds native macOS **Codex-only install/restore smoke** and memory filesystem/search regressions, plus Windows **skill-content smoke** and a project-memory CLI fail-closed check. These checks do not establish full installer or host-agent compatibility. End-to-end native agent-host behavior, WSL and broader macOS lifecycle coverage remain open in [issue #12](https://github.com/sadafbabu/sadskill/issues/12).
 
 ## Portable evidence helper
 
@@ -66,3 +66,18 @@ Use `--enable-hooks` and `--disable-hooks` for opt-in registration and ownership
 ## Preview-first contribution and promotion
 
 Start focused task branches from current `main-preview`. Open PRs into `main-preview`; preserve required CI, review-thread resolution, and existing main protection. The CI, CodeQL and native Linux containment workflows run against both preview and main. Verify the actual PR head and then the merged preview commit; passing checks on a different commit do not count. Promote through a separate `main-preview → main` PR only with owner authorization and green gates, unchanged scope, and no unresolved release blocker. Never force-push or bypass a required check. Tagging or publishing a release is separate from a branch promotion. Keep version and release provenance accurate.
+
+## Native Codex discovery smoke (optional, no model call)
+
+Run `python3 scripts/native-codex-smoke.py` with an existing Codex CLI. It installs
+only into an isolated temporary HOME/CODEX_HOME, uses the native app-server
+`skills/list` RPC, and verifies exactly one enabled Sadskill and the exact
+companion prompt file set. No user credentials or model turns are passed.
+A missing binary is NOT_EXECUTED; an RPC error is unavailable/failed, not a
+successful activation. Actual slash invocation and agent output behavior require
+a separate authorized model/host test and are not demonstrated by listing.
+
+Observed 2026-12-29: Codex CLI 0.172.0-alpha.2 (local Linux), one enabled skill,
+46 prompt files, Rumble and Execute files present, retired planning files absent.
+The no-model smoke passed; debug prompt-input was unavailable (broken pipe),
+so actual prompt injection and model behavior remain NOT_EXECUTED.
