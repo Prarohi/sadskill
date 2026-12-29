@@ -227,3 +227,7 @@ python3 scripts/verify.py
 
 - Distributed under the [MIT License](LICENSE).
 - Vendored reference guides and community standards are credited in [`THIRD_PARTY.md`](THIRD_PARTY.md) and [`skills/sadskill/vendor/SOURCES.md`](skills/sadskill/vendor/SOURCES.md). Full provenance metadata is tracked in `skills/sadskill/vendor/manifest.json`.
+
+### Preview-first development
+
+Contribute focused PRs into `main-preview`; promote a verified preview to protected `main` through a separate PR. See [the branch workflow](docs/compatibility.md#preview-first-contribution-and-promotion). A branch merge does not publish a new release.

@@ -62,3 +62,7 @@ Replace the example checkout and helper path with their discovered locations. Th
 - `UNKNOWN`: settings could not be parsed safely.
 
 Use `--enable-hooks` and `--disable-hooks` for opt-in registration and ownership-aware removal. Check the host's own hook view or debug log to verify that it loaded the configuration. The Claude Code documentation describes the hook lifecycle and its debug log behavior in the [hooks reference](https://code.claude.com/docs/en/hooks).
+
+## Preview-first contribution and promotion
+
+Start focused task branches from current `main-preview`. Open PRs into `main-preview`; preserve required CI, review-thread resolution, and existing main protection. The CI, CodeQL and native Linux containment workflows run against both preview and main. Verify the actual PR head and then the merged preview commit; passing checks on a different commit do not count. Promote through a separate `main-preview → main` PR only with owner authorization and green gates, unchanged scope, and no unresolved release blocker. Never force-push or bypass a required check. Tagging or publishing a release is separate from a branch promotion. Keep version and release provenance accurate.
