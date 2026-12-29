@@ -69,12 +69,33 @@ def parse_usage(name, output):
         return None
 
 
+def _verified_runner_available(workspace):
+    """Default-deny until a trusted runner enforces the full live boundary.
+
+    A user-provided isolation acknowledgement, CLI sandbox flag, environment
+    marker, or Docker executable does not establish an independently enforced
+    filesystem/credential/network/evaluator boundary. This release has no
+    supported authenticated contained live runner. Do not add an override flag.
+    Keep the protocol parsing and command construction testable without billing
+    or exposing credentials.
+    """
+    return False
+
+
 def execute_live(task, condition, workspace, name, model):
     if name not in ("codex", "claude", "gemini") or not isinstance(model, str) or not _VALID_MODEL.fullmatch(model):
         return {"status": "NOT_EXECUTED_INVALID_CONFIGURATION", "reason": "Unsupported provider/model"}
     binary = shutil.which(name)
     if not binary:
         return {"status": "NOT_EXECUTED_NO_CLI", "reason": "Authenticated CLI is not installed"}
+    if not _verified_runner_available(workspace):
+        return {
+            "task_id": task["id"], "provider": name, "model": model,
+            "condition": condition, "synthetic": False,
+            "status": "NOT_EXECUTED_CONTAINMENT_UNVERIFIED",
+            "reason": "No technically enforced authenticated live runner is supported by this version; flag acknowledgement alone is not containment",
+            "input_tokens": None, "output_tokens": None, "tool_calls": None,
+        }
     prompt = build_prompt(task, condition)
     base = {
         "task_id": task["id"], "provider": name, "model": model,

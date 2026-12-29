@@ -29,3 +29,5 @@ run it only in an externally isolated, disposable VM/container with
 separately restricted credentials, network access, and filesystem scope.
 No competitive accuracy, token savings, safety improvement, or model
 superiority is established until independently graded real-agent trials run.
+
+The released live-dispatch gate must be default-deny until a technically enforced authenticated runner is integrated; a caller boolean or CLI sandbox flag is not independently verified containment. No live model/process is launched by the new guard. The adapter tests that stub this gate are synthetic contract tests only.

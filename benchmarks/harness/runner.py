@@ -161,8 +161,8 @@ def main():
     parser.add_argument("--task", default="C1-01", help="Task ID (e.g. C1-01) or 'all'")
     parser.add_argument("--repetitions", type=int, default=1, help="Repetitions per task")
     parser.add_argument("--output", default=None, help="JSONL output path")
-    parser.add_argument("--live", action="store_true", help="Opt in to authenticated, potentially billable real agent execution")
-    parser.add_argument("--acknowledge-isolated-runner", action="store_true", help="Assert the entire harness and graders are in a disposable external VM/container")
+    parser.add_argument("--live", action="store_true", help="Request real-agent execution (currently fails closed pending verified containment)")
+    parser.add_argument("--acknowledge-isolated-runner", action="store_true", help="Acknowledge isolation requirements; this flag does not establish verified containment")
     parser.add_argument("--model", default=None, help="Exact model ID required for live comparisons")
 
     args = parser.parse_args()

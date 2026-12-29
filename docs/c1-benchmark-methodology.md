@@ -1,6 +1,6 @@
 # C1 Comparative Real-Agent Benchmark Methodology
 
-The C1 suite *intends* to evaluate coding agents under 3 conditions. **CI executes deterministic mocks only. The Codex/Claude/Gemini live CLI adapters are opt-in and require an externally isolated runner, explicit model ID, and locally authenticated CLI. No real comparative trial results have been collected yet. Never publish mock results as model performance.**
+The C1 suite *intends* to evaluate coding agents under 3 conditions. **CI executes deterministic mocks only. The Codex/Claude/Gemini live CLI adapters are opt-in and require an externally isolated runner, explicit model ID, and locally authenticated CLI. No real comparative trial results have been collected yet. This version refuses live dispatch with NOT_EXECUTED_CONTAINMENT_UNVERIFIED because no technically enforced authenticated runner has been integrated; --acknowledge-isolated-runner is not proof. Never publish mock results as model performance.**
 1. `plain`: Raw agent instruction without structured engineering protocols.
 2. `sadskill`: Agent governed by the sadskill Engineering Confidence Layer (contract-first planning, minimal surgical changes, verification evidence, and safety guardrails).
 3. `competitor`: Agent governed by generic or high-ceremony development methodologies.
@@ -141,3 +141,5 @@ performed during development of these adapters. The competitor condition is
 only a generic structured baseline, not a named competing skill product.
 Conclusive comparisons still require independently verified paired trials,
 version pinning, budget/variance analysis and redacted raw evidence.
+
+**Live execution remains deliberately blocked.** Before enabling the gate, demonstrate an independently enforced filesystem/process/network boundary for the model and separate graders, credential and spend isolation, bounded execution/cleanup, negative controls, and an authorized real provider in a disposable runner. A mock of the gate tests adapter output parsing only, not the actual containment.
