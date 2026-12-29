@@ -45,3 +45,5 @@ The two local references under sadskill/ are MIT-licensed original guidance, inf
 ## Additional verified upstream research (2026-12-29)
 
 The new original references under sadskill/ are informed by the pinned Superpowers, Vercel Agent Skills, Addy Osmani, OpenAI Skills, Cloudflare, Supabase, Sentry, Emil Kowalski, Agent Browser and Caveman inventories. Exact commit and repo-level license evidence are in the [catalog](../references/skill-stack-catalog.json). OpenAI Skills and Vercel Agent Skills have no verified repo-level license in the snapshot and are link-only. Addy Osmani current snapshot reports MIT; historical references may cite an older license. No external code, full prompt text, paid tool or sandbox-bypass instruction is bundled or executed.
+
+- [Microsoft Playwright CLI](https://github.com/microsoft/playwright-cli), Apache-2.0 upstream, exact 030f1f2d2e9462631507ec8a4957d79d5f9ae5c5. Original local notes only; tool installation is optional and requires authorized scope.

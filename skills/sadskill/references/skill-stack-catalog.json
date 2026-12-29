@@ -810,6 +810,19 @@
         "skills/ultracave/SKILL.md",
         "skills/verify-and-stop/SKILL.md"
       ]
+    },
+    {
+      "id": "playwright-cli",
+      "repo": "microsoft/playwright-cli",
+      "branch": "main",
+      "sha": "030f1f2d2e9462631507ec8a4957d79d5f9ae5c5",
+      "license": "Apache-2.0",
+      "truncated": false,
+      "policy": "optional-upstream; local original fallback",
+      "skills": [
+        ".claude/skills/dev/SKILL.md",
+        "skills/playwright-cli/SKILL.md"
+      ]
     }
   ],
   "routes": {
@@ -1368,6 +1381,21 @@
         }
       ],
       "goal": "Verify live official docs, dependency/stack freshness, compatibility and security; plan safe tested updates."
+    },
+    "playwright": {
+      "mode": "analyze",
+      "reference": "vendor/sadskill/playwright-cli-qa.ref.md",
+      "upstream": [
+        {
+          "source": "playwright-cli",
+          "path": "skills/playwright-cli/SKILL.md"
+        },
+        {
+          "source": "openai-skills",
+          "path": "skills/.curated/playwright-interactive/SKILL.md"
+        }
+      ],
+      "goal": "Actual local browser interaction, visual and functional evidence, scoped regression testing; verify installed CLI and clean up sessions."
     }
   }
 }

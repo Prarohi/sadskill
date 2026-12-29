@@ -23,6 +23,7 @@ Sadskill's root, modes and neutralized local references are sufficient for the e
 | React/Next.js optimize or refactor | [React performance](../vendor/sadskill/react-perf-composition.ref.md) | Vercel, version-aware and measured |
 | Postgres/Supabase optimize or backend | [Postgres diagnostics](../vendor/sadskill/postgres-diagnostics.ref.md) | Supabase official guidance, real-role verification |
 | Cloudflare/edge runtime | [Edge performance](../vendor/sadskill/edge-runtime-performance.ref.md) | Cloudflare official guidance and actual runtime quotas |
+| Playwright CLI or runner | [Playwright CLI QA](../vendor/sadskill/playwright-cli-qa.ref.md) | Microsoft Playwright CLI, existing runner, scoped sessions |
 | Browser QA / responsive | [Browser QA evidence](../vendor/sadskill/browser-qa-evidence.ref.md) | Playwright and semantic snapshots, no sandbox bypass |
 | Animation/polish | [Motion craft](../vendor/sadskill/motion-craft-and-interruption.ref.md) | Emil Kowalski and Vercel, intentional and interruptible motion |
 | Whole-site rating /100 | [Rating rubric](../vendor/sadskill/website-rating.ref.md) | WCAG, Web Vitals, ASVS; evidence and confidence |

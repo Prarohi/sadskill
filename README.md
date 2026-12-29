@@ -64,7 +64,7 @@ One skill, with task-specific subcommands. Use the host's skill invocation (for 
 - **Start:** idk, auto, advice, advice design, advice animation, rumble, execute.
 - **Engineering:** debug, cleanup, refactor, optimize, test, review, audit, security, security fix, security backend, backend.
 - **Design:** design, animation, polish, responsive, accessibility.
-- **Delivery:** qa, verify, rating, compare, stress, observe, migrate, skill eval, update, update execute, docs, handoff, tracker, release.
+- **Delivery:** qa, playwright, verify, rating, compare, stress, observe, migrate, skill eval, update, update execute, docs, handoff, tracker, release.
 
 Rating is an evidence-based weighted /100 assessment; stress uses bounded isolated synthetic users and resilience checks, never unapproved live load. Advice/review/audit/rating/security are read-only, rumble is interactive plan-only, execute authorizes scoped implementation and verification but never implies publication or deployment. Auto/IDK respect actual user intent and host permissions. Review the [command contract](skills/sadskill/references/command-router.md) and [task-based skill routing](skills/sadskill/references/skill-routing.md). Original local fallbacks cover gstack, pstack, Matt Pocock, Impeccable, UI/UX Pro Max, Linear-inspired product UX and additional curated design guidance without requiring separate installations. Run the read-only local router with python3 skills/sadskill/tools/skill-router.py --check.
 
@@ -92,7 +92,7 @@ flowchart TD
     Modes --> Memory[".sad/ Project Memory (history.md, decisions.md, design-memory.md)"]
     Modes --> CoverageLedger[".sad/reports/ & Coverage Ledgers (Explicit Exclusion Accounting)"]
     Modes --> Evidence[".sad/evidence/ (Execution proof logs with exit code 0)"]
-    Modes --> VendorIndex["Vendor Index (60 Curated Reference Patterns)"]
+    Modes --> VendorIndex["Vendor Index (61 Curated Reference Patterns)"]
     Protocols --> Guardrails["Defense-in-Depth Guardrail (git-guardrail.sh)"]
     Protocols --> LocalProfile["Optional Local User Profile (~/.sadskill/profile.md)"]
 ```

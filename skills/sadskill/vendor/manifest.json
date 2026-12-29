@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "total_references": 60,
+  "total_references": 61,
   "references": [
     {
       "path": "skills/sadskill/vendor/mattpocock/codebase-design.ref.md",
@@ -540,6 +540,15 @@
       "license": "MIT",
       "adaptation_type": "original_sadskill_guidance",
       "sha256": "3a75a233d2d707ac3378516acf7a9c7c0d86cfd7504acea47514d17c9f1107c9",
+      "verified_at": "2026-12-29"
+    },
+    {
+      "path": "skills/sadskill/vendor/sadskill/playwright-cli-qa.ref.md",
+      "category": "Playwright CLI QA",
+      "organization": "sadskill",
+      "license": "MIT",
+      "adaptation_type": "original_sadskill_guidance",
+      "sha256": "d4b063aa546490c5b3a93ebe5c43f4a8ae90ff36da08c36ea94103c466bc52d4",
       "verified_at": "2026-12-29"
     }
   ]

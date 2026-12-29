@@ -346,6 +346,16 @@
       "route": "update",
       "description": "Research and implement only the expressly scoped compatible updates; run tests, verify rollback and report blockers.",
       "native_command": "sadskill-update-execute"
+    },
+    {
+      "command": "playwright",
+      "aliases": [
+        "playwright cli"
+      ],
+      "contract": "verify_only",
+      "route": "playwright",
+      "description": "Run scoped Playwright CLI/browser and existing runner tests, visual/functional evidence and isolated session cleanup.",
+      "native_command": "sadskill-playwright"
     }
   ],
   "retired_native_aliases": {
