@@ -64,11 +64,13 @@ operations.
 
 ## How to merge responsibly
 
-Use a stable base and correct stacked order: PR #4 (0.4 integration), then
-retarget PR #9 (0.5 candidate) onto main. Require exact-head CI, independent
-review or an *explicitly authorized and recorded owner PR-only bypass*,
-resolved conversations and intact branch protection. PR-only bypass does not
-turn unrun checks into passing checks.
+Use a stable base and correct stacked order. Integrate through protected
+`main-preview`, verify its merge result, then promote reviewed scope to
+protected `main` through a separate PR. Require current-head CI, documented
+diff review, resolved conversations and intact branch protection. Under the
+owner policy effective 2026-12-29 independent GitHub approval is recommended,
+not mandatory in this repository. Do not bypass branch protection or claim
+an unrun check or absent approval passed.
 
 If your GitHub connector cannot update the ruleset, do not alter the branch
 through an alternate destructive ref operation. Explain the permissions
@@ -96,5 +98,6 @@ distribution channel*. Do NOT calculate the checksum from the same untrusted
 download and claim that this independently authenticates the release.
 
 Tests: tests/test_web_install_security.py runs offline with a fake downloader.
-Until signed/published release digests, comprehensive platform checks and
-independent review are complete, issue #10 remains open.
+Until signed/published release digests and comprehensive platform checks are
+complete, issue #10 remains open. Independent security review remains
+recommended; do not conflate code review with authenticated artifacts.

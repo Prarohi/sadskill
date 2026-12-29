@@ -1,15 +1,13 @@
-# Independent security review and protected merge checklist
+# Security review and protected merge checklist
 
-An automated CodeQL analysis is not a qualifying independent GitHub approval.
-Only a reviewer who is not the PR author/last pusher can satisfy the current
-protected-main requirement. Do not weaken GitHub rulesets to call a release ready.
+## Current policy (owner decision, 2026-12-29)
 
-## Required order
+Independent human review is recommended when available, especially for security and release changes, but is not a mandatory code-merge gate in this owner-maintained repository. An AI review, CodeQL analysis or self-review is not independent human GitHub approval; report actual evidence and limitations. This policy does not change permissions or review rules for projects using Sadskill.
 
-1. Review and merge PR #4 into protected main after approval and exact-head checks.
-2. Retarget PR #9 onto main, resolve conflicts, and rerun all required CI.
-3. Obtain fresh independent approval for PR #9 at its final head.
-4. Merge only after GitHub's protected ruleset is satisfied and verify main.
+1. Review the scoped diff and reproduce relevant failure/negative controls. Preserve contributor history.
+2. Integrate into protected `main-preview` through the normal PR path after all required exact-head checks and resolved conversations. Verify the merge result; resolve security and release blockers before promotion.
+3. Promote only through a separate protected PR from `main-preview` to `main` and recheck the actual resulting head.
+4. Do not directly push protected branches, bypass or disable rules, or fabricate reviews. Release publication is a separate decision; trusted artifact signature/digest and provenance verification remain required for automatic updates.
 
 ## Security review topics
 
@@ -23,8 +21,6 @@ protected-main requirement. Do not weaken GitHub rulesets to call a release read
 - Native macOS smoke, Windows support limits and exact-head CI
 - CodeQL findings (triage alerts: passing upload alone is not a clean security verdict)
 
-## Reviewer availability blocker
+## Historical context
 
-On 2026-10-29, the repository collaborator API returned only sadafbabu,
-who authored both PRs. Invite a trusted additional GitHub user with review
-permissions and have that person submit an actual approval on each PR.
+The 2026-10-29 audit recorded missing eligible reviewer approval on PR #4/#9 under the then-current policy. The owner subsequently changed the code-review policy on 2026-12-29. Historical audit evidence and unverified tests remain historical; this change does not retroactively create approvals.

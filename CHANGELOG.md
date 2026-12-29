@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dedicated Playwright CLI/runner browser QA, isolated session and visual evidence workflow.
 - Current official documentation and compatible dependency/Sadskill update workflows, with read-only recognized-stack inventory and source-freshness checks.
 - Evidence-first candid reporting for every command; no inflated ratings, fabricated tests, or concealed blockers.
-- Preview-first branch workflow with the same CI and security gates as main.
+- Preview-first branch workflow with the same CI and security gates as main. Independent reviewer approval is recommended rather than mandatory under the owner-maintained repository policy effective 2026-12-29; all protected PR and CI gates remain.
 - Optional credential-free native Codex discovery smoke; incremental companion reinstall skips only byte-identical, ledger-owned prompts while preserving backup provenance.
 
 ## [0.5.0] - 2026-10-29
@@ -50,7 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Validation limits
 - C1 real-agent trials, actual workflow execution in every host, and Windows/macOS verification remain unexecuted. No comparative agent-performance claim is made.
-- Main integration still requires eligible independent GitHub approval and all required CI; this candidate does not publish itself.
+- At that historical candidate stage, independent GitHub approval and all required CI were required; the candidate did not publish itself. See current CONTRIBUTING.md for current review policy.
 
 ## [0.3.0] - 2026-10-28
 

@@ -18,7 +18,7 @@ This guide describes **desired host-agent behavior**, not a claimed deterministi
 4. Preserve local changes; select scoped baseline/negative tests. Analyze the flaw read-only.
 5. Implement only the authorized fix, verify both acceptance and cross-tenant rejection.
 6. Security phase remains read-only; report any residual findings.
-7. Require current-head CI, required independent review and resolved review threads before merge. If blocked, report unmerged PR and precise blockers.
+7. Require current-head CI, the target repository's actual required review policy and resolved review threads before merge. If blocked, report unmerged PR and precise blockers.
 
 ## Execution mode examples
 
