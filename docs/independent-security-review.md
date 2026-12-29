@@ -9,6 +9,8 @@ Independent human review is recommended when available, especially for security 
 3. Promote only through a separate protected PR from `main-preview` to `main` and recheck the actual resulting head.
 4. Do not directly push protected branches, bypass or disable rules, or fabricate reviews. Release publication is a separate decision; trusted artifact signature/digest and provenance verification remain required for automatic updates.
 
+- For any separately authorized release preparation, verify the exact protected-main tag, trusted artifact provenance, and [draft release process](release-process.md); do not publish automatically.
+
 ## Security review topics
 
 - Installer symlink and parent traversal checks, backups and user-file preservation

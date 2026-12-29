@@ -122,3 +122,20 @@ Tests: tests/test_web_install_security.py runs offline with a fake downloader.
 Until signed/published release digests and comprehensive platform checks are
 complete, issue #10 remains open. Independent security review remains
 recommended; do not conflate code review with authenticated artifacts.
+
+## Release CI/CD and version automation
+
+Every protected Node 20/22 CI run verifies version consistency using
+`python3 scripts/release_gate.py check`: `VERSION`, skill frontmatter,
+README, `plugin.json`, CLI banner and CHANGELOG must agree. CodeQL also runs
+weekly; Dependabot proposes GitHub Actions updates for review.
+
+The manually dispatched [draft-release workflow](../.github/workflows/release.yml)
+checks every protected-main status (including CodeQL and Bubblewrap) plus the
+native macOS/Windows and CodeQL analysis jobs at the exact tag commit. It then
+requires an existing matching tag and dated changelog, builds reproducible
+archives and SHA256SUMS, verifies publisher attestations for the exact reviewed source, and creates a **draft only**. A maintainer must publish
+any release manually.
+
+See [Release Process](release-process.md) for the promotion sequence, current
+published-versus-source version distinction, and existing v0.4.0 draft warning.
