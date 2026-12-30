@@ -127,6 +127,22 @@ class StackInventoryTests(unittest.TestCase):
             self.assertNotIn("secret-token", serialized)
             self.assertNotIn("internalbuild", serialized)
 
+    def test_numeric_build_metadata_is_not_emitted(self):
+        self.assertEqual(inventory.safe_spec("4.0.0+1234567890123456"), "NONSTANDARD_SPEC_REDACTED")
+        self.assertEqual(inventory.safe_spec("1.2.3rc1+123"), "NONSTANDARD_SPEC_REDACTED")
+
+    def test_explicit_cargo_rust_version_inheritance(self):
+        with tempfile.TemporaryDirectory() as temp:
+            p = Path(temp)
+            (p / "Cargo.toml").write_text(
+                '[package]\nname="demo"\nrust-version.workspace=true\n'
+                '[workspace.package]\nrust-version="1.82"\n', encoding="utf-8")
+            result = inventory.inventory(p)
+            self.assertEqual(result["ecosystems"]["rust"]["runtime_constraint"], "1.82")
+            (p / "Cargo.toml").write_text(
+                '[package]\nname="demo"\nrust-version.workspace=true\n', encoding="utf-8")
+            self.assertEqual(inventory.inventory(p)["ecosystems"]["rust"]["runtime_constraint"], "WORKSPACE_INHERITED")
+
     def test_symlink_and_invalid_input(self):
         with tempfile.TemporaryDirectory() as temp:
             p = Path(temp)

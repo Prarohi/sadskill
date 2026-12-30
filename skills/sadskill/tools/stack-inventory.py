@@ -72,6 +72,10 @@ def safe_spec(value):
     cleaned = value.strip()
     if not cleaned:
         return "UNSPECIFIED"
+    # + introduces unrestricted SemVer/PEP 440 build/local metadata,
+    # including all-numeric identifiers that may be private.
+    if "+" in cleaned:
+        return "NONSTANDARD_SPEC_REDACTED"
     normalized = _SAFE_PRERELEASE_RE.sub("", cleaned)
     if re.fullmatch(r"[0-9xX*~^<>=!.,|+ -]+", normalized) and re.search(r"[0-9xX*]", normalized):
         return cleaned
@@ -198,8 +202,8 @@ def inventory(root):
                 pkg_section = data.get("package") if isinstance(data.get("package"), dict) else {}
                 ws_pkg = workspace.get("package") if isinstance(workspace.get("package"), dict) else {}
                 rust_ver = pkg_section.get("rust-version")
-                if rust_ver is None:
-                    rust_ver = ws_pkg.get("rust-version")
+                if rust_ver is None or (isinstance(rust_ver, dict) and rust_ver.get("workspace") is True):
+                    rust_ver = ws_pkg.get("rust-version", rust_ver)
                 runtime = safe_spec(rust_ver)
             else:
                 project = data.get("project") if isinstance(data.get("project"), dict) else {}
