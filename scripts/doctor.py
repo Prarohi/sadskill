@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-sadskill Doctor & Capability Diagnostic Tool (v0.3.0)
+sadskill Doctor & Capability Diagnostic Tool
 
 Inspects agent skill installations, command hooks, and safety registrations
 across Claude Code, OpenAI Codex, Cursor, Google Antigravity, and Gemini CLI.
@@ -34,6 +34,7 @@ hooks, and always backs up settings.json before any modification.
 """
 
 import argparse
+import errno
 import json
 import os
 import re
@@ -601,6 +602,86 @@ def _has_file_content(path):
         return False
 
 
+def _artifact_metadata_state(home_fd, components, *, directory=False):
+    """Inspect an exact HOME-relative artifact without following symlinks.
+
+    Directory descriptors pin the inspected parents across lookups. We only
+    need metadata, not command/skill bytes, and never enumerate other files.
+    """
+    fd = os.dup(home_fd)
+    try:
+        for component in components[:-1]:
+            child_fd = os.open(
+                component, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                dir_fd=fd,
+            )
+            os.close(fd)
+            fd = child_fd
+        info = os.stat(components[-1], dir_fd=fd, follow_symlinks=False)
+        if directory:
+            return "PRESENT" if stat.S_ISDIR(info.st_mode) else "INVALID"
+        if stat.S_ISREG(info.st_mode) and info.st_size > 0:
+            return "PRESENT"
+        return "INVALID"
+    except FileNotFoundError:
+        return "MISSING"
+    except OSError as exc:
+        if exc.errno in (errno.ELOOP, errno.ENOTDIR):
+            return "INVALID"
+        return "UNKNOWN"
+    finally:
+        os.close(fd)
+
+
+def check_claude():
+    """Check the companion skill/command artifacts separately from its hook."""
+    try:
+        from .manifest import COMMAND_NAMES
+    except ImportError:
+        from manifest import COMMAND_NAMES
+
+    home = Path.home()
+    skill = (".claude", "skills", "sadskill")
+    commands = (".claude", "commands")
+    skill_dir = home.joinpath(*skill)
+    commands_dir = home.joinpath(*commands)
+    try:
+        home_fd = os.open(home, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    except FileNotFoundError:
+        return "NOT_INSTALLED", f"No Claude companion installation found under {home}."
+    except (OSError, AttributeError):
+        return "UNKNOWN", f"Cannot safely inspect Claude artifacts under {home}."
+
+    try:
+        directory_state = _artifact_metadata_state(home_fd, skill, directory=True)
+        skill_state = _artifact_metadata_state(home_fd, skill + ("SKILL.md",))
+        command_states = [
+            _artifact_metadata_state(home_fd, commands + (name,))
+            for name in sorted(COMMAND_NAMES)
+        ]
+    finally:
+        os.close(home_fd)
+
+    states = [directory_state, skill_state] + command_states
+    if all(state == "PRESENT" for state in states):
+        return "INSTALLED", (
+            f"Nonempty skill and {len(COMMAND_NAMES)} native commands are "
+            f"present at {skill_dir} and {commands_dir}. Host discovery and "
+            "activation are not verified."
+        )
+    if all(state == "MISSING" for state in states):
+        return "NOT_INSTALLED", "No Claude companion skill or native command files found."
+    present_count = command_states.count("PRESENT")
+    details = (
+        f"SKILL.md: {skill_state.lower()}; native command files: "
+        f"{present_count}/{len(COMMAND_NAMES)} present under {commands_dir}. "
+        "Missing, empty, non-regular or symlinked artifacts are not counted."
+    )
+    if "UNKNOWN" in states:
+        return "UNKNOWN", f"Could not safely inspect every Claude artifact. {details}"
+    return "PARTIAL", details
+
+
 def check_codex():
     try:
         from .manifest import COMMAND_NAMES
@@ -649,6 +730,9 @@ def check_antigravity():
 
 def run_doctor(target_dir=None, json_output=False, confirm_active=False):
     results = {}
+
+    status_claude_skill, msg_claude_skill = check_claude()
+    results["claude"] = {"status": status_claude_skill, "details": msg_claude_skill}
 
     status_claude, msg_claude = check_claude_hook()
     if confirm_active and status_claude == "LOCAL_TEST_PASSED":

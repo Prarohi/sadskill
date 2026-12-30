@@ -6,7 +6,7 @@ This page records paths written by Sadskill's installer and what its local docto
 
 | Integration target | Paths written by `install.sh` | Local evidence |
 |---|---|---|
-| Claude Code | `~/.claude/skills/sadskill`, `~/.claude/commands/`, `~/.claude/hooks/git-guardrail.sh` | Doctor checks files and `settings.json`; a benign local hook run is `LOCAL_TEST_PASSED`, not proof Claude Code loaded it. |
+| Claude Code | `~/.claude/skills/sadskill`, `~/.claude/commands/`, `~/.claude/hooks/git-guardrail.sh` | Doctor reports `claude` for the companion skill and all packaged native commands, separately from `claude_hook` for the guardrail and `settings.json`. Skill/command artifacts must be nonempty regular files on non-symlinked installation paths. A benign local hook run is `LOCAL_TEST_PASSED`, not proof Claude Code loaded it. |
 | OpenAI Codex | `~/.codex/skills/sadskill`, `~/.codex/prompts/` | Doctor requires a nonempty `SKILL.md` and the unified prompt, all five legacy prompts, and every packaged native adapter. This does not verify host discovery or instruction validity. |
 | Cursor | `<target>/.cursor/skills/sadskill`, `<target>/.cursor/rules/sadskill.mdc` | Doctor requires a nonempty skill file and rule for the selected workspace. This does not verify Cursor loaded the rule. |
 | Google Antigravity | `~/.gemini/antigravity/skills/sadskill` | Doctor checks for a nonempty `SKILL.md`. This does not verify host discovery. |
@@ -52,7 +52,9 @@ Replace the example checkout and helper path with their discovered locations. Th
 
 ## Doctor status labels
 
-`python3 scripts/doctor.py --json` reports local path and configuration evidence:
+`python3 scripts/doctor.py --json` reports local path and configuration evidence. The `claude` key describes the companion skill and packaged native commands: `INSTALLED` means all expected local artifacts are present and nonempty, `PARTIAL` means some are missing, empty or unsafe, `NOT_INSTALLED` means none of those artifacts are present, and `UNKNOWN` means local inspection could not complete safely. These statuses do not certify content hashes, a specific installed version, host discovery or activation. User-owned unrelated command files are not counted.
+
+The independent `claude_hook` key uses:
 
 - `NOT_INSTALLED`: the hook script is absent.
 - `AVAILABLE`: the hook script exists but is not registered in settings.
