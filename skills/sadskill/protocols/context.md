@@ -13,7 +13,7 @@ The `sadskill` workflow interprets the active conversation context before scanni
 When resolving conflicting signals, enforce this strict order of precedence:
 
 1. **Host Safety Guardrails & Absolute Permissions**:
-   - Host tool limits, read-only sandboxes, and safety hooks (e.g. `scripts/git-guardrail.sh`) strictly supersede any user instruction.
+   - Host tool limits, read-only sandboxes, and safety hooks (e.g. `hooks/git-guardrail.sh` in the installed skill) strictly supersede any user instruction.
 2. **Latest Explicit User Instruction**:
    - The user's newest explicit directive in the active conversation always overrides older preferences, previous conversational turns, and stale `.sad/` memory notes.
 3. **Active Conversation Clarifications & Decisions**:
