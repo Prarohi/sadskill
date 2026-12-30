@@ -96,13 +96,32 @@ def redact_memory_payload(payload, event_type: str, *, allow_design_token_label:
     return payload
 
 
-def find_project_root(start_path: Path = None) -> Path:
-    current = (start_path or Path.cwd()).absolute()
+def find_project_root(start_path: Path = None, *, require_marker: bool = False) -> Path:
+    start = (start_path or Path.cwd()).absolute()
+    current = start
+    home = Path.home().absolute() if require_marker else None
+    # Resolve only to identify the home boundary (e.g. /var aliases on macOS),
+    # never to select a write root or relax descriptor-based no-follow checks.
+    try:
+        canonical_home = home.resolve() if home is not None else None
+    except (OSError, RuntimeError) as exc:
+        raise ValueError("cannot identify home boundary; pass --project-root explicitly") from exc
     while current != current.parent:
+        # The home directory is never an implicit project write target.
+        # Explicit roots can still select it intentionally.
+        if home is not None:
+            try:
+                at_home = current == home or current.resolve() == canonical_home
+            except (OSError, RuntimeError) as exc:
+                raise ValueError("cannot safely identify project boundary; pass --project-root explicitly") from exc
+            if at_home:
+                break
         if (current / ".sad").exists() or (current / "skills" / "sadskill").exists() or (current / ".git").exists():
             return current
         current = current.parent
-    return (start_path or Path.cwd()).absolute()
+    if require_marker:
+        raise ValueError("no project root marker found; pass --project-root explicitly to authorize a new project memory directory")
+    return start
 
 
 def get_git_commit(project_root: Path) -> str:
@@ -521,13 +540,27 @@ def append_event(
                 os.close(events_fd)
 
 
+def _valid_event_object(record) -> bool:
+    return isinstance(record, dict) and isinstance(record.get("payload"), dict)
+
+
+def _warn_skipped_memory_entries(count: int, *, compacting: bool = False) -> None:
+    if count:
+        impact = "Compaction did not remove skipped sources." if compacting else "Results may be incomplete."
+        # Never include untrusted filenames, exception text or record content.
+        print(f"WARNING: skipped {count} unreadable, unsafe, or malformed memory entries (files or archive rows). {impact}", file=sys.stderr)
+
+
 def list_events(project_root: Path) -> list:
     root = Path(project_root).absolute()
     records = []
     records_by_id = {}
+    skipped = 0
 
     def add_record(record):
-        if not isinstance(record, dict):
+        nonlocal skipped
+        if not _valid_event_object(record):
+            skipped += 1
             return
         event_id = record.get("event_id")
         if isinstance(event_id, (str, int)) and event_id:
@@ -546,7 +579,9 @@ def list_events(project_root: Path) -> list:
                 return []
             try:
                 pending_aliases = _pending_event_link_aliases(events_fd)
-                for archive_record in _read_archive_records(events_fd):
+                archive_records, archive_skipped = _read_archive_records(events_fd)
+                skipped += archive_skipped
+                for archive_record in archive_records:
                     add_record(archive_record)
                 for name in sorted(os.listdir(events_fd)):
                     if not name.endswith(".json"):
@@ -556,21 +591,24 @@ def list_events(project_root: Path) -> list:
                     except (OSError, UnicodeError, ValueError):
                         # Untrusted symlinks, special files and malformed records
                         # are ignored; they are never read through their targets.
+                        skipped += 1
                         continue
             finally:
                 os.close(events_fd)
     except FileNotFoundError:
         return []
+    _warn_skipped_memory_entries(skipped)
     records.sort(key=lambda record: (str(record.get("timestamp", "")), str(record.get("event_id", ""))))
     return records
 
 
-def _read_archive_records(events_fd: int, *, strict: bool = False) -> list[dict]:
+def _read_archive_records(events_fd: int, *, strict: bool = False) -> tuple[list[dict], int]:
     records = []
+    skipped = 0
     try:
         archive_fd = _open_directory_at(events_fd, "archive")
     except FileNotFoundError:
-        return records
+        return records, skipped
     try:
         for name in sorted(os.listdir(archive_fd)):
             if not name.startswith("events-") or not name.endswith(".jsonl"):
@@ -580,8 +618,9 @@ def _read_archive_records(events_fd: int, *, strict: bool = False) -> list[dict]
             except (OSError, UnicodeError) as exc:
                 if strict:
                     raise OSError(
-                        f"refusing compaction: archive {name} is unreadable"
+                        "refusing compaction: archive is unreadable"
                     ) from exc
+                skipped += 1
                 continue
             for line_number, line in enumerate(text.splitlines(), 1):
                 if not line:
@@ -591,18 +630,21 @@ def _read_archive_records(events_fd: int, *, strict: bool = False) -> list[dict]
                 except (TypeError, ValueError) as exc:
                     if strict:
                         raise OSError(
-                            f"refusing compaction: archive {name} has malformed JSON at line {line_number}"
+                            f"refusing compaction: archive has malformed JSON at line {line_number}"
                         ) from exc
+                    skipped += 1
                     continue
-                if isinstance(record, dict):
+                if _valid_event_object(record):
                     records.append(record)
                 elif strict:
                     raise OSError(
-                        f"refusing compaction: archive {name} has a non-object record at line {line_number}"
+                        f"refusing compaction: archive has a malformed event object at line {line_number}"
                     )
+                else:
+                    skipped += 1
     finally:
         os.close(archive_fd)
-    return records
+    return records, skipped
 
 
 def _validate_archive_append_target(archive_fd: int, archive_name: str) -> tuple[str, bool]:
@@ -624,15 +666,15 @@ def _validate_archive_append_target(archive_fd: int, archive_name: str) -> tuple
             record = json.loads(payload)
         except (TypeError, ValueError) as exc:
             raise OSError(
-                f"refusing compaction: archive {archive_name} has malformed JSON at line {index + 1}"
+                f"refusing compaction: archive has malformed JSON at line {index + 1}"
             ) from exc
-        if not isinstance(record, dict):
+        if not _valid_event_object(record):
             raise OSError(
-                f"refusing compaction: archive {archive_name} has a non-object record at line {index + 1}"
+                f"refusing compaction: archive has a malformed event object at line {index + 1}"
             )
         if index < len(lines) - 1 and not line.endswith(("\n", "\r")):
             raise OSError(
-                f"refusing compaction: archive {archive_name} has an incomplete record before line {index + 2}"
+                f"refusing compaction: archive has an incomplete record before line {index + 2}"
             )
     return text, needs_separator
 
@@ -879,17 +921,20 @@ def build_corpus(project_root: Path) -> list[dict]:
     return corpus
 
 
+def _redact_export_record(raw: dict, event_type: str):
+    """Redact a copy at the CLI/export boundary, including imported records."""
+    # Preserve a legitimate design-token label, but not nested credentials.
+    if isinstance(raw.get("payload"), dict):
+        safe = redact_memory_payload({k: v for k, v in raw.items() if k != "payload"}, event_type, allow_design_token_label=False)
+        safe["payload"] = redact_memory_payload(raw["payload"], event_type)
+        return safe
+    return redact_memory_payload(raw, event_type, allow_design_token_label=False)
+
+
 def _search_result(score, doc):
     """Single export boundary for Markdown and JSON, including legacy records."""
     result = {key: _redact_secret_text(doc[key]) for key in ("type", "title", "task_id", "summary", "timestamp", "base_commit", "source")}
-    raw = doc["raw"]
-    # Preserve a legitimate design-token label, but not nested credentials.
-    if isinstance(raw.get("payload"), dict):
-        safe = redact_memory_payload({k: v for k, v in raw.items() if k != "payload"}, doc["type"], allow_design_token_label=False)
-        safe["payload"] = redact_memory_payload(raw["payload"], doc["type"])
-    else:
-        safe = redact_memory_payload(raw, doc["type"], allow_design_token_label=False)
-    return result | {"score": score, "raw": safe}
+    return result | {"score": score, "raw": _redact_export_record(doc["raw"], doc["type"])}
 
 
 def search_memory(project_root: Path, query: str, top_k: int = 3, task_id: str | None = None) -> list[dict]:
@@ -989,18 +1034,22 @@ def compact_memory(project_root: Path, keep_latest: int = 10) -> int:
                         name for name in os.listdir(events_fd) if name.endswith(".json")
                     )
                     archived_by_id = {}
-                    for record in _read_archive_records(events_fd, strict=True):
+                    archive_records, _ = _read_archive_records(events_fd, strict=True)
+                    for record in archive_records:
                         archived_by_id[_event_identity(record)] = record
 
                     to_archive = set(event_files[:-keep_latest] if keep_latest else event_files)
                     pending_by_id = {}
                     sources_to_remove = []
+                    skipped = 0
                     for event_name in event_files:
                         try:
                             record = json.loads(_read_text_at(events_fd, event_name))
                         except (OSError, UnicodeError, ValueError):
+                            skipped += 1
                             continue
-                        if not isinstance(record, dict):
+                        if not _valid_event_object(record):
+                            skipped += 1
                             continue
                         identity = _event_identity(record)
                         existing = archived_by_id.get(identity, pending_by_id.get(identity))
@@ -1045,6 +1094,7 @@ def compact_memory(project_root: Path, keep_latest: int = 10) -> int:
                             continue
                     if removed_any:
                         _fsync_directory_fd(events_fd)
+                    _warn_skipped_memory_entries(skipped, compacting=True)
                     return archived_count
             finally:
                 os.close(events_fd)
@@ -1087,7 +1137,8 @@ def main():
 
     args = parser.parse_args()
     try:
-        root = Path(args.project_root).absolute() if args.project_root else find_project_root()
+        root = (Path(args.project_root).absolute() if args.project_root
+                else find_project_root(require_marker=args.subcommand in ("append-event", "compact")))
 
         if args.subcommand == "append-event":
             try:
@@ -1102,13 +1153,14 @@ def main():
             print(f"Event recorded: {Path('.sad') / 'events' / out_file.name}")
 
         elif args.subcommand == "list-events":
-            events = list_events(root)
+            events = [_redact_export_record(event, _memory_text(event.get("type")))
+                      for event in list_events(root)]
             if args.json:
                 print(json.dumps(events, indent=2))
             else:
                 print(f"Total events recorded in {root / '.sad' / 'events'}: {len(events)}")
                 for ev in events:
-                    print(f"  [{ev.get('timestamp')}] ({ev.get('type')}) {ev.get('task_id')}: {ev.get('payload', {}).get('title', '')}")
+                    print(f"  [{_one_line(ev.get('timestamp'))}] ({_one_line(ev.get('type'))}) {_one_line(ev.get('task_id'))}: {_one_line(ev['payload'].get('title', ''))}")
 
         elif args.subcommand in ("search", "resume"):
             matches = (search_memory(root, args.query, top_k=args.top_k, task_id=args.task)

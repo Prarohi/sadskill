@@ -83,6 +83,177 @@ class ConcurrentMemoryTests(unittest.TestCase):
             self.assertEqual(len(files), 1)
             self.assertEqual(result.stdout.strip(), f"Event recorded: .sad/events/{files[0].name}")
 
+    def test_cli_append_requires_marker_or_explicit_project_root(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp)
+            project = home / "unmarked"
+            project.mkdir()
+            subdir = project / "nested"
+            subdir.mkdir()
+            program = Path(__file__).resolve().parents[1] / "scripts/sad_memory.py"
+            args = [sys.executable, str(program), "append-event", "--type", "custom",
+                    "--payload", '{"title":"scoped project"}']
+            env = dict(os.environ, HOME=str(home))
+            for cwd in (home, project, subdir):
+                result = subprocess.run(args, cwd=cwd, env=env,
+                                        capture_output=True, text=True, timeout=10)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("no project root marker found", result.stderr)
+                self.assertFalse((cwd / ".sad").exists())
+            self.assertFalse((home / ".sad").exists())
+            result = subprocess.run(args + ["--project-root", "."], cwd=project, env=env,
+                                    capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            result = subprocess.run(args, cwd=subdir, env=env,
+                                    capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(len(list_events(project)), 2)
+            self.assertFalse((subdir / ".sad").exists())
+            self.assertFalse((home / ".sad").exists())
+            # A recognized Git marker still supports first-write discovery.
+            git_project = home / "git-project"
+            git_project.mkdir()
+            (git_project / ".git").mkdir()
+            (git_project / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
+            result = subprocess.run(args, cwd=git_project, env=env,
+                                    capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(len(list_events(git_project)), 1)
+            # Even a preexisting memory marker at HOME needs explicit scope.
+            (home / ".sad").mkdir()
+            result = subprocess.run(args, cwd=home, env=env,
+                                    capture_output=True, text=True, timeout=10)
+            self.assertNotEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(list_events(home), [])
+            result = subprocess.run(args + ["--project-root", "."], cwd=home, env=env,
+                                    capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(len(list_events(home)), 1)
+            # An aliased HOME must be treated as the same boundary, including
+            # cwd nested beneath the real HOME path and mutating compaction.
+            with tempfile.TemporaryDirectory() as alias_temp:
+                alias = Path(alias_temp) / "home-alias"
+                alias.symlink_to(home, target_is_directory=True)
+                alias_env = dict(env, HOME=str(alias))
+                result = subprocess.run(args, cwd=home, env=alias_env,
+                                        capture_output=True, text=True, timeout=10)
+                self.assertNotEqual(result.returncode, 0, result.stderr)
+                compact_args = [sys.executable, str(program), "compact", "--keep-latest", "0"]
+                for current_env in (env, alias_env):
+                    result = subprocess.run(compact_args, cwd=home, env=current_env,
+                                            capture_output=True, text=True, timeout=10)
+                    self.assertNotEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(len(list((home / ".sad/events").glob("*.json"))), 1)
+                result = subprocess.run(compact_args + ["--project-root", "."], cwd=home, env=alias_env,
+                                        capture_output=True, text=True, timeout=10)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(len(list((home / ".sad/events").glob("*.json"))), 0)
+                self.assertEqual(len(list_events(home)), 1)
+                # An ordinary nested marked project still discovers and compacts.
+                result = subprocess.run(compact_args, cwd=subdir, env=alias_env,
+                                        capture_output=True, text=True, timeout=10)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(len(list_events(project)), 2)
+
+    def test_cli_warns_once_about_bad_live_and_archive_entries(self):
+        valid = append_event(self.root, "checkpoint", {"title": "safe checkpoint"},
+                             task_id="TASK")
+        events = valid.parent
+        archive = events / "archive"
+        archive.mkdir()
+        (events / "private-name-bad.json").write_text("{private-content", encoding="utf-8")
+        (events / "nonobject.json").write_text("[]", encoding="utf-8")
+        (events / "bad-payload.json").write_text('{"payload":[]}', encoding="utf-8")
+        outside = self.root / "private-target.json"
+        outside.write_text('{"payload":{"title":"private-content"}}', encoding="utf-8")
+        (events / "private-link.json").symlink_to(outside)
+        os.link(outside, events / "hard-link.json")
+        archive_path = archive / "events-private-name.jsonl"
+        archived = {"event_id": "old", "timestamp": "2025-01-01T00:00:00Z",
+                    "type": "custom", "task_id": "TASK", "payload": {"title": "safe archive"}}
+        archive_path.write_text(json.dumps(archived) + '\n{private-content\n[]\n{"payload":[]}\n',
+                                encoding="utf-8")
+        (archive / "events-private-link.jsonl").symlink_to(outside)
+        old_bytes = archive_path.read_bytes()
+        before = set(events.iterdir())
+        program = Path(__file__).resolve().parents[1] / "scripts/sad_memory.py"
+        for cmd, expected_count in (
+            (["list-events", "--json"], 2),
+            (["search", "--query", "safe", "--format", "json"], 2),
+            (["resume", "--task", "TASK", "--format", "json"], 1),
+        ):
+            with self.subTest(cmd=cmd):
+                result = subprocess.run([sys.executable, str(program), *cmd,
+                                         "--project-root", str(self.root)],
+                                        capture_output=True, text=True, timeout=10)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(len(json.loads(result.stdout)), expected_count)
+                self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
+                self.assertIn("skipped 9 unreadable, unsafe, or malformed memory entries", result.stderr)
+                self.assertIn("Results may be incomplete.", result.stderr)
+                self.assertNotIn("private-", result.stderr)
+                self.assertNotIn("private-content", result.stdout)
+        self.assertEqual(set(events.iterdir()), before)
+        self.assertEqual(archive_path.read_bytes(), old_bytes)
+        self.assertEqual(outside.read_text(), '{"payload":{"title":"private-content"}}')
+
+    def test_cli_list_events_redacts_imported_records_without_writing(self):
+        live = append_event(self.root, "design_token", {"token": "accent-sage", "value": "#6EA291"})
+        record = json.loads(live.read_text())
+        fake = "ghp_" + "x" * 35
+        record["_redacted"] = True
+        record["actor"] = f"Bearer {fake}"
+        record["api_key"] = "fake-outer-secret"
+        record["payload"].update(title=f"password={fake}", apiKey="fake-inner-secret")
+        live.write_text(json.dumps(record), encoding="utf-8")
+        archive = live.parent / "archive"
+        archive.mkdir()
+        archived = archive / "events-2025-01.jsonl"
+        archived.write_text(json.dumps({**record, "event_id": "archived"}) + "\n", encoding="utf-8")
+        expected = {path: path.read_bytes() for path in (live, archived)}
+        program = Path(__file__).resolve().parents[1] / "scripts/sad_memory.py"
+        for flags in (["--json"], []):
+            result = subprocess.run([sys.executable, str(program), "list-events", *flags,
+                                     "--project-root", str(self.root)], capture_output=True,
+                                    text=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stderr, "")
+            for secret in (fake, "fake-outer-secret", "fake-inner-secret"):
+                self.assertNotIn(secret, result.stdout)
+            self.assertIn("[REDACTED_SECRET]", result.stdout)
+            if flags:
+                safe = json.loads(result.stdout)
+                self.assertEqual(len(safe), 2)
+                for entry in safe:
+                    self.assertEqual(entry["payload"]["token"], "accent-sage")
+                    self.assertEqual(entry["payload"]["value"], "#6EA291")
+        self.assertEqual({path: path.read_bytes() for path in expected}, expected)
+        self.assertIn(fake, json.dumps(list_events(self.root)))
+
+    def test_compaction_warns_and_keeps_invalid_live_sources(self):
+        valid = append_event(self.root, "custom", {"title": "archive good"})
+        invalid = {
+            valid.parent / "bad.json": "{broken",
+            valid.parent / "nonobject.json": "[]",
+            valid.parent / "bad-payload.json": '{"payload":[]}',
+        }
+        for path, content in invalid.items():
+            path.write_text(content, encoding="utf-8")
+        program = Path(__file__).resolve().parents[1] / "scripts/sad_memory.py"
+        result = subprocess.run([sys.executable, str(program), "compact", "--keep-latest", "0",
+                                 "--project-root", str(self.root)], capture_output=True,
+                                text=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("1 events archived", result.stdout)
+        self.assertEqual(len(result.stderr.splitlines()), 1)
+        self.assertIn("skipped 3", result.stderr)
+        self.assertIn("Compaction did not remove skipped sources.", result.stderr)
+        self.assertFalse(valid.exists())
+        for path, content in invalid.items():
+            self.assertEqual(path.read_text(encoding="utf-8"), content)
+        self.assertEqual([record["payload"]["title"] for record in list_events(self.root)],
+                         ["archive good"])
+
     def test_single_event_recording(self):
         out = append_event(
             self.root,
@@ -596,7 +767,7 @@ class ConcurrentMemoryTests(unittest.TestCase):
         old_archive = archive_dir / "events-2025-12.jsonl"
         old_archive.write_text('{"event_id":"broken"', encoding="utf-8")
 
-        with self.assertRaisesRegex(OSError, "events-2025-12.jsonl has malformed JSON"):
+        with self.assertRaisesRegex(OSError, "archive has malformed JSON"):
             compact_memory(self.root, keep_latest=0)
 
         self.assertEqual(old_archive.read_text(encoding="utf-8"), '{"event_id":"broken"')
