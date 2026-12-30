@@ -198,6 +198,13 @@ class MemorySearchTests(unittest.TestCase):
             self.assertIn("[REDACTED_SECRET]", json.dumps(results))
         self.assertIn(fake, path.read_text(), "read-only search must not mutate the event")
 
+    def test_unpaired_surrogate_in_json_record_cannot_break_utf8_context(self):
+        sad_memory.append_event(self.test_dir, "custom", {"title": "Malformed text", "summary": "checkpoint " + chr(0xD800)}, task_id="OLD")
+        matches = sad_memory.search_memory(self.test_dir, "checkpoint")
+        output = sad_memory.format_memory_context(matches)
+        self.assertIn("checkpoint", output)
+        self.assertLessEqual(len(output.encode("utf-8")), sad_memory.DEFAULT_CONTEXT_BYTES)
+
     def test_memory_compaction(self):
         # Generate 15 events
         for i in range(15):

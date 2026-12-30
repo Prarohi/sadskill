@@ -927,7 +927,10 @@ def _clip_utf8(text: str, limit: int) -> str:
 
 def _one_line(value) -> str:
     text = _redact_secret_text(_memory_text(value))
-    text = "".join(char if unicodedata.category(char) != "Cc" else " " for char in text)
+    # Unpaired UTF-16 surrogates can survive JSON escaping in old/manual
+    # events but cannot be encoded to UTF-8. Never let one record poison a
+    # bounded context response; replace invalid/control code points here.
+    text = "".join(char if unicodedata.category(char) not in ("Cc", "Cs") else " " for char in text)
     return " ".join(text.split())
 
 
