@@ -54,10 +54,14 @@ a hyphenated, non-package directory.
 ./bin/sad --help
 ./bin/sad doctor
 ./bin/sad verify --all
+./bin/sad memory search --project-root . --query "auth rotation" --top-k 3 --max-context-bytes 2400
+./bin/sad memory resume --project-root . --task ISSUE-123
 ./bin/sad guard 'git reset --hard HEAD~1'
 ./bin/sad bench --provider mock --condition sadskill --task C1-01
 ./bin/sad bench --provider codex --condition sadskill --task C1-01
 ```
+
+**Memory context:** Search uses local Unicode-aware lexical matching, defaults to a bounded 2,400-byte Markdown excerpt, and does not write files. Exact-task resume reads the latest saved checkpoint, even after compaction. Full JSON is opt-in diagnostic output, not a prompt budget. The byte cap is not a model-token measurement. See the [memory protocol](../skills/sadskill/protocols/memory.md).
 
 **Critical benchmark limitation:** `--provider mock` deliberately creates
 simulated fixture solutions. They are **not actual model tests** and carry no
