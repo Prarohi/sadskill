@@ -50,6 +50,13 @@ DOCS = {
     "postgres": ["https://www.postgresql.org/docs/current/", "https://www.postgresql.org/support/versioning/"],
 }
 
+_SAFE_PRERELEASE_RE = re.compile(
+    r"(?<=[0-9])(?:-(?:alpha|beta|rc|canary|next|dev|pre|nightly)(?:\.[0-9]+)*"
+    r"|\.?[ab][0-9]+|\.?rc[0-9]+|\.(?:dev|post)[0-9]+)",
+    re.IGNORECASE,
+)
+_PEP508_REQ_RE = re.compile(r"^([A-Za-z0-9][A-Za-z0-9_.-]*)(?:\s*\[[^\]]*\])?\s*(.*)$")
+
 
 def safe_spec(value):
     # Require version-comparator syntax. Never emit URLs, paths, tokens, arbitrary
@@ -57,11 +64,21 @@ def safe_spec(value):
     if isinstance(value, dict):
         if any(k in value for k in ("git", "path", "registry", "branch", "rev", "tag")):
             return "NON_REGISTRY_SPEC_REDACTED"
+        if value.get("workspace") is True and "version" not in value:
+            return "WORKSPACE_INHERITED"
         value = value.get("version")
     if not isinstance(value, str) or len(value) > 60:
         return "UNKNOWN_OR_REDACTED"
-    if re.fullmatch(r"[0-9xX*~^<>=!.,|+ -]+", value) and re.search(r"[0-9xX*]", value):
-        return value.strip()
+    cleaned = value.strip()
+    if not cleaned:
+        return "UNSPECIFIED"
+    # + introduces unrestricted SemVer/PEP 440 build/local metadata,
+    # including all-numeric identifiers that may be private.
+    if "+" in cleaned:
+        return "NONSTANDARD_SPEC_REDACTED"
+    normalized = _SAFE_PRERELEASE_RE.sub("", cleaned)
+    if re.fullmatch(r"[0-9xX*~^<>=!.,|+ -]+", normalized) and re.search(r"[0-9xX*]", normalized):
+        return cleaned
     return "NONSTANDARD_SPEC_REDACTED"
 
 
@@ -92,11 +109,60 @@ def safe_read(root, name):
         raise ValueError("manifest unavailable or unsafe") from exc
 
 
-def dependencies(mapping, known):
+def dependencies(mapping, known, workspace_deps=None):
     if not isinstance(mapping, dict):
         return {}, 0
-    return ({k: safe_spec(v) for k, v in sorted(mapping.items()) if k in known},
-            sum(k not in known for k in mapping))
+    workspace_deps = workspace_deps if isinstance(workspace_deps, dict) else {}
+    resolved = {}
+    hidden = 0
+    for k, v in sorted(mapping.items()):
+        if k not in known:
+            hidden += 1
+            continue
+        if isinstance(v, dict) and v.get("workspace") is True and "version" not in v and k in workspace_deps:
+            resolved[k] = safe_spec(workspace_deps[k])
+        else:
+            resolved[k] = safe_spec(v)
+    return resolved, hidden
+
+
+def _record_constraint(found, pkg, value):
+    """Keep a stable string schema without silently choosing among distinct specs."""
+    if pkg in found and found[pkg] != value:
+        found[pkg] = "MULTIPLE_DECLARED_CONSTRAINTS"
+    else:
+        found[pkg] = value
+
+
+def _parse_pep508_list(items, known):
+    found = {}
+    hidden = 0
+    if not isinstance(items, list):
+        return found, hidden
+    for raw_item in items:
+        if not isinstance(raw_item, str):
+            continue
+        no_marker = raw_item.split(";", 1)[0].strip()
+        if not no_marker:
+            continue
+        if "@" in no_marker:
+            head = no_marker.split("@", 1)[0].strip()
+            match = _PEP508_REQ_RE.match(head)
+            if match:
+                pkg = re.sub(r"[-_.]+", "-", match.group(1)).lower()
+                if pkg in known:
+                    _record_constraint(found, pkg, "NON_REGISTRY_SPEC_REDACTED")
+                    continue
+            hidden += 1
+            continue
+        match = _PEP508_REQ_RE.match(no_marker)
+        if match:
+            pkg = re.sub(r"[-_.]+", "-", match.group(1)).lower()
+            if pkg in known:
+                _record_constraint(found, pkg, safe_spec(match.group(2)))
+                continue
+        hidden += 1
+    return found, hidden
 
 
 def inventory(root):
@@ -131,21 +197,47 @@ def inventory(root):
                     hidden += count
                 runtime = safe_spec((data.get("engines") or {}).get("node")) if isinstance(data.get("engines"), dict) else "UNKNOWN_OR_REDACTED"
             elif key == "rust":
+                workspace = data.get("workspace") if isinstance(data.get("workspace"), dict) else {}
+                ws_deps = workspace.get("dependencies") if isinstance(workspace.get("dependencies"), dict) else {}
                 for field in ("dependencies", "dev-dependencies", "build-dependencies"):
-                    values, count = dependencies(data.get(field), known)
+                    values, count = dependencies(data.get(field), known, workspace_deps=ws_deps)
                     found[field] = values
                     hidden += count
-                runtime = safe_spec((data.get("package") or {}).get("rust-version")) if isinstance(data.get("package"), dict) else "UNKNOWN_OR_REDACTED"
+                if ws_deps:
+                    values, count = dependencies(ws_deps, known)
+                    found["workspace.dependencies"] = values
+                    hidden += count
+                pkg_section = data.get("package") if isinstance(data.get("package"), dict) else {}
+                ws_pkg = workspace.get("package") if isinstance(workspace.get("package"), dict) else {}
+                rust_ver = pkg_section.get("rust-version")
+                if rust_ver is None or (isinstance(rust_ver, dict) and rust_ver.get("workspace") is True):
+                    rust_ver = ws_pkg.get("rust-version", rust_ver)
+                runtime = safe_spec(rust_ver)
             else:
                 project = data.get("project") if isinstance(data.get("project"), dict) else {}
-                vals = project.get("dependencies", [])
-                found["dependencies"] = {}
-                for v in vals if isinstance(vals, list) else []:
-                    match = re.match(r"^([A-Za-z0-9_.-]+)\s*(.*)$", v) if isinstance(v, str) else None
-                    if match and match.group(1).lower() in known:
-                        found["dependencies"][match.group(1).lower()] = safe_spec(match.group(2))
-                    else:
-                        hidden += 1
+                deps, count = _parse_pep508_list(project.get("dependencies", []), known)
+                found["dependencies"] = deps
+                hidden += count
+                opt_deps = project.get("optional-dependencies")
+                if isinstance(opt_deps, dict):
+                    opt_found = {}
+                    for group_items in opt_deps.values():
+                        g_deps, g_hidden = _parse_pep508_list(group_items, known)
+                        for pkg, value in g_deps.items():
+                            _record_constraint(opt_found, pkg, value)
+                        hidden += g_hidden
+                    if opt_found:
+                        found["optional-dependencies"] = dict(sorted(opt_found.items()))
+                dep_groups = data.get("dependency-groups")
+                if isinstance(dep_groups, dict):
+                    grp_found = {}
+                    for group_items in dep_groups.values():
+                        g_deps, g_hidden = _parse_pep508_list(group_items, known)
+                        for pkg, value in g_deps.items():
+                            _record_constraint(grp_found, pkg, value)
+                        hidden += g_hidden
+                    if grp_found:
+                        found["dependency-groups"] = dict(sorted(grp_found.items()))
                 runtime = safe_spec(project.get("requires-python"))
             result["ecosystems"][key] = {"manifest": name, "declared": found,
                                          "other_dependency_count": hidden, "runtime_constraint": runtime}
@@ -163,7 +255,7 @@ def inventory(root):
     if any(p.startswith("supabase/") for p in result["config_markers"]):
         stack.update(("supabase", "postgres"))
     result["official_doc_anchors"] = {k: DOCS[k] for k in sorted(stack)}
-    result["note"] = "Review each relevant official release/advisory and compatibility path; this inventory never upgrades anything."
+    result["note"] = "Review each relevant official release/advisory and compatibility path; MULTIPLE_DECLARED_CONSTRAINTS signals distinct declarations to inspect locally; this inventory never upgrades anything."
     return result
 
 
