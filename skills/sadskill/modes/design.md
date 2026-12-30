@@ -33,8 +33,8 @@ Design mode crafts accessible, production-grade, and brand-adaptive user interfa
 ### Phase 1: Brand & Design Memory Discovery
 1. **Inspect Existing Tokens**:
    - Check `tailwind.config.*`, CSS custom properties (`:root`), font declarations, and component primitives.
-2. **Audit Project Design Memory (`.sad/design-memory.md`)**:
-   - Review past approved colors, font choices, component rules, and rejected visual anti-patterns.
+2. **Retrieve Relevant Project Design Memory**:
+   - Follow [protocols/memory.md](../protocols/memory.md): retrieve a bounded, task-specific excerpt of approved colors, typography, component rules and rejected patterns. If the companion CLI is unavailable, inspect only relevant headings in `.sad/design-memory.md`. Do not load the whole file by default; validate remembered decisions against current source and user instructions.
 3. **Workstation Profile (`~/.sadskill/profile.md`)**:
    - Apply any personal designer preferences if present.
 4. **External Research (When Authorized)**:
