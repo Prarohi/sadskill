@@ -157,7 +157,10 @@ def main():
     query.add_argument("--source", help="Inspect a pinned upstream inventory")
     query.add_argument("--check", action="store_true")
     parser.add_argument("--compact", action="store_true", help="For invocation or route: emit only local execution metadata, omit optional upstream inventory")
+    parser.add_argument("--omit-task", action="store_true", help="With --compact --invocation: omit the original task text from routing metadata")
     args = parser.parse_args()
+    if args.omit_task and (not args.compact or args.invocation is None):
+        parser.error("--omit-task requires --compact --invocation")
     try:
         commands, catalog = load_data()
         sources = validate(commands, catalog)
@@ -185,6 +188,8 @@ def main():
                     result.update(mode=r["mode"], local_fallback=r["reference"])
             elif args.route:
                 result = {k: result[k] for k in ("route", "mode", "goal", "local_fallback", "requires_external_skill")}
+            if args.omit_task:
+                result.pop("task", None)
         print(json.dumps(result, ensure_ascii=False, separators=(",", ":")) if args.compact else json.dumps(result, ensure_ascii=False, indent=2))
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         print(f"Skill router refused: {exc}", file=sys.stderr)
