@@ -37,6 +37,96 @@ class StackInventoryTests(unittest.TestCase):
             self.assertNotIn("customer", json.dumps(result))
             self.assertEqual(before, {f.name: f.read_bytes() for f in p.iterdir() if f.is_file()})
 
+    def test_pep508_extras_markers_optional_and_dependency_groups(self):
+        with tempfile.TemporaryDirectory() as temp:
+            p = Path(temp)
+            (p / "pyproject.toml").write_text(
+                '[project]\n'
+                'name = "demo"\n'
+                'requires-python = ">=3.11"\n'
+                'dependencies = [\n'
+                '  "fastapi[standard]>=0.115.0",\n'
+                '  "uvicorn[standard]>=0.30.0",\n'
+                '  "psycopg[binary]>=3.2.0",\n'
+                '  "pydantic>=2.0.0a1,<3.0; python_version >= \'3.10\'",\n'
+                '  "SQLAlchemy",\n'
+                '  "django[argon2] @ https://token@private.example/django.whl",\n'
+                ']\n'
+                '[project.optional-dependencies]\n'
+                'dev = ["pytest>=8.0", "internal-secret-helper>=1.0"]\n'
+                '[dependency-groups]\n'
+                'test = [{include-group = "dev"}, "pytest>=8.3"]\n',
+                encoding="utf-8",
+            )
+            result = inventory.inventory(p)
+            py = result["ecosystems"]["python"]
+            deps = py["declared"]["dependencies"]
+            self.assertEqual(deps["fastapi"], ">=0.115.0")
+            self.assertEqual(deps["uvicorn"], ">=0.30.0")
+            self.assertEqual(deps["psycopg"], ">=3.2.0")
+            self.assertEqual(deps["pydantic"], ">=2.0.0a1,<3.0")
+            self.assertEqual(deps["sqlalchemy"], "UNSPECIFIED")
+            self.assertEqual(deps["django"], "NON_REGISTRY_SPEC_REDACTED")
+            self.assertEqual(py["declared"]["optional-dependencies"]["pytest"], ">=8.0")
+            self.assertEqual(py["declared"]["dependency-groups"]["pytest"], ">=8.3")
+            self.assertEqual(py["other_dependency_count"], 1)
+            self.assertIn("postgres", result["official_doc_anchors"])
+            serialized = json.dumps(result).lower()
+            self.assertNotIn("token", serialized)
+            self.assertNotIn("private.example", serialized)
+            self.assertNotIn("internal-secret-helper", serialized)
+
+    def test_cargo_workspace_dependencies_and_inheritance(self):
+        with tempfile.TemporaryDirectory() as temp:
+            p = Path(temp)
+            (p / "Cargo.toml").write_text(
+                '[workspace]\n'
+                'members = ["crates/api"]\n'
+                '[workspace.package]\n'
+                'rust-version = "1.82"\n'
+                '[workspace.dependencies]\n'
+                'tokio = { version = "1.40", features = ["full"] }\n'
+                'sqlx = "0.8"\n'
+                'reqwest = { git = "https://secret@example.com/reqwest.git" }\n'
+                '[dependencies]\n'
+                'tokio = { workspace = true }\n'
+                'axum = { workspace = true }\n'
+                'reqwest = { workspace = true }\n',
+                encoding="utf-8",
+            )
+            result = inventory.inventory(p)
+            rust = result["ecosystems"]["rust"]
+            self.assertEqual(rust["runtime_constraint"], "1.82")
+            self.assertEqual(rust["declared"]["dependencies"]["tokio"], "1.40")
+            self.assertEqual(rust["declared"]["dependencies"]["axum"], "WORKSPACE_INHERITED")
+            self.assertEqual(rust["declared"]["dependencies"]["reqwest"], "NON_REGISTRY_SPEC_REDACTED")
+            self.assertEqual(rust["declared"]["workspace.dependencies"]["sqlx"], "0.8")
+            self.assertIn("postgres", result["official_doc_anchors"])
+            self.assertNotIn("secret", json.dumps(result).lower())
+
+    def test_semver_prereleases_allowed_but_arbitrary_tags_redacted(self):
+        with tempfile.TemporaryDirectory() as temp:
+            p = Path(temp)
+            (p / "package.json").write_text(json.dumps({
+                "dependencies": {
+                    "react": "^19.0.0-rc.1",
+                    "next": "15.2.0-canary.10",
+                    "tailwindcss": "^4.0.0-beta.5",
+                    "vite": "6.0.0-secret-token",
+                    "hono": "4.0.0+internalbuild",
+                }
+            }), encoding="utf-8")
+            result = inventory.inventory(p)
+            deps = result["ecosystems"]["javascript"]["declared"]["dependencies"]
+            self.assertEqual(deps["react"], "^19.0.0-rc.1")
+            self.assertEqual(deps["next"], "15.2.0-canary.10")
+            self.assertEqual(deps["tailwindcss"], "^4.0.0-beta.5")
+            self.assertEqual(deps["vite"], "NONSTANDARD_SPEC_REDACTED")
+            self.assertEqual(deps["hono"], "NONSTANDARD_SPEC_REDACTED")
+            serialized = json.dumps(result).lower()
+            self.assertNotIn("secret-token", serialized)
+            self.assertNotIn("internalbuild", serialized)
+
     def test_symlink_and_invalid_input(self):
         with tempfile.TemporaryDirectory() as temp:
             p = Path(temp)
