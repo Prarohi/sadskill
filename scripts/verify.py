@@ -52,6 +52,89 @@ def prepare_evidence_fixture(project_dir):
     return json.loads(context.stdout)
 
 
+def documented_router_entries(text: str) -> list[tuple[str, str]]:
+    """Read canonical names and contracts from the explicit routing table."""
+    header = "| Invocation after sadskill | Purpose | Execution contract |"
+    lines = text.splitlines()
+    starts = [i for i, line in enumerate(lines) if line.strip() == header]
+    if len(starts) != 1:
+        raise ValueError("expected exactly one command-router table")
+    i = starts[0] + 1
+    if i >= len(lines) or not re.fullmatch(r"\|(?:\s*:?-+:?\s*\|){3}", lines[i].strip()):
+        raise ValueError("missing command-router table separator")
+    entries = []
+    allowed = {"DERIVE", "REVIEW_ONLY", "PLAN_ONLY", "IMPLEMENT", "VERIFY_ONLY"}
+    for line in lines[i + 1:]:
+        if not line.strip().startswith("|"):
+            break
+        columns = line.strip().strip("|").split("|")
+        if len(columns) != 3 or any(not c.strip() for c in columns):
+            raise ValueError("malformed command-router row")
+        names = columns[0].strip().split(" / ")
+        contracts = columns[2].strip().split(";", 1)[0].split(" / ")
+        if any(contract not in allowed for contract in contracts):
+            raise ValueError(f"invalid documented execution contract for {names}")
+        if len(contracts) == 1:
+            contracts *= len(names)
+        if len(contracts) != len(names):
+            raise ValueError(f"ambiguous documented execution contracts for {names}")
+        for name, contract in zip(names, contracts):
+            if not re.fullmatch(r"[a-z0-9]+(?:[ -][a-z0-9]+)*", name):
+                raise ValueError(f"invalid documented command {name!r}")
+            entries.append((name, contract.lower()))
+    if not entries:
+        raise ValueError("empty command-router table")
+    return entries
+
+
+def first_party_markdown_documents(repo_root: Path, skill_dir: Path) -> list[Path]:
+    """Installed first-party guidance and host command adapters; vendor excerpts
+    keep their original upstream context and are validated by the vendor index.
+    """
+    files = {repo_root / "README.md", skill_dir / "SKILL.md"}
+    for directory in ("modes", "protocols", "checklists", "templates", "references", "agents"):
+        files.update((skill_dir / directory).rglob("*.md"))
+    files.update((repo_root / "commands").rglob("*.md"))
+    files.update(p for p in (skill_dir / "vendor" / "INDEX.md", skill_dir / "vendor" / "SOURCES.md") if p.is_file())
+    return sorted(files)
+
+
+def markdown_relative_link_failures(repo_root: Path, skill_dir: Path) -> list[tuple[str, str]]:
+    """Check real inline relative links without treating code examples as links."""
+    broken = []
+    pattern = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+    for doc in first_party_markdown_documents(repo_root, skill_dir):
+        if not doc.is_file() or doc.is_symlink():
+            broken.append((str(doc.relative_to(repo_root)), "missing or unsafe document"))
+            continue
+        package_root = skill_dir if doc.is_relative_to(skill_dir) else repo_root
+        if not doc.resolve().is_relative_to(package_root.resolve()):
+            broken.append((str(doc.relative_to(repo_root)), "document escapes package"))
+            continue
+        fence = None
+        for line in doc.read_text(encoding="utf-8").splitlines():
+            marker = re.match(r"^\s*(`{3,}|~{3,})", line)
+            if marker:
+                token = marker.group(1)
+                if fence is None:
+                    fence = token
+                elif token[0] == fence[0] and len(token) >= len(fence) and not line[marker.end():].strip():
+                    fence = None
+                continue
+            if fence:
+                continue
+            for _, url in pattern.findall(line):
+                if url.startswith(("http://", "https://", "mailto:", "#")):
+                    continue
+                clean_url = url.split("#", 1)[0]
+                if not clean_url:
+                    continue
+                target = (doc.parent / clean_url).resolve()
+                if not target.is_relative_to(package_root.resolve()) or not target.exists():
+                    broken.append((str(doc.relative_to(repo_root)), url))
+    return broken
+
+
 class VerificationSuite:
     def __init__(self):
         self.errors = []
@@ -111,6 +194,19 @@ class VerificationSuite:
 
         command_catalog = json.loads((SKILL_DIR / "references/commands.json").read_text())
         expected_commands += [c["native_command"] + ".md" for c in command_catalog["commands"]]
+        canonical = {c["command"]: c["contract"] for c in command_catalog["commands"]}
+        try:
+            entries = documented_router_entries((SKILL_DIR / "references/command-router.md").read_text(encoding="utf-8"))
+            documented = dict(entries)
+            names = [name for name, _ in entries]
+            missing = sorted(set(canonical) - set(documented))
+            extra = sorted(set(documented) - set(canonical))
+            duplicates = sorted({c for c in names if names.count(c) > 1})
+            mismatched = sorted(name for name in canonical.keys() & documented.keys() if canonical[name] != documented[name])
+            self.assert_true(not missing and not extra and not duplicates and not mismatched and len(canonical) == len(command_catalog["commands"]),
+                             f"Command-router table matches canonical inventory (missing: {missing}, extra: {extra}, duplicates: {duplicates}, contract mismatches: {mismatched})")
+        except (OSError, ValueError) as exc:
+            self.assert_true(False, f"Could not validate command-router table: {exc}")
         for host in ("codex", "claude"):
             actual = {p.name for p in (REPO_ROOT / "commands" / host).glob("*.md")}
             self.assert_true(actual == set(expected_commands), f"{host} exact command file set")
@@ -147,7 +243,7 @@ class VerificationSuite:
 
     def test_modes_and_protocols(self):
         print("\n--- Testing Modes, Protocols, Checklists & Templates ---")
-        expected_modes = ["plan.md", "design.md", "backend.md", "security.md", "analyze.md"]
+        expected_modes = ["plan.md", "design.md", "backend.md", "security.md", "analyze.md", "advice.md", "orchestrate.md", "rumble.md"]
         for mode in expected_modes:
             path = SKILL_DIR / "modes" / mode
             self.assert_true(path.exists(), f"Mode exists: modes/{mode}")
@@ -166,6 +262,7 @@ class VerificationSuite:
             "advice.md",
             "autonomy.md",
             "research.md",
+            "workflow.md",
         ]
         for proto in expected_protocols:
             path = SKILL_DIR / "protocols" / proto
@@ -597,45 +694,9 @@ class VerificationSuite:
             )
 
     def test_markdown_relative_links(self):
-        print("\n--- Testing All Markdown Relative Links ---")
-        link_pattern = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
-        broken = []
-
-        files_to_check = [
-            SKILL_DIR / "SKILL.md",
-            REPO_ROOT / "README.md",
-            SKILL_DIR / "modes" / "plan.md",
-            SKILL_DIR / "modes" / "design.md",
-            SKILL_DIR / "modes" / "backend.md",
-            SKILL_DIR / "modes" / "security.md",
-            SKILL_DIR / "modes" / "analyze.md",
-            SKILL_DIR / "protocols" / "context.md",
-            SKILL_DIR / "protocols" / "coverage.md",
-            SKILL_DIR / "protocols" / "advice.md",
-            SKILL_DIR / "protocols" / "autonomy.md",
-            SKILL_DIR / "protocols" / "research.md",
-            SKILL_DIR / "protocols" / "memory.md",
-        ]
-        files_to_check.extend(sorted((SKILL_DIR / "references").glob("*.md")))
-
-        for doc in files_to_check:
-            if not doc.exists():
-                continue
-            text = doc.read_text(encoding="utf-8")
-            for label, url in link_pattern.findall(text):
-                if url.startswith(("http://", "https://", "mailto:", "#")):
-                    continue
-                clean_url = url.split("#")[0]
-                if not clean_url:
-                    continue
-                resolved = (doc.parent / clean_url).resolve()
-                if not resolved.exists():
-                    broken.append((str(doc.relative_to(REPO_ROOT)), url))
-
-        self.assert_true(
-            len(broken) == 0,
-            f"All intra-document relative links resolve (broken: {broken})",
-        )
+        print("\n--- Testing First-Party Markdown Relative Links ---")
+        broken = markdown_relative_link_failures(REPO_ROOT, SKILL_DIR)
+        self.assert_true(not broken, f"All first-party installed/command Markdown relative links resolve (broken: {broken})")
 
     def test_sandbox_installer_and_safety(self):
         print("\n--- Testing Multi-Agent Sandbox Installation, Safety & Restore ---")
