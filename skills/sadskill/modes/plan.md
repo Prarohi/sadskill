@@ -33,9 +33,7 @@ Plan mode conducts **proportional, risk-aware upfront specification** and create
    - Extract intent, user constraints, and execution mode (`REVIEW_ONLY`, `PLAN_ONLY`, `IMPLEMENT`, `CONTINUE_UNTIL_DONE`) per [protocols/context.md](../protocols/context.md).
    - Check if current user instructions supersede older notes.
 2. **Examine Project Memory (`.sad/`)**:
-   - Read `.sad/history.md` for past milestones and dependencies.
-   - Read `.sad/decisions.md` to prevent violating established Architecture Decision Records (ADRs).
-   - Check `.sad/design-memory.md` to avoid previously rejected UI patterns.
+   - Retrieve relevant milestones, ADRs and design decisions with bounded queries or targeted Markdown sections, following [protocols/memory.md](../protocols/memory.md). Resume a known task using its exact checkpoint ID; verify current Git state and permissions. Avoid loading full memory files by default.
 3. **Scoped Codebase Scan**:
    - Identify package manifests (`package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`).
    - Locate primary entry points and existing module seams.

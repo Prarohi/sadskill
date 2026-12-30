@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """sadskill Persistent Project Memory & Concurrent Event Log (.sad/)
 Provides thread-safe and process-safe append-only event recording,
-zero-dependency BM25 semantic memory search, and historical compaction.
+zero-dependency multilingual BM25 lexical memory search, and historical compaction.
 """
 
 import argparse
@@ -17,6 +17,7 @@ import stat
 import subprocess
 import sys
 import time
+import unicodedata
 import uuid
 
 try:
@@ -95,13 +96,32 @@ def redact_memory_payload(payload, event_type: str, *, allow_design_token_label:
     return payload
 
 
-def find_project_root(start_path: Path = None) -> Path:
-    current = (start_path or Path.cwd()).absolute()
+def find_project_root(start_path: Path = None, *, require_marker: bool = False) -> Path:
+    start = (start_path or Path.cwd()).absolute()
+    current = start
+    home = Path.home().absolute() if require_marker else None
+    # Resolve only to identify the home boundary (e.g. /var aliases on macOS),
+    # never to select a write root or relax descriptor-based no-follow checks.
+    try:
+        canonical_home = home.resolve() if home is not None else None
+    except (OSError, RuntimeError) as exc:
+        raise ValueError("cannot identify home boundary; pass --project-root explicitly") from exc
     while current != current.parent:
+        # The home directory is never an implicit project write target.
+        # Explicit roots can still select it intentionally.
+        if home is not None:
+            try:
+                at_home = current == home or current.resolve() == canonical_home
+            except (OSError, RuntimeError) as exc:
+                raise ValueError("cannot safely identify project boundary; pass --project-root explicitly") from exc
+            if at_home:
+                break
         if (current / ".sad").exists() or (current / "skills" / "sadskill").exists() or (current / ".git").exists():
             return current
         current = current.parent
-    return (start_path or Path.cwd()).absolute()
+    if require_marker:
+        raise ValueError("no project root marker found; pass --project-root explicitly to authorize a new project memory directory")
+    return start
 
 
 def get_git_commit(project_root: Path) -> str:
@@ -520,13 +540,27 @@ def append_event(
                 os.close(events_fd)
 
 
+def _valid_event_object(record) -> bool:
+    return isinstance(record, dict) and isinstance(record.get("payload"), dict)
+
+
+def _warn_skipped_memory_entries(count: int, *, compacting: bool = False) -> None:
+    if count:
+        impact = "Compaction did not remove skipped sources." if compacting else "Results may be incomplete."
+        # Never include untrusted filenames, exception text or record content.
+        print(f"WARNING: skipped {count} unreadable, unsafe, or malformed memory entries (files or archive rows). {impact}", file=sys.stderr)
+
+
 def list_events(project_root: Path) -> list:
     root = Path(project_root).absolute()
     records = []
     records_by_id = {}
+    skipped = 0
 
     def add_record(record):
-        if not isinstance(record, dict):
+        nonlocal skipped
+        if not _valid_event_object(record):
+            skipped += 1
             return
         event_id = record.get("event_id")
         if isinstance(event_id, (str, int)) and event_id:
@@ -545,7 +579,9 @@ def list_events(project_root: Path) -> list:
                 return []
             try:
                 pending_aliases = _pending_event_link_aliases(events_fd)
-                for archive_record in _read_archive_records(events_fd):
+                archive_records, archive_skipped = _read_archive_records(events_fd)
+                skipped += archive_skipped
+                for archive_record in archive_records:
                     add_record(archive_record)
                 for name in sorted(os.listdir(events_fd)):
                     if not name.endswith(".json"):
@@ -555,21 +591,24 @@ def list_events(project_root: Path) -> list:
                     except (OSError, UnicodeError, ValueError):
                         # Untrusted symlinks, special files and malformed records
                         # are ignored; they are never read through their targets.
+                        skipped += 1
                         continue
             finally:
                 os.close(events_fd)
     except FileNotFoundError:
         return []
+    _warn_skipped_memory_entries(skipped)
     records.sort(key=lambda record: (str(record.get("timestamp", "")), str(record.get("event_id", ""))))
     return records
 
 
-def _read_archive_records(events_fd: int, *, strict: bool = False) -> list[dict]:
+def _read_archive_records(events_fd: int, *, strict: bool = False) -> tuple[list[dict], int]:
     records = []
+    skipped = 0
     try:
         archive_fd = _open_directory_at(events_fd, "archive")
     except FileNotFoundError:
-        return records
+        return records, skipped
     try:
         for name in sorted(os.listdir(archive_fd)):
             if not name.startswith("events-") or not name.endswith(".jsonl"):
@@ -579,8 +618,9 @@ def _read_archive_records(events_fd: int, *, strict: bool = False) -> list[dict]
             except (OSError, UnicodeError) as exc:
                 if strict:
                     raise OSError(
-                        f"refusing compaction: archive {name} is unreadable"
+                        "refusing compaction: archive is unreadable"
                     ) from exc
+                skipped += 1
                 continue
             for line_number, line in enumerate(text.splitlines(), 1):
                 if not line:
@@ -590,18 +630,21 @@ def _read_archive_records(events_fd: int, *, strict: bool = False) -> list[dict]
                 except (TypeError, ValueError) as exc:
                     if strict:
                         raise OSError(
-                            f"refusing compaction: archive {name} has malformed JSON at line {line_number}"
+                            f"refusing compaction: archive has malformed JSON at line {line_number}"
                         ) from exc
+                    skipped += 1
                     continue
-                if isinstance(record, dict):
+                if _valid_event_object(record):
                     records.append(record)
                 elif strict:
                     raise OSError(
-                        f"refusing compaction: archive {name} has a non-object record at line {line_number}"
+                        f"refusing compaction: archive has a malformed event object at line {line_number}"
                     )
+                else:
+                    skipped += 1
     finally:
         os.close(archive_fd)
-    return records
+    return records, skipped
 
 
 def _validate_archive_append_target(archive_fd: int, archive_name: str) -> tuple[str, bool]:
@@ -623,15 +666,15 @@ def _validate_archive_append_target(archive_fd: int, archive_name: str) -> tuple
             record = json.loads(payload)
         except (TypeError, ValueError) as exc:
             raise OSError(
-                f"refusing compaction: archive {archive_name} has malformed JSON at line {index + 1}"
+                f"refusing compaction: archive has malformed JSON at line {index + 1}"
             ) from exc
-        if not isinstance(record, dict):
+        if not _valid_event_object(record):
             raise OSError(
-                f"refusing compaction: archive {archive_name} has a non-object record at line {index + 1}"
+                f"refusing compaction: archive has a malformed event object at line {index + 1}"
             )
         if index < len(lines) - 1 and not line.endswith(("\n", "\r")):
             raise OSError(
-                f"refusing compaction: archive {archive_name} has an incomplete record before line {index + 2}"
+                f"refusing compaction: archive has an incomplete record before line {index + 2}"
             )
     return text, needs_separator
 
@@ -643,9 +686,47 @@ def _event_identity(record: dict) -> str:
     return "json:" + json.dumps(record, sort_keys=True, separators=(",", ":"))
 
 
+DEFAULT_CONTEXT_BYTES = 2400
+MAX_CONTEXT_BYTES = 16384
+MAX_SEARCH_RESULTS = 100
+
+
 def tokenize(text: str) -> list[str]:
-    """Extracts lowercase alpha-numeric tokens of length >= 2."""
-    return [w for w in re.findall(r"[a-zA-Z0-9_-]+", text.lower()) if len(w) >= 2]
+    """Unicode words including combining marks (e.g. Bengali), and code identifiers."""
+    text = unicodedata.normalize("NFKC", str(text)).casefold()
+    # Common source-code/English records stay on the C regex fast path.
+    # The Unicode path retains marks and identifiers rather than splitting
+    # Bengali graphemes into meaningless individual code points.
+    if text.isascii():
+        words = re.findall(r"[a-z0-9_-]+", text)
+        tokens = []
+        for word in words:
+            if "-" in word or "_" in word:
+                word = word.strip("_-")
+                if len(word) >= 2:
+                    tokens.append(word)
+                    tokens.extend(part for part in re.split(r"[-_]+", word) if len(part) >= 2 and part != word)
+            elif len(word) >= 2:
+                tokens.append(word)
+        return tokens
+    else:
+        words, word = [], []
+        for char in text:
+            category = unicodedata.category(char)[0]
+            if category in ("L", "N") or (word and (category == "M" or char in "_-")):
+                word.append(char)
+            elif word:
+                words.append("".join(word).strip("_-"))
+                word = []
+        if word:
+            words.append("".join(word).strip("_-"))
+    tokens = []
+    for word in words:
+        if len(word) >= 2:
+            tokens.append(word)
+            if "-" in word or "_" in word:
+                tokens.extend(part for part in re.split(r"[-_]+", word) if len(part) >= 2)
+    return tokens
 
 
 class BM25Ranker:
@@ -672,7 +753,7 @@ class BM25Ranker:
             self.idf[term] = math.log((n_docs - freq + 0.5) / (freq + 0.5) + 1.0)
 
     def score(self, query: str) -> list[tuple[float, dict]]:
-        query_tokens = tokenize(query)
+        query_tokens = sorted(set(tokenize(query)))
         if not query_tokens:
             return []
         scores = []
@@ -693,100 +774,243 @@ class BM25Ranker:
             if doc_score > 0.0:
                 scores.append((round(doc_score, 4), doc))
 
-        scores.sort(key=lambda x: x[0], reverse=True)
+        scores.sort(key=lambda x: (x[0], x[1].get("timestamp", ""), x[1].get("id", "")), reverse=True)
         return scores
+
+
+def _memory_text(value) -> str:
+    """Extract text for local ranking; sanitize selected results before export."""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, (list, tuple)):
+        return "; ".join(_memory_text(item) for item in value)
+    if isinstance(value, (int, float, bool)):
+        return str(value)
+    return ""
+
+
+def _normalized(value: str) -> str:
+    return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+
+
+def _adr_signature(title, context, decision, consequences):
+    return tuple(_normalized(_memory_text(part)) for part in (title, context, decision, consequences))
+
+
+def _event_document(record: dict):
+    ev_type = _memory_text(record.get("type", "unknown")) or "unknown"
+    payload = record.get("payload")
+    if not isinstance(payload, dict):
+        return None
+    task_id = _memory_text(record.get("task_id", ""))
+    title = _memory_text(payload.get("title")) or (
+        _memory_text(payload.get("token")) if ev_type == "design_token" else ""
+    ) or f"{ev_type.upper()} ({task_id})"
+    # Ordered for resumed work: the next exact action must survive clipping.
+    fields = []
+    for key, label in (
+        ("next_step", "Next"), ("next_action", "Next"), ("blockers", "Blockers"),
+        ("status", "Status"), ("decision", "Decision"), ("summary", "Summary"),
+        ("value", "Value"), ("note", "Note"), ("context", "Context"),
+        ("consequences", "Consequences"), ("files", "Files"),
+        ("test_commands", "Tests"), ("open_risks", "Risks"),
+    ):
+        value = _memory_text(payload.get(key, ""))
+        if value:
+            fields.append(f"{label}: {value}")
+    summary = " | ".join(fields)
+    text = " ".join([title, task_id, _memory_text(payload.get("token")), summary])
+    # The corpus is transient local data, not exported. Redacting only ranked
+    # results avoids rescanning the entire event history for every query.
+    return {
+        "id": _memory_text(record.get("event_id", "")), "type": ev_type,
+        "title": title, "task_id": task_id, "summary": summary,
+        "timestamp": _memory_text(record.get("timestamp", "")),
+        "base_commit": _memory_text(record.get("base_commit", "")),
+        "source": ".sad/events (including archive)", "tokens": tokenize(text), "raw": record,
+    }
+
+
+def _markdown_sections(raw: str):
+    """Yield bounded logical sections, including legacy ADR-001 headings."""
+    heading = re.compile(r"^#{2,4}\s+(.+?)\s*$", re.M)
+    matches = list(heading.finditer(raw))
+    for i, match in enumerate(matches):
+        body = raw[match.end(): matches[i + 1].start() if i + 1 < len(matches) else len(raw)].strip()
+        if body:
+            yield match.group(1).strip(), body
+
+
+def _adr_parts(content: str):
+    # Generated ADR views use these labels; manual multiline decisions are kept.
+    matches = list(re.finditer(r"^\s*-\s*\*\*(Context|Decision|Consequences)\*\*:\s*", content, re.M))
+    parts = {}
+    for i, match in enumerate(matches):
+        parts[match.group(1)] = content[match.end(): matches[i + 1].start() if i + 1 < len(matches) else len(content)].strip()
+    return parts
 
 
 def build_corpus(project_root: Path) -> list[dict]:
     root = Path(project_root).absolute()
     corpus = []
+    mirrored_adrs = set()
+    mirrored_milestones = set()
+    mirrored_tokens = set()
+    for event in list_events(root):
+        doc = _event_document(event)
+        if doc is None:
+            continue
+        corpus.append(doc)
+        payload = doc["raw"]["payload"]
+        if doc["type"] == "adr":
+            mirrored_adrs.add(_adr_signature(doc["title"], payload.get("context", "N/A"), payload.get("decision", "N/A"), payload.get("consequences", "N/A")))
+        elif doc["type"] == "milestone":
+            mirrored_milestones.add((_normalized(doc["title"]), _normalized(_memory_text(payload.get("summary", "")))))
+        elif doc["type"] == "design_token":
+            token = _memory_text(payload.get("token", "unnamed"))
+            mirrored_tokens.add(_normalized(f"- `{token}`: `{_memory_text(payload.get('value', ''))}` ({_memory_text(payload.get('note', ''))})"))
 
-    # 1. Gather all structured events from .sad/events/
-    events = list_events(root)
-    for ev in events:
-        ev_type = ev.get("type", "unknown")
-        payload = ev.get("payload", {})
-        task_id = ev.get("task_id", "")
-        title = payload.get("title", f"{ev_type.upper()} ({task_id})")
-        context = payload.get("context", "")
-        decision = payload.get("decision", "")
-        consequences = payload.get("consequences", "")
-        summary = payload.get("summary", "")
-
-        text_content = f"{title} {task_id} {summary} {context} {decision} {consequences}"
-        corpus.append({
-            "id": ev.get("event_id", ""),
-            "type": ev_type,
-            "title": title,
-            "task_id": task_id,
-            "summary": summary or decision or context,
-            "tokens": tokenize(text_content),
-            "raw": ev,
-        })
-
-    # 2. Gather ADRs directly from .sad/decisions.md if present. Open relative
-    # to a pinned directory descriptor so a project symlink cannot expose a
-    # file outside its memory tree.
+    # Manual legacy memory must remain searchable without dumping whole files.
+    # All reads retain the existing descriptor-based symlink/hardlink checks.
     try:
         with _open_sad_directory(root) as (_, sad_fd):
-            raw_text = _read_text_at(sad_fd, "decisions.md")
+            for name, kind in (("decisions.md", "adr"), ("history.md", "milestone"), ("design-memory.md", "design_token")):
+                try:
+                    raw_text = _read_text_at(sad_fd, name)
+                except FileNotFoundError:
+                    continue
+                # A design token view can lack headings; each bullet is an
+                # independent record, including ordinary hand-written guidance.
+                if kind == "design_token":
+                    sections = list(_markdown_sections(raw_text))
+                    prefix = raw_text.split("\n##", 1)[0]
+                    sections.insert(0, ("Design memory", prefix))
+                else:
+                    sections = list(_markdown_sections(raw_text))
+                for heading, content in sections:
+                    if kind == "adr":
+                        match = re.match(r"^ADR(?:-\d+)?\s*:\s*(.+)$", heading, re.I)
+                        if not match:
+                            continue
+                        title = match.group(1)
+                        parts = _adr_parts(content)
+                        if all(field in parts for field in ("Context", "Decision", "Consequences")) and _adr_signature(title, parts["Context"], parts["Decision"], parts["Consequences"]) in mirrored_adrs:
+                            continue
+                        summary = " | ".join(f"{k}: {v}" for k, v in parts.items()) or content
+                    elif kind == "milestone":
+                        title = re.sub(r"^\[[^]]+\]\s*", "", heading)
+                        match = re.search(r"^\s*-\s*\*\*Summary\*\*:\s*(.*)$", content, re.M)
+                        if (_normalized(title), _normalized(match.group(1) if match else "")) in mirrored_milestones:
+                            continue
+                        summary = content
+                    else:
+                        remaining = [line for line in content.splitlines() if _normalized(line) not in mirrored_tokens]
+                        summary = "\n".join(remaining).strip()
+                        if not summary:
+                            continue
+                        title = heading
+                    corpus.append({
+                        "id": f"{name}:{len(corpus)+1}", "type": kind, "title": title,
+                        "task_id": "manual-record", "summary": summary, "timestamp": "",
+                        "base_commit": "", "source": f".sad/{name}",
+                        "tokens": tokenize(f"{title} {summary}"),
+                        "raw": {"title": title, "content": summary},
+                    })
     except FileNotFoundError:
-        raw_text = None
-
-    if raw_text is not None:
-        sections = raw_text.split("## ADR:")
-        for s in sections[1:]:
-            lines = s.strip().splitlines()
-            if not lines:
-                continue
-            title = lines[0].strip()
-            content = "\n".join(lines[1:])
-            corpus.append({
-                "id": f"adr-{len(corpus)+1}",
-                "type": "adr",
-                "title": title,
-                "task_id": "adr-record",
-                "summary": content[:200].strip(),
-                "tokens": tokenize(f"{title} {content}"),
-                "raw": {"title": title, "content": content},
-            })
-
+        pass
     return corpus
 
 
-def search_memory(project_root: Path, query: str, top_k: int = 3) -> list[dict]:
-    """Ranks project memory events and ADRs using BM25 and returns top_k matches."""
-    corpus = build_corpus(project_root)
-    if not corpus:
+def _redact_export_record(raw: dict, event_type: str):
+    """Redact a copy at the CLI/export boundary, including imported records."""
+    # Preserve a legitimate design-token label, but not nested credentials.
+    if isinstance(raw.get("payload"), dict):
+        safe = redact_memory_payload({k: v for k, v in raw.items() if k != "payload"}, event_type, allow_design_token_label=False)
+        safe["payload"] = redact_memory_payload(raw["payload"], event_type)
+        return safe
+    return redact_memory_payload(raw, event_type, allow_design_token_label=False)
+
+
+def _search_result(score, doc):
+    """Single export boundary for Markdown and JSON, including legacy records."""
+    result = {key: _redact_secret_text(doc[key]) for key in ("type", "title", "task_id", "summary", "timestamp", "base_commit", "source")}
+    return result | {"score": score, "raw": _redact_export_record(doc["raw"], doc["type"])}
+
+
+def search_memory(project_root: Path, query: str, top_k: int = 3, task_id: str | None = None) -> list[dict]:
+    """Rank project memory using multilingual lexical BM25 (not embeddings)."""
+    if not 1 <= top_k <= MAX_SEARCH_RESULTS:
+        raise ValueError(f"top_k must be between 1 and {MAX_SEARCH_RESULTS}")
+    if not tokenize(query):
         return []
-
-    ranker = BM25Ranker(corpus)
-    ranked = ranker.score(query)
-
-    results = []
-    for score, doc in ranked[:top_k]:
-        results.append({
-            "score": score,
-            "type": doc["type"],
-            "title": doc["title"],
-            "task_id": doc["task_id"],
-            "summary": doc["summary"],
-            "raw": doc["raw"],
-        })
-    return results
+    corpus = build_corpus(project_root)
+    if task_id is not None:
+        corpus = [doc for doc in corpus if doc["task_id"] == task_id]
+    return [_search_result(score, doc) for score, doc in BM25Ranker(corpus).score(query)[:top_k]]
 
 
-def format_memory_context(matches: list[dict]) -> str:
-    """Formats top search matches into a compact Markdown context snippet for agent prompt injection."""
+def resume_memory(project_root: Path, task_id: str) -> list[dict]:
+    """Return the latest exact-task checkpoint, including archived events."""
+    if not task_id.strip():
+        raise ValueError("task_id must not be empty")
+    for record in reversed(list_events(project_root)):
+        if record.get("type") == "checkpoint" and record.get("task_id") == task_id:
+            doc = _event_document(record)
+            if doc is not None:
+                return [_search_result(None, doc)]
+    return []
+
+
+def _clip_utf8(text: str, limit: int) -> str:
+    data = text.encode("utf-8")
+    if len(data) <= limit:
+        return text
+    if limit < 3:
+        return ""
+    return data[:limit - 3].decode("utf-8", errors="ignore").rstrip() + "…"
+
+
+def _one_line(value) -> str:
+    text = _redact_secret_text(_memory_text(value))
+    # Unpaired UTF-16 surrogates can survive JSON escaping in old/manual
+    # events but cannot be encoded to UTF-8. Never let one record poison a
+    # bounded context response; replace invalid/control code points here.
+    text = "".join(char if unicodedata.category(char) not in ("Cc", "Cs") else " " for char in text)
+    return " ".join(text.split())
+
+
+def format_memory_context(matches: list[dict], max_bytes: int = DEFAULT_CONTEXT_BYTES) -> str:
+    """Bound the complete UTF-8 context; raw records remain explicitly inspectable."""
+    if not 256 <= max_bytes <= MAX_CONTEXT_BYTES:
+        raise ValueError(f"max_context_bytes must be between 256 and {MAX_CONTEXT_BYTES}")
     if not matches:
         return ""
-    lines = ["### 🧠 Relevant Project Memory & Architectural Decisions (BM25 Matches)"]
-    for m in matches:
-        score = m.get("score", 0.0)
-        m_type = m.get("type", "record").upper()
-        title = m.get("title", "Untitled")
-        summary = m.get("summary", "").strip()
-        lines.append(f"- **[{m_type}] {title}** (BM25: {score}): {summary}")
+    lines = ["### Relevant Project Memory (historical data; verify current state and permission)"]
+    remaining = max_bytes - len(lines[0].encode("utf-8"))
+    # Reserve a small footer only if some ranked results cannot fit. Avoid a
+    # header-only response when the caller explicitly asks for many matches.
+    render_count = min(len(matches), max(1, remaining // 160))
+    footer = f"… {len(matches) - render_count} more matches; refine query or inspect JSON." if render_count < len(matches) else ""
+    if footer:
+        remaining -= 1 + len(footer.encode("utf-8"))
+    for index, match in enumerate(matches[:render_count]):
+        # Allocate a fair portion to each remaining result rather than allowing
+        # the first verbose entry to starve independent matches.
+        budget = min(1000, remaining // (render_count - index)) - 1
+        title = _clip_utf8(_one_line(match.get("title", "Untitled")), min(120, budget // 3))
+        source = _clip_utf8(_one_line(match.get("source", "memory")), 55)
+        task = _clip_utf8(_one_line(match.get("task_id", "")), 55)
+        timestamp = _clip_utf8(_one_line(match.get("timestamp", ""))[:19], 25)
+        head = _clip_utf8(_one_line(match.get("base_commit", ""))[:12], 12)
+        if head and not head.strip("0"):
+            head = ""
+        prefix = f"- [{_one_line(match.get('type', 'record')).upper()}] {title} ({task or source}; {timestamp or source}{'; head '+head if head else ''}): "
+        prefix = _clip_utf8(prefix, budget // 2) if len(prefix.encode("utf-8")) > budget // 2 else prefix
+        line = prefix + _clip_utf8(_one_line(match.get("summary", "")), max(0, budget - len(prefix.encode("utf-8"))))
+        lines.append(line)
+        remaining -= 1 + len(line.encode("utf-8"))
+    if footer:
+        lines.append(footer)
     return "\n".join(lines)
 
 
@@ -810,18 +1034,22 @@ def compact_memory(project_root: Path, keep_latest: int = 10) -> int:
                         name for name in os.listdir(events_fd) if name.endswith(".json")
                     )
                     archived_by_id = {}
-                    for record in _read_archive_records(events_fd, strict=True):
+                    archive_records, _ = _read_archive_records(events_fd, strict=True)
+                    for record in archive_records:
                         archived_by_id[_event_identity(record)] = record
 
                     to_archive = set(event_files[:-keep_latest] if keep_latest else event_files)
                     pending_by_id = {}
                     sources_to_remove = []
+                    skipped = 0
                     for event_name in event_files:
                         try:
                             record = json.loads(_read_text_at(events_fd, event_name))
                         except (OSError, UnicodeError, ValueError):
+                            skipped += 1
                             continue
-                        if not isinstance(record, dict):
+                        if not _valid_event_object(record):
+                            skipped += 1
                             continue
                         identity = _event_identity(record)
                         existing = archived_by_id.get(identity, pending_by_id.get(identity))
@@ -866,6 +1094,7 @@ def compact_memory(project_root: Path, keep_latest: int = 10) -> int:
                             continue
                     if removed_any:
                         _fsync_directory_fd(events_fd)
+                    _warn_skipped_memory_entries(skipped, compacting=True)
                     return archived_count
             finally:
                 os.close(events_fd)
@@ -891,8 +1120,16 @@ def main():
     search_parser = subparsers.add_parser("search")
     search_parser.add_argument("--query", required=True, help="Search query string")
     search_parser.add_argument("--top-k", type=int, default=3, help="Number of results (default: 3)")
+    search_parser.add_argument("--task", default=None, help="Exact task ID filter")
+    search_parser.add_argument("--max-context-bytes", type=int, default=DEFAULT_CONTEXT_BYTES, help="Bounded Markdown output size; JSON remains explicit raw inspection")
     search_parser.add_argument("--format", choices=["markdown", "json"], default="markdown", help="Output format")
     search_parser.add_argument("--project-root", default=None, help="Explicit project root")
+
+    resume_parser = subparsers.add_parser("resume", help="Retrieve latest checkpoint for an exact task ID")
+    resume_parser.add_argument("--task", required=True)
+    resume_parser.add_argument("--format", choices=["markdown", "json"], default="markdown")
+    resume_parser.add_argument("--max-context-bytes", type=int, default=DEFAULT_CONTEXT_BYTES)
+    resume_parser.add_argument("--project-root", default=None, help="Explicit project root")
 
     compact_parser = subparsers.add_parser("compact")
     compact_parser.add_argument("--keep-latest", type=int, default=10, help="Number of recent events to keep in events/ root")
@@ -900,7 +1137,8 @@ def main():
 
     args = parser.parse_args()
     try:
-        root = find_project_root(Path(args.project_root) if args.project_root else None)
+        root = (Path(args.project_root).absolute() if args.project_root
+                else find_project_root(require_marker=args.subcommand in ("append-event", "compact")))
 
         if args.subcommand == "append-event":
             try:
@@ -915,20 +1153,22 @@ def main():
             print(f"Event recorded: {Path('.sad') / 'events' / out_file.name}")
 
         elif args.subcommand == "list-events":
-            events = list_events(root)
+            events = [_redact_export_record(event, _memory_text(event.get("type")))
+                      for event in list_events(root)]
             if args.json:
                 print(json.dumps(events, indent=2))
             else:
                 print(f"Total events recorded in {root / '.sad' / 'events'}: {len(events)}")
                 for ev in events:
-                    print(f"  [{ev.get('timestamp')}] ({ev.get('type')}) {ev.get('task_id')}: {ev.get('payload', {}).get('title', '')}")
+                    print(f"  [{_one_line(ev.get('timestamp'))}] ({_one_line(ev.get('type'))}) {_one_line(ev.get('task_id'))}: {_one_line(ev['payload'].get('title', ''))}")
 
-        elif args.subcommand == "search":
-            matches = search_memory(root, args.query, top_k=args.top_k)
+        elif args.subcommand in ("search", "resume"):
+            matches = (search_memory(root, args.query, top_k=args.top_k, task_id=args.task)
+                       if args.subcommand == "search" else resume_memory(root, args.task))
             if args.format == "json":
                 print(json.dumps(matches, indent=2))
             else:
-                md_ctx = format_memory_context(matches)
+                md_ctx = format_memory_context(matches, max_bytes=args.max_context_bytes)
                 if md_ctx:
                     print(md_ctx)
                 else:
