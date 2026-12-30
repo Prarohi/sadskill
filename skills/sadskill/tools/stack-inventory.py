@@ -126,6 +126,14 @@ def dependencies(mapping, known, workspace_deps=None):
     return resolved, hidden
 
 
+def _record_constraint(found, pkg, value):
+    """Keep a stable string schema without silently choosing among distinct specs."""
+    if pkg in found and found[pkg] != value:
+        found[pkg] = "MULTIPLE_DECLARED_CONSTRAINTS"
+    else:
+        found[pkg] = value
+
+
 def _parse_pep508_list(items, known):
     found = {}
     hidden = 0
@@ -143,7 +151,7 @@ def _parse_pep508_list(items, known):
             if match:
                 pkg = re.sub(r"[-_.]+", "-", match.group(1)).lower()
                 if pkg in known:
-                    found[pkg] = "NON_REGISTRY_SPEC_REDACTED"
+                    _record_constraint(found, pkg, "NON_REGISTRY_SPEC_REDACTED")
                     continue
             hidden += 1
             continue
@@ -151,7 +159,7 @@ def _parse_pep508_list(items, known):
         if match:
             pkg = re.sub(r"[-_.]+", "-", match.group(1)).lower()
             if pkg in known:
-                found[pkg] = safe_spec(match.group(2))
+                _record_constraint(found, pkg, safe_spec(match.group(2)))
                 continue
         hidden += 1
     return found, hidden
@@ -215,7 +223,8 @@ def inventory(root):
                     opt_found = {}
                     for group_items in opt_deps.values():
                         g_deps, g_hidden = _parse_pep508_list(group_items, known)
-                        opt_found.update(g_deps)
+                        for pkg, value in g_deps.items():
+                            _record_constraint(opt_found, pkg, value)
                         hidden += g_hidden
                     if opt_found:
                         found["optional-dependencies"] = dict(sorted(opt_found.items()))
@@ -224,7 +233,8 @@ def inventory(root):
                     grp_found = {}
                     for group_items in dep_groups.values():
                         g_deps, g_hidden = _parse_pep508_list(group_items, known)
-                        grp_found.update(g_deps)
+                        for pkg, value in g_deps.items():
+                            _record_constraint(grp_found, pkg, value)
                         hidden += g_hidden
                     if grp_found:
                         found["dependency-groups"] = dict(sorted(grp_found.items()))
@@ -245,7 +255,7 @@ def inventory(root):
     if any(p.startswith("supabase/") for p in result["config_markers"]):
         stack.update(("supabase", "postgres"))
     result["official_doc_anchors"] = {k: DOCS[k] for k in sorted(stack)}
-    result["note"] = "Review each relevant official release/advisory and compatibility path; this inventory never upgrades anything."
+    result["note"] = "Review each relevant official release/advisory and compatibility path; MULTIPLE_DECLARED_CONSTRAINTS signals distinct declarations to inspect locally; this inventory never upgrades anything."
     return result
 
 

@@ -127,6 +127,25 @@ class StackInventoryTests(unittest.TestCase):
             self.assertNotIn("secret-token", serialized)
             self.assertNotIn("internalbuild", serialized)
 
+    def test_python_constraint_collisions_remain_explicit_without_private_group_names(self):
+        with tempfile.TemporaryDirectory() as temp:
+            p = Path(temp)
+            (p / "pyproject.toml").write_text(
+                '[project]\ndependencies=["pytest>=7","pytest<9; python_version < \'3.12\'","uvicorn>=1","uvicorn>=1"]\n'
+                '[project.optional-dependencies]\nprivate_test=["pytest>=8"]\nprivate_dev=["pytest @ https://private.example/token"]\n'
+                '[dependency-groups]\nfirst=["pytest>=9"]\nsecond=["pytest>=9"]\n',
+                encoding="utf-8")
+            result = inventory.inventory(p)
+            declared = result["ecosystems"]["python"]["declared"]
+            self.assertEqual(declared["dependencies"]["pytest"], "MULTIPLE_DECLARED_CONSTRAINTS")
+            self.assertEqual(declared["dependencies"]["uvicorn"], ">=1")
+            self.assertEqual(declared["optional-dependencies"]["pytest"], "MULTIPLE_DECLARED_CONSTRAINTS")
+            self.assertEqual(declared["dependency-groups"]["pytest"], ">=9")
+            serialized = json.dumps(result)
+            self.assertNotIn("private_test", serialized)
+            self.assertNotIn("private_dev", serialized)
+            self.assertNotIn("private.example", serialized)
+
     def test_numeric_build_metadata_is_not_emitted(self):
         self.assertEqual(inventory.safe_spec("4.0.0+1234567890123456"), "NONSTANDARD_SPEC_REDACTED")
         self.assertEqual(inventory.safe_spec("1.2.3rc1+123"), "NONSTANDARD_SPEC_REDACTED")
