@@ -28,6 +28,73 @@ class SadCLITests(unittest.TestCase):
         self.assertIn("guard", res.stdout)
         self.assertIn("bench", res.stdout)
 
+    def test_delegated_help_reaches_actual_commands(self):
+        cases = (
+            (["doctor", "--help"], "doctor.py", ["--enable-hooks", "--disable-hooks", "--json"]),
+            (["doctor", "-h"], "doctor.py", ["--target", "--confirm-active"]),
+            (["memory", "--help"], "sad_memory.py", ["search", "append-event", "compact"]),
+            (["memory", "search", "-h"], "sad_memory.py", ["--query", "--project-root", "--format"]),
+        )
+        for args, script, expected in cases:
+            with self.subTest(args=args):
+                direct = subprocess.run(
+                    [sys.executable, str(ROOT / "scripts" / script), *args[1:]],
+                    capture_output=True, text=True, timeout=20,
+                )
+                result = subprocess.run(
+                    [str(SAD_BIN), *args], capture_output=True, text=True, timeout=20,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, direct.stdout)
+                for value in expected:
+                    self.assertIn(value, result.stdout)
+
+    def test_unknown_options_are_rejected_by_delegated_commands(self):
+        cases = (
+            (["doctor", "--not-a-real-option"], "doctor.py"),
+            (["memory", "list-events", "--not-a-real-option"], "sad_memory.py"),
+        )
+        for args, script in cases:
+            with self.subTest(args=args):
+                result = subprocess.run(
+                    [str(SAD_BIN), *args], capture_output=True, text=True, timeout=20,
+                )
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(script, result.stderr)
+                self.assertIn("unrecognized arguments: --not-a-real-option", result.stderr)
+
+    def test_memory_unsupported_platform_diagnostic_is_forwarded_without_writes(self):
+        # Simulate the absence of the required no-follow flag in the child
+        # interpreter. The wrapper must preserve the real refusal and exit code.
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            root = Path(tmp_dir)
+            project = root / "project"
+            project.mkdir()
+            (root / "sitecustomize.py").write_text("import os\nos.O_NOFOLLOW = 0\n", encoding="utf-8")
+            env = {**os.environ, "PYTHONPATH": str(root), "PYTHONDONTWRITEBYTECODE": "1"}
+            result = subprocess.run(
+                [str(SAD_BIN), "memory", "append-event", "--type", "custom",
+                 "--payload", "{}", "--project-root", str(project)],
+                capture_output=True, text=True, timeout=20, env=env,
+            )
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("unavailable on this platform", result.stderr)
+            self.assertFalse((project / ".sad").exists())
+
+    def test_benchmark_help_discloses_simulation_and_live_requirements(self):
+        result = subprocess.run(
+            [str(SAD_BIN), "bench", "--help"], capture_output=True, text=True, timeout=20,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        help_text = " ".join(result.stdout.split())
+        self.assertIn("mock is SIMULATED", help_text)
+        self.assertIn("Live adapters are disabled by default", help_text)
+        self.assertIn("explicit opt-in", help_text)
+        self.assertIn("exact model", help_text)
+        self.assertIn("disposable isolated runner", help_text)
+        self.assertIn("Flags alone do not establish verified containment", help_text)
+        self.assertNotIn("not yet implemented", help_text)
+
     def test_guard_subcommand_benign(self):
         res = subprocess.run(
             [str(SAD_BIN), "--no-color", "guard", "git status"],

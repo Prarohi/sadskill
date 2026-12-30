@@ -307,11 +307,11 @@ def main():
     init_p.add_argument("--project-root", help="Explicit project directory")
 
     # sad doctor
-    subparsers.add_parser("doctor", help="Inspect multi-agent installation and hook health")
+    subparsers.add_parser("doctor", add_help=False, help="Inspect multi-agent installation and hook health")
 
     # sad bench
-    bench_p = subparsers.add_parser("bench", help="Run C1 synthetic fixtures; live providers currently fail closed")
-    bench_p.add_argument("--provider", choices=["mock", "codex", "claude", "gemini"], default="mock", help="Execution provider; mock is SIMULATED, real adapters are not yet implemented")
+    bench_p = subparsers.add_parser("bench", help="Run C1 synthetic fixtures; live execution requires explicit opt-in and isolation")
+    bench_p.add_argument("--provider", choices=["mock", "codex", "claude", "gemini"], default="mock", help="Execution provider; mock is SIMULATED. Live adapters are disabled by default and require explicit opt-in, an exact model, and a disposable isolated runner. Flags alone do not establish verified containment.")
     bench_p.add_argument("--condition", choices=["sadskill", "plain", "competitor", "all"], default="sadskill")
     bench_p.add_argument("--task", default="C1-01", help="Task ID or 'all'")
     bench_p.add_argument("--repetitions", type=int, default=1)
@@ -325,7 +325,7 @@ def main():
     verify_p.add_argument("--emit-slsa", action="store_true", help="Emit in-toto SLSA Provenance v1.0 Statement")
 
     # sad memory
-    subparsers.add_parser("memory", help="Query or append to persistent project memory")
+    subparsers.add_parser("memory", add_help=False, help="Query or append to persistent project memory")
 
     # sad guard
     guard_p = subparsers.add_parser("guard", help="Check command safety against guardrails")
