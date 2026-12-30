@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# sadskill installer: multi-agent installation and companion script (v0.3.0)
+# sadskill installer: multi-agent installation and companion script
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
