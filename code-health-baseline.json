@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "32617b7e642ac7b5dcc6e521c7a9062a5659b090",
+  "default_max_lines": 500,
+  "oversized_files": {
+    "scripts/doctor.py": 720,
+    "scripts/manifest.py": 942,
+    "scripts/sad_memory.py": 947,
+    "scripts/sadskill-update.py": 2206,
+    "scripts/verify-evidence.py": 1245,
+    "scripts/verify.py": 896,
+    "skills/sadskill/tools/verify-evidence.py": 1245
+  }
+}
