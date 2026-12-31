@@ -1,6 +1,7 @@
 """Deterministic positive/negative checks for the maintained-code health guard."""
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -146,6 +147,36 @@ class CodeHealthGuardTests(unittest.TestCase):
         policy_file.unlink()
         self.link(policy_file, external_policy)
         with self.assertRaises(guard.GuardError):
+            self.report()
+
+    def hardlink(self, link, target):
+        try:
+            os.link(target, link)
+        except (OSError, NotImplementedError, AttributeError) as exc:
+            self.skipTest(f"Hardlink creation unavailable on this test host: {type(exc).__name__}")
+        self.assertGreater(target.stat().st_nlink, 1)
+
+    def test_hardlinked_source_is_not_parsed_or_reported_as_advisory(self):
+        outside = tempfile.TemporaryDirectory(dir=self.root.parent)
+        self.addCleanup(outside.cleanup)
+        target = Path(outside.name) / "outside.py"
+        target.write_text("def outside_synthetic_advisory():\n" + "    pass\n" * 102, encoding="utf-8")
+        self.hardlink(self.root / "inside.py", target)
+        report = self.report()
+        self.assertTrue(any("multi-link regular file refused: inside.py" in item for item in report["violations"]))
+        self.assertEqual(report["files"], [])
+        self.assertEqual(report["advisories"], [])
+        self.assertNotIn("outside_synthetic_advisory", json.dumps(report))
+
+    def test_hardlinked_baseline_is_refused_before_parsing(self):
+        outside = tempfile.TemporaryDirectory(dir=self.root.parent)
+        self.addCleanup(outside.cleanup)
+        policy_file = self.root / guard.BASELINE_NAME
+        target = Path(outside.name) / "outside-policy.json"
+        target.write_bytes(policy_file.read_bytes())
+        policy_file.unlink()
+        self.hardlink(policy_file, target)
+        with self.assertRaisesRegex(guard.GuardError, "multi-link regular file refused: code-health-baseline.json"):
             self.report()
 
     def test_tracked_source_under_symlinked_ancestor_is_refused(self):

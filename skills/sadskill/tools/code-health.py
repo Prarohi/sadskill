@@ -99,7 +99,7 @@ def maintained_paths(root):
 
 
 def read_regular_text(root, relative):
-    """Reject symlinks and non-regular files before reading bounded UTF-8."""
+    """Reject symlinks, multi-link and non-regular files before reading UTF-8."""
     parts = normalized_path(relative).split("/")
     fd = None
     try:
@@ -129,9 +129,11 @@ def read_regular_text(root, relative):
                 if stat.S_ISLNK(mode) or not expected(mode):
                     raise GuardError(f"unsafe file or directory: {relative}")
             fd = os.open(current, os.O_RDONLY | getattr(os, "O_BINARY", 0))
-        mode = os.fstat(fd).st_mode
-        if not stat.S_ISREG(mode):
+        opened = os.fstat(fd)
+        if not stat.S_ISREG(opened.st_mode):
             raise GuardError(f"not a regular file: {relative}")
+        if opened.st_nlink != 1:
+            raise GuardError(f"multi-link regular file refused: {relative}")
         with os.fdopen(fd, "rb") as stream:
             fd = None
             data = stream.read(MAX_TEXT_BYTES + 1)

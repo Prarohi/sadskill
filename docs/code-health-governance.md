@@ -34,10 +34,13 @@ this guard.
   inventory is consistent. Git fsmonitor and untracked-cache features are
   disabled for the read-only inventory commands.
 - Malformed, duplicate-key or unsafe baseline paths, out-of-scope exceptions,
-  symlinks, missing/unreadable/non-regular source files, over-budget text reads,
+  symlinks, hard-linked files (the opened regular file must have link count 1),
+  missing/unreadable/non-regular source files, over-budget text reads,
   invalid UTF-8 and invalid Python syntax fail closed. POSIX reads use
-  directory descriptors and no-follow flags where available; the portable
-  fallback is not an adversarial concurrent-filesystem sandbox.
+  directory descriptors and no-follow flags where available. Both source and
+  baseline reads verify regular-file type and link count on the opened file
+  descriptor before reading; the portable fallback is not an adversarial
+  concurrent-filesystem sandbox.
 - Functions over 100 physical lines or 15 AST branch-node proxies are **advisory**.
   These counts are intentionally not cyclomatic complexity, lint, dependency
   analysis or quality scores. They identify candidates for human review, not
